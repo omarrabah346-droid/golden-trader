@@ -853,7 +853,7 @@ const CONFIG={
 };
 
 /* ================= members: data layer ================= */
-const DEMO=!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY&&window.supabase);
+const VX_PROD=/(^|\.)albashafx\.com$/.test(location.hostname);const DEMO=!VX_PROD&&!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY&&window.supabase);if(VX_PROD&&!window.supabase){try{window.vxLogError&&window.vxLogError("supabase-js missing (app)")}catch(e){}document.body.insertAdjacentHTML("afterbegin",'<div style="position:fixed;inset:0;z-index:99999;background:#0b0b0d;color:#f2d27a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 17px system-ui;text-align:center;padding:24px" dir="rtl">تعذّر تحميل المنصة بسبب ضعف الاتصال.<br><span style="color:#bbb;font-size:14px">تأكد من الإنترنت واضغط تحديث.</span><button onclick="location.reload()" style="background:#d4af37;color:#111;border:0;border-radius:10px;padding:10px 26px;font:700 15px system-ui">🔄 تحديث</button></div>');throw new Error("SB_LOAD")}
 const ERR={
   "Invalid login credentials":"الإيميل أو كلمة السر غلط",
   "Email not confirmed":"أكّد إيميلك أولاً من الرسالة اللي وصلتك",
@@ -1756,7 +1756,7 @@ function showView(){
   const term=v===""||v==="trades"||v==="deep";
   $("terminalView").hidden=!term;$("profileView").hidden=v!=="profile";$("adminView").hidden=v!=="admin";$("rewardsView").hidden=v!=="rewards";if(v==="rewards")loadRewards();$("chartView").hidden=v!=="chart";if(v==="chart")chartPage();$("settingsView").hidden=v!=="settings";if(v==="settings")settingsPage();$("recordView").hidden=v!=="record";if(v==="record")loadRecord();$("calView").hidden=v!=="calendar";if(v==="calendar")calPage();$("inboxView").hidden=v!=="inbox";
   if(ME.locked)$("lockCard").hidden=!(term||v==="chart");
-  if(ME.novip&&$("vipCard"))$("vipCard").hidden=!term;
+  if($("vipCard"))$("vipCard").hidden=true;
   document.querySelectorAll(".secnav [data-pg]").forEach(a=>a.toggleAttribute("aria-current",false));
   if(term)setPage(v||"analysis");
   $("dHero").hidden=v!==""||!!ME.locked;$("dStats").hidden=v!==""||!!ME.locked;if(v===""&&!ME.locked){dashTop().catch(()=>{});V8B()}else{const g=$("v8Grad");if(g)g.hidden=true}
@@ -1793,14 +1793,18 @@ $("obBack").addEventListener("click",()=>{obSave({open:0});route()});
 $("obTg").addEventListener("input",()=>{const t=normTg($("obTg").value),er=t?tgProblem(t):"",h=$("obTgHint");
   h.textContent=!t?"ما عندك يوزر؟ افتح تيليجرام ← الإعدادات ← اسم المستخدم، وسوّي واحد بالإنجليزي.":er?er:"✓ "+t;h.style.color=!t?"":er?"#f0606f":"#34c98e"});
 function fillVip(){const el=$("vipCard");if(!el)return;
-  document.body.classList.toggle("novip",!!ME.novip);if(!ME.novip){el.hidden=true;el.innerHTML="";return}
-  const v=ME.vip||{},n=+v.open||0,min=v.min_deposit||100,pr=v.price||100,A="./#";
-  el.innerHTML=`<div class="lk-ic">⭐</div><h2>التوصيات المفتوحة لأعضاء VIP</h2>
-    <p>${n?`<b class="gold num">${n}</b> ${n===1?"توصية مفتوحة":"توصيات مفتوحة"} هسه بالدخول والوقف والأهداف. `:""}فعّل VIP حتى تشوفها وقت الدخول، وتنفتح لك قناة التوصيات ومؤشرات TradingView مجاناً.</p>
-    ${v.pending?'<p class="gold">⏳ طلبك بانتظار المراجعة. أول ما يتفعّل يوصلك إشعار.</p>':`<ol><li><span><b>🏦 أودع ${min}$ أو أكثر</b> بحسابك عند INFINOX وارفع صورة الإيداع: VIP شهر كامل، والفلوس تبقى بحسابك</span></li><li><span>أو <b>💳 اشترك ${pr}$ بالشهر</b></span></li></ol>
+  document.body.classList.toggle("novip",!!ME.novip);
+  ["chanLink","pChan"].forEach(id=>{const a=$(id);if(a)a.onclick=null});
+  if(!ME.novip){el.hidden=true;el.innerHTML="";return}
+  const v=ME.vip||{},min=v.min_deposit||100,pr=v.price||100,A="./#";
+  el.className="lockc";el.hidden=true;
+  el.innerHTML=`<div class="lk-ic">⭐</div><h2>قناة التوصيات لأعضاء VIP</h2>
+    <p>${v.pending?'<span class="gold">⏳ طلبك بانتظار المراجعة. أول ما يتفعّل يوصلك إشعار وتنفتح لك القناة.</span>':`حتى تنضم للقناة وتشوف التوصيات المفتوحة وقت الدخول، فعّل VIP. باقي المنصة مفتوحة لك.`}</p>
+    ${v.pending?"":`<ol><li><span><b>🏦 أودع ${min}$ أو أكثر</b> بحسابك عند INFINOX وارفع صورة الإيداع: VIP شهر كامل، والفلوس تبقى بحسابك</span></li><li><span>أو <b>💳 اشترك ${pr}$ بالشهر</b></span></li></ol>
     <div class="lk-cta"><a class="btn primary" href="${A}deposit">🏦 أودعت، فعّل VIP</a><a class="btn" href="${A}buy-vip">💳 اشترك ${pr}$ / شهر</a></div>`}
-    <p class="label" style="font-size:13px">التوصيات المسكّرة ونتائجها مفتوحة للكل: <a class="gold" href="#record">سجل الأداء</a>${v.tg_linked?"":' · اربط تيليجرامك من <a class="gold" href="#profile">ملفك</a> حتى تدخل القناة تلقائياً'}</p>`;
-}
+    <div class="lk-cta"><button type="button" class="btn" id="vipX">إغلاق</button></div>`;
+  $("vipX").onclick=()=>{el.hidden=true};
+  ["chanLink","pChan"].forEach(id=>{const a=$(id);if(a){a.href="#";a.onclick=e=>{e.preventDefault();el.hidden=false}}})}
 async function enterApp(){
   $("gate").hidden=true;$("app").hidden=false;fillUser();fillLock();
   try{const c=await DB.getConfig();
@@ -1816,7 +1820,7 @@ async function enterApp(){
     ME.novip=!!ME.vip&&!ME.vip.vip}
   fillVip();
   {const pb=$("ppBtn");if(pb)pb.href=can("partners")?"#admin/partners":"#partners";}
-  $("chanCard").hidden=!(ME.invite||ME.invite2)||isAdminUser()||!!ME.locked;$("chanLink").hidden=$("pChan").hidden=!ME.invite;$("chanLink2").hidden=$("pChan2").hidden=!ME.invite2;if(ME.invite){$("chanLink").href=ME.invite;$("pChan").href=ME.invite}if(ME.invite2){$("chanLink2").href=ME.invite2;$("pChan2").href=ME.invite2}
+  $("chanCard").hidden=!(ME.invite||ME.invite2||ME.novip)||isAdminUser()||!!ME.locked;$("chanLink").hidden=$("pChan").hidden=!(ME.invite||ME.novip);$("chanLink2").hidden=$("pChan2").hidden=!ME.invite2;if(ME.invite&&!ME.novip){$("chanLink").href=ME.invite;$("pChan").href=ME.invite}if(ME.invite2){$("chanLink2").href=ME.invite2;$("pChan2").href=ME.invite2}
   $("chanUser").textContent=ME.profile.telegram||"";
   if(!ME.started){ME.started=true;startTerminal()}
   showView();if(can("members")||can("team"))refreshPendCount();loadBell();startBeat();setTimeout(()=>PUSH.nudge(VAPID,pushSave),4000);

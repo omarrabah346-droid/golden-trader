@@ -1288,8 +1288,8 @@ body.pp-mode{background:#090d22!important}
 
 
 /* ===== VIP: التوصيات المفتوحة والمؤشرات للمشتركين ===== */
-body.novip:not(.locked) #terminalView{filter:blur(7px) saturate(.6);opacity:.5;pointer-events:none;user-select:none}
-body.novip #chanCard{display:none!important}
+
+
 #vipCard .lk-cta{flex-wrap:wrap}
 
 /* بطاقات القفل (المراجعة و VIP) تبقى بنص الشاشة ويا التصميم الجديد (بدون شريط جانبي) */

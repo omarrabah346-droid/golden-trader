@@ -15,6 +15,7 @@ const toast=t=>{const e=document.createElement("div");e.className="toast";e.text
 
 /* ================= data ================= */
 function realApi(){
+  if(!window.supabase){try{window.vxLogError&&window.vxLogError("supabase-js missing (academy)")}catch(e){}document.body.insertAdjacentHTML("afterbegin",'<div style="position:fixed;inset:0;z-index:99999;background:#0b0b0d;color:#f2d27a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 17px system-ui;text-align:center;padding:24px" dir="rtl">تعذّر تحميل الأكاديمية بسبب ضعف الاتصال.<br><span style="color:#bbb;font-size:14px">تأكد من الإنترنت واضغط تحديث.</span><button onclick="location.reload()" style="background:#d4af37;color:#111;border:0;border-radius:10px;padding:10px 26px;font:700 15px system-ui">🔄 تحديث</button></div>');throw new Error("SB_LOAD")}
   const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
   const chk=r=>{if(r.error)throw new Error(r.error.message);return r.data};
   return{

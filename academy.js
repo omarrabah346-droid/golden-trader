@@ -19,6 +19,7 @@ function realApi(){
   const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
   const chk=r=>{if(r.error)throw new Error(r.error.message);return r.data};
   return{
+    sb,
     async user(){const{data}=await sb.auth.getSession();return data.session?data.session.user:null},
     async rpc7(f,a){return chk(await sb.rpc(f,a))},
     // Supabase يرسل SIGNED_IN كل ما ترجع للصفحة أو يتجدد التوكن، وهذا كان يعيد رسم الصفحة (يصفّر الاختبار ويطلعك لفوق)
@@ -850,6 +851,7 @@ async function lessonPage(id){
     ${l.idx<=freeN()&&!ownsCourse(c.id)?`<div class="paywall" style="margin-top:26px"><div class="lockic">🔓</div><h2>عجبك الدرس؟ هذا بس البداية</h2><p>الدروس الجاية فيها الأدوات اللي أستخدمها كل يوم من ${esc(S.info.coach_since||"2018")}. افتح الدورة كاملة وكمّل الطريق.</p><div class="cta">${pendingFor("course",c.id)?'<span class="chip gold">⏳ طلبك بانتظار التفعيل</span>':`<button class="btn gold" type="button" data-buy="course" data-course="${esc(c.id)}">افتح الدورة · ${money(c.price)}</button>`}<button class="btn" type="button" data-buy="monthly">كل الدورات + الزوم شهرياً</button></div></div>`:""}
     <div class="lnav">${prev?`<a class="btn" href="#lesson/${esc(prev.id)}">→ الدرس السابق</a>`:"<span></span>"}${next?`<a class="btn gold" href="#lesson/${esc(next.id)}">الدرس التالي ←</a>`:`<a class="btn gold" href="#course/${esc(c.id)}">رجوع للدورة</a>`}</div>`;
   bindQuiz(l,b.quiz||[]);
+  try{window.VXLessonHub&&window.VXLessonHub.mount({sb:API.sb,S,l,c,isAdmin:isAdmin()})}catch(e){}
   try{localStorage.setItem("vx_last_lesson",JSON.stringify({id:l.id,t:Date.now(),title:`الدرس ${l.idx}: ${l.title}`,course:c.title}))}catch(e){}
   v2Tutor(l,c);
 }
@@ -1141,10 +1143,12 @@ document.addEventListener("click",async e=>{
 });
 function render(){
   renderWho();
+  try{window.VXLessonHub&&window.VXLessonHub.nav({sb:API.sb,S,isAdmin:isAdmin()})}catch(e){}
   const h=location.hash.slice(1);
   if(h.startsWith("course/"))return coursePage(decodeURIComponent(h.slice(7)));
   if(h.startsWith("lesson/"))return lessonPage(decodeURIComponent(h.slice(7)));
   if(h.startsWith("cert/"))return certPage(decodeURIComponent(h.slice(5)));
+  if(h==="coachbox")return window.VXLessonHub?window.VXLessonHub.inbox({sb:API.sb,S,isAdmin:isAdmin()}):home();
   if(h==="orders")return ordersPage();
   if(h==="buy-ai"){plansPage();setTimeout(()=>openBuy("ai"),60);return}
   if(h==="buy-vip"){plansPage();setTimeout(()=>openBuy("vip"),60);return}

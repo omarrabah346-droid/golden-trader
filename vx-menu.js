@@ -12,18 +12,35 @@
     { id: "help", t: "الدعم", icon: "support", keys: ["support", "a:broker-help", "h:admin", "h:join", "a:help"] },
     { id: "ops", t: "الإدارة والتشغيل", icon: "a:ops", keys: ["a:crm", "a:ops", "a:bi", "a:compliance", "a:biz"] }
   ];
-  function off(a) { return a.hidden || a.style.display === "none"; }
+  function off(a) { return a.hidden || a.style.display === "none" || a.classList.contains("vx-inprofile"); }
   var AI = { "a:chart": 1, "a:ai": 1, "a:scanner": 1 };
   // البطولات: رابطان يُحقنان هنا (البطولات للجميع، ولوحة المالك تظهر للمالك فقط عبر .v11-adm الذي تتحكم به المنصة)
   (function () {
     var lst = side.querySelector(".glist"); if (!lst) return;
-    [["a:arena", "arena.html", "🏟 البطولات", false], ["a:arenaadm", "arena.html#/admin", "🛡 لوحة المالك (البطولات)", true], ["a:biz", "business.html", "🤝 الرعاة والإعلانات", true]].forEach(function (x) {
+    [["a:arena", "arena.html", "🏟 البطولات", false]].forEach(function (x) {
       if (side.querySelector('[data-g="' + x[0] + '"]')) return;
       var a = document.createElement("a"); a.className = "gi" + (x[3] ? " v11-adm" : ""); a.href = x[1]; a.dataset.g = x[0]; if (x[3]) a.hidden = true;
       var i = document.createElement("span"); i.className = "gic"; var l = document.createElement("span"); l.className = "gl"; l.textContent = x[2]; a.append(i, l); lst.appendChild(a);
     });
   })();
   var all = {}; side.querySelectorAll(".gi[data-g]").forEach(function (a) { all[a.dataset.g] = a; });
+  /* الإدارة والحساب تنتقل إلى قائمة صورتي (لا حذف: العناصر تبقى في الصفحة لكن مخفية من الجانب) */
+  (function () {
+    var st = document.createElement("style"); st.textContent = ".vx-inprofile{display:none!important}.vxown{border-top:1px solid rgba(212,175,55,.25);margin:6px 0 2px;padding:6px 10px 2px;font-size:11px;color:#a9a9b3}"; document.head.appendChild(st);
+    ["a:crm", "a:ops", "a:bi", "a:compliance", "h:admin"].forEach(function (k) { var a = side.querySelector('[data-g="' + k + '"]'); if (a) a.classList.add("vx-inprofile"); });
+    var um = document.getElementById("userMenu"); if (!um) return;
+    ["chart", "ai", "risk", "record", "news", "news/calendar"].forEach(function (g) { um.querySelectorAll('[data-go="' + g + '"]').forEach(function (b) { b.classList.add("vx-inprofile"); }); });
+    um.querySelectorAll('a[href="live.html"]').forEach(function (b) { b.classList.add("vx-inprofile"); });
+    var out = um.querySelector("[data-out]"); if (!out) return;
+    var lab = document.createElement("div"); lab.className = "vxown v11-adm"; lab.hidden = true; lab.textContent = "للمالك والإدارة"; um.insertBefore(lab, out);
+    [["btn", "ops", "🛡 مركز التشغيل", "v11-adm"], ["btn", "bi", "📈 التقارير", "v11-adm"], ["btn", "compliance", "⚖️ الامتثال", "v11-adm"], ["btn", "crm", "🗂 الدعم والعملاء", "v11-stf"],
+      ["a", "business.html", "🤝 الرعاة والإعلانات", "v11-adm"], ["a", "arena.html#/admin", "🏟 لوحة البطولات", "v11-adm"], ["a", "index.html#admin", "🎓 إدارة الأكاديمية", "v11-adm"]].forEach(function (x) {
+      var el;
+      if (x[0] === "btn") { el = document.createElement("button"); el.type = "button"; el.dataset.go = x[1]; }
+      else { el = document.createElement("a"); el.href = x[1]; el.style.cssText = "display:block;padding:8px 10px;font-size:13.5px;border-radius:6px;color:var(--fg);text-decoration:none"; }
+      el.textContent = x[2]; el.className = x[3]; el.hidden = true; um.insertBefore(el, out);
+    });
+  })();
   var NS = "http://www.w3.org/2000/svg";
   var GL = {
     home: '<path d="M11 24 24 12l13 12"/><path d="M15 21.5V36h18V21.5"/><path d="M21 36v-8h6v8"/>',

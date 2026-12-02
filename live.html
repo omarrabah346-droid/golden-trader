@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow">
+<script src="vx-errlog.js"></script>
+<title>VEXORA LIVE: بث مباشر | فيكسورا</title>
+<meta name="description" content="بث مباشر من محللين وشركاء فيكسورا. المشاهدة داخل المنصة فقط.">
+<link rel="canonical" href="https://albashafx.com/live.html">
+<meta name="theme-color" content="#08090d"><link rel="icon" href="favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700&display=swap">
+<style>
+:root{--bg:#08090d;--gold:#d4af37;--fg:#f5f5f5;--card:#17181c;--mut:#a9a9b3}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(1000px 520px at 50% -10%,rgba(212,175,55,.12),transparent 60%),var(--bg);color:var(--fg);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;line-height:1.75;min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(212,175,55,.18);position:sticky;top:0;background:rgba(8,9,13,.92);backdrop-filter:blur(8px);z-index:5}
+.logo{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-family:"Readex Pro",sans-serif;font-weight:700}
+.logo img{width:34px;height:34px}.logo small{display:block;color:var(--gold);font-size:11px;letter-spacing:.18em}
+.back{color:var(--gold);text-decoration:none;font-size:14px;border:1px solid rgba(212,175,55,.35);padding:7px 14px;border-radius:999px}
+main{max-width:980px;margin:0 auto;padding:34px 18px 60px}
+h1{font-family:"Readex Pro",sans-serif;font-size:clamp(28px,6vw,42px);margin:0 0 8px}h1 em{color:var(--gold);font-style:normal}
+.lead{color:var(--mut);margin:0 0 26px;max-width:62ch}
+.stage{position:relative;aspect-ratio:16/9;border:1px solid rgba(212,175,55,.28);border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#14151a,#0b0c10)}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.dot{width:14px;height:14px;border-radius:50%;background:#555;box-shadow:0 0 0 6px rgba(255,255,255,.05)}
+.idle b{font-family:"Readex Pro",sans-serif;font-size:clamp(20px,4.5vw,28px)}.idle span{color:var(--mut);max-width:44ch}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
+.n{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:14px 16px}.n b{color:var(--gold);display:block;margin-bottom:4px}.n span{color:var(--mut);font-size:14px}
+.risk{margin-top:22px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="./"><img src="logo-mark.png" alt=""><span>فيكسورا<small>LIVE</small></span></a><a class="back" href="app.html">العودة للمنصة</a></header>
+<main>
+<h1>VEXORA <em>LIVE</em></h1>
+<p class="lead">بثوث مباشرة من محللين وشركاء فيكسورا، والمشاهدة داخل المنصة فقط.</p>
+<div class="stage" id="stage">
+  <div class="idle" id="idle"><i class="dot"></i><b>لا يوجد بث مباشر الآن</b><span>عند بدء بث جديد سيظهر هنا مباشرة. عد لاحقاً.</span></div>
+</div>
+<div class="notes">
+  <div class="n"><b>للتعليم فقط</b><span>المحتوى تعليمي ولا يمثل توصية استثمارية.</span></div>
+  <div class="n"><b>داخل فيكسورا</b><span>لا يتم بث المحتوى على منصات خارجية من هذه الصفحة.</span></div>
+</div>
+<p class="risk">التداول ينطوي على مخاطر عالية وقد تخسر جزءاً من رأس مالك أو كله.</p>
+</main>
+<script src="live-config.js"></script>
+<script>
+(function(){
+  try{
+    var u=(window.VX_LIVE&&window.VX_LIVE.url||"").trim();
+    if(!/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[^\s"'<>]*)?$/i.test(u)) return; // غير مضبوط = يبقى مغلقاً
+    var f=document.createElement("iframe");
+    f.src=u; f.title="VEXORA LIVE"; f.allow="fullscreen; autoplay; picture-in-picture"; f.referrerPolicy="strict-origin-when-cross-origin";
+    document.getElementById("idle").remove(); document.getElementById("stage").appendChild(f);
+  }catch(e){}
+})();
+</script>
+</body></html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../vx-errlog.js"></script><script src="../marketing-attribution.js"></script>
+<title>حاسبة المخاطرة إلى العائد ونسبة التعادل (مجانية) | فيكسورا</title>
+<meta name="description" content="احسب نسبة المخاطرة إلى العائد لصفقتك ونسبة النجاح المطلوبة للتعادل والتوقع حسب نسبة نجاحك. أداة مجانية بدون تسجيل.">
+<link rel="canonical" href="https://albashafx.com/tools/risk-reward-calculator.html">
+<meta property="og:site_name" content="فيكسورا VEXORA"><meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="حاسبة المخاطرة إلى العائد ونسبة التعادل (مجانية) | فيكسورا"><meta property="og:description" content="احسب نسبة المخاطرة إلى العائد لصفقتك ونسبة النجاح المطلوبة للتعادل والتوقع حسب نسبة نجاحك. أداة مجانية بدون تسجيل.">
+<meta property="og:url" content="https://albashafx.com/tools/risk-reward-calculator.html"><meta property="og:type" content="website">
+<meta property="og:image" content="https://albashafx.com/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0d"><link rel="icon" href="../favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="../marketing-landing.css"><link rel="stylesheet" href="../vx-tools.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "حاسبة المخاطرة إلى العائد", "url": "https://albashafx.com/tools/risk-reward-calculator.html", "inLanguage": "ar", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "فيكسورا VEXORA", "url": "https://albashafx.com/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "فيكسورا", "item": "https://albashafx.com/"}, {"@type": "ListItem", "position": 2, "name": "الأدوات المجانية", "item": "https://albashafx.com/tools/"}, {"@type": "ListItem", "position": 3, "name": "حاسبة المخاطرة إلى العائد", "item": "https://albashafx.com/tools/risk-reward-calculator.html"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل نسبة 1:2 تعني أني سأربح؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. النسبة وحدها لا تكفي، يهم أيضاً كم صفقة تنجح فعلاً. الحاسبة تبين لك نسبة النجاح اللازمة للتعادل."}}, {"@type": "Question", "name": "هل الحاسبة تشمل السبريد؟", "acceptedAnswer": {"@type": "Answer", "text": "لا، الأرقام نظرية. السبريد والعمولة يرفعان نسبة النجاح المطلوبة قليلاً."}}, {"@type": "Question", "name": "هل تحفظ الحاسبة أرقامي؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. الحساب يتم داخل متصفحك فقط."}}]}]</script>
+</head>
+<body><main class="vt">
+<div class="top"><a class="logo" href="../"><img src="../logo-mark.png" width="34" height="34" alt="">فيكسورا</a><a class="btn sm" href="../app.html#signup">سجّل الآن</a></div>
+<nav class="crumb" aria-label="مسار التنقل"><a href="../">فيكسورا</a> › <a href="./">الأدوات المجانية</a> › حاسبة المخاطرة إلى العائد</nav>
+<div class="hero"><div class="badges"><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>مجاني</span><span class="badge">بدون تسجيل</span><span class="badge">الحساب داخل متصفحك</span></div>
+<h1>حاسبة المخاطرة إلى العائد</h1>
+<p class="lead">اكتب الدخول والوقف والهدف، وتعرف نسبة المخاطرة إلى العائد ونسبة النجاح اللازمة حتى لا تخسر.</p></div>
+<section class="card" aria-label="حاسبة المخاطرة إلى العائد">
+<form id="f" novalidate>
+<div class="grid2">
+<label>سعر الدخول<input class="f num" id="en" type="number" step="any" inputmode="decimal" value="2650"></label>
+<label>وقف الخسارة<input class="f num" id="st" type="number" step="any" inputmode="decimal" value="2645"></label>
+<label>الهدف<input class="f num" id="tp" type="number" step="any" inputmode="decimal" value="2660"></label>
+<label>نسبة نجاحك المتوقعة (%) <small>اختياري، لحساب التوقع</small><input class="f num" id="wr" type="number" min="1" max="99" step="any" inputmode="decimal" value="40"></label>
+</div>
+<div class="err" id="err" role="alert"></div>
+<div class="res big" id="res" hidden aria-live="polite"><span class="cap" id="dir"></span><b id="rr"></b><div class="rrbar" id="rrbar" dir="ltr" aria-hidden="true"><i class="lo" id="rbL"></i><i class="hi" id="rbH"></i></div><div class="rrleg"><span class="sell">المخاطرة</span><span class="buy">العائد</span></div>
+<div class="sub"><div>نجاح التعادل<br><b id="be"></b></div><div>توقع الصفقة (بوحدة المخاطرة)<br><b id="ev"></b></div></div></div>
+</form>
+<p class="note">الأرقام نظرية ولا تشمل السبريد والعمولات. الأداء الفعلي يختلف.</p>
+<div id="share"></div>
+</section>
+<article>
+<h2>ماذا تعني نسبة المخاطرة إلى العائد؟</h2>
+<p>هي مقارنة بين ما قد تخسره إذا ضرب الوقف وما قد تربحه إذا وصل الهدف. نسبة <span dir="ltr">1:2</span> تعني أن الربح المحتمل ضعف الخسارة المحتملة.</p>
+<p><b>نسبة النجاح للتعادل = 100 ÷ (1 + العائد)</b>. مثلاً مع نسبة <span dir="ltr">1:2</span> تحتاج نجاحاً بحدود 33.3% حتى لا تخسر، قبل السبريد والعمولات.</p>
+<p>التوقع بوحدة المخاطرة = (نسبة النجاح × العائد) − (نسبة الفشل). إذا كان سالباً، فالخطة خاسرة على المدى الطويل بهذه الأرقام. التفاصيل بمقال <a href="../learn/risk-reward.html">المخاطرة إلى العائد</a>.</p>
+<h2>أسئلة شائعة</h2>
+<details><summary>هل نسبة 1:2 تعني أني سأربح؟</summary><p>لا. النسبة وحدها لا تكفي، يهم أيضاً كم صفقة تنجح فعلاً. الحاسبة تبين لك نسبة النجاح اللازمة للتعادل.</p></details><details><summary>هل الحاسبة تشمل السبريد؟</summary><p>لا، الأرقام نظرية. السبريد والعمولة يرفعان نسبة النجاح المطلوبة قليلاً.</p></details><details><summary>هل تحفظ الحاسبة أرقامي؟</summary><p>لا. الحساب يتم داخل متصفحك فقط.</p></details>
+</article>
+<div class="cta"><p>تتعلم إدارة المخاطر؟ مقالات وأدوات فيكسورا مجانية.</p><a class="btn gold" href="../app.html#signup">ادخل منصة فيكسورا</a> <a class="btn" href="./">أدوات مجانية أخرى</a></div>
+<footer><a href="../privacy.html">سياسة الخصوصية</a> · <a href="../terms.html">شروط الاستخدام</a> · <a href="../learn/">المقالات</a><br>
+المحتوى تعليمي ولا يُعدّ نصيحة استثمارية. التداول ينطوي على مخاطر عالية وقد تخسر رأس مالك.<br>© 2026 فيكسورا للتجارة العامة ذ.م.م</footer>
+</main>
+<script src="../vx-share.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},last=null;
+function calc(){
+ var en=+$("en").value,st=+$("st").value,tp=+$("tp").value,wr=+$("wr").value;
+ var long=st<en,ok=en>0&&st>0&&tp>0&&st!==en&&((long&&tp>en)||(!long&&tp<en));
+ $("err").textContent=ok?"":"تأكد: للشراء الوقف تحت الدخول والهدف فوقه، وللبيع العكس.";
+ if(!ok){$("res").hidden=true;last=null;return}
+ var risk=Math.abs(en-st),rew=Math.abs(tp-en),r=rew/risk,be=100/(1+r);
+ var ev=(wr>0&&wr<100)?(wr/100*r-(1-wr/100)):null;
+ $("res").hidden=false;$("rr").textContent="1:"+r.toFixed(2);$("dir").textContent=long?"صفقة شراء":"صفقة بيع";
+ var tot=risk+rew;$("rbL").style.width=(risk/tot*100)+"%";$("rbH").style.width=(rew/tot*100)+"%";$("be").textContent=be.toFixed(1)+"%";$("ev").textContent=ev===null?"—":(ev>=0?"+":"")+ev.toFixed(2)+"R";
+ last={r:r,be:be,ev:ev,wr:wr,long:long};
+ if(sh)sh.refresh();
+}
+["en","st","tp","wr"].forEach(function(id){$(id).addEventListener("input",calc)});
+var sh=VxCard.mount($("share"),{campaign:"tool-rr",path:"https://albashafx.com/tools/risk-reward-calculator.html",title:"حاسبة المخاطرة إلى العائد المجانية من فيكسورا",
+ text:function(){return last?("نسبة المخاطرة إلى العائد لصفقتي 1:"+last.r.toFixed(2)+" وأحتاج نجاح "+last.be.toFixed(1)+"% فقط للتعادل. جرّب الحاسبة المجانية:"):"حاسبة المخاطرة إلى العائد المجانية:"},
+ getData:function(){var l=last||{r:0,be:0,ev:null,wr:0,long:true};return{title:"نسبة المخاطرة إلى العائد لصفقتي",big:"1:"+l.r.toFixed(2),bigLabel:l.long?"صفقة شراء":"صفقة بيع",lines:["نسبة النجاح المطلوبة للتعادل "+l.be.toFixed(1)+"%","التوقع عند نجاح "+l.wr+"%: "+(l.ev===null?"—":(l.ev>=0?"+":"")+l.ev.toFixed(2)+"R")],tone:"gold"}}});
+calc();
+})();
+</script>
+</body></html>

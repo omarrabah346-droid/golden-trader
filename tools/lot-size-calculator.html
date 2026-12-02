@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../vx-errlog.js"></script><script src="../marketing-attribution.js"></script>
+<title>حاسبة حجم اللوت للذهب والفوركس (مجانية) | فيكسورا</title>
+<meta name="description" content="احسب حجم اللوت المناسب للذهب XAUUSD والفوركس والبيتكوين حسب رصيدك ونسبة المخاطرة ووقف الخسارة. أداة مجانية بدون تسجيل.">
+<link rel="canonical" href="https://albashafx.com/tools/lot-size-calculator.html">
+<meta property="og:site_name" content="فيكسورا VEXORA"><meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="حاسبة حجم اللوت للذهب والفوركس (مجانية) | فيكسورا"><meta property="og:description" content="احسب حجم اللوت المناسب للذهب XAUUSD والفوركس والبيتكوين حسب رصيدك ونسبة المخاطرة ووقف الخسارة. أداة مجانية بدون تسجيل.">
+<meta property="og:url" content="https://albashafx.com/tools/lot-size-calculator.html"><meta property="og:type" content="website">
+<meta property="og:image" content="https://albashafx.com/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0d"><link rel="icon" href="../favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="../marketing-landing.css"><link rel="stylesheet" href="../vx-tools.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "حاسبة حجم اللوت", "url": "https://albashafx.com/tools/lot-size-calculator.html", "inLanguage": "ar", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "فيكسورا VEXORA", "url": "https://albashafx.com/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "فيكسورا", "item": "https://albashafx.com/"}, {"@type": "ListItem", "position": 2, "name": "الأدوات المجانية", "item": "https://albashafx.com/tools/"}, {"@type": "ListItem", "position": 3, "name": "حاسبة حجم اللوت", "item": "https://albashafx.com/tools/lot-size-calculator.html"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل هذه الحاسبة تعطي توصية بالدخول؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. هي أداة حساب تعليمية لحجم الصفقة فقط، ولا تقول لك أين تدخل أو تخرج."}}, {"@type": "Question", "name": "لماذا يختلف الرقم عن حاسبة وسيطي؟", "acceptedAnswer": {"@type": "Answer", "text": "حجم العقد وقيمة النقطة يختلفان بين الوسطاء والأدوات. راجع مواصفات الأداة عند وسيطك واستخدم قيمها."}}, {"@type": "Question", "name": "هل تحفظ الحاسبة أرقامي؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. الحساب يتم داخل متصفحك ولا نرسل أرقامك لأي سيرفر."}}]}]</script>
+</head>
+<body><main class="vt">
+<div class="top"><a class="logo" href="../"><img src="../logo-mark.png" width="34" height="34" alt="">فيكسورا</a><a class="btn sm" href="../app.html#signup">سجّل الآن</a></div>
+<nav class="crumb" aria-label="مسار التنقل"><a href="../">فيكسورا</a> › <a href="./">الأدوات المجانية</a> › حاسبة حجم اللوت</nav>
+<div class="hero"><div class="badges"><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>مجاني</span><span class="badge">بدون تسجيل</span><span class="badge">الحساب داخل متصفحك</span></div>
+<h1>حاسبة حجم اللوت</h1>
+<p class="lead">اكتب رصيدك ونسبة المخاطرة ووقف الخسارة، وتعرف حجم اللوت المناسب للذهب والفوركس والبيتكوين. بدون تسجيل.</p></div>
+<section class="card" aria-label="حاسبة حجم اللوت">
+<form id="f" novalidate class="split">
+<div class="inp">
+<div class="chips" role="radiogroup" aria-label="الأداة" id="chips">
+<button type="button" class="chip on" data-i="xau" role="radio" aria-checked="true">الذهب XAUUSD</button>
+<button type="button" class="chip" data-i="fx" role="radio" aria-checked="false">EURUSD وأزواجه</button>
+<button type="button" class="chip" data-i="jpy" role="radio" aria-checked="false">USDJPY</button>
+<button type="button" class="chip" data-i="btc" role="radio" aria-checked="false">BTCUSD</button></div>
+<div class="grid2">
+<label>رصيد الحساب ($)<input class="f num" id="bal" type="number" min="1" step="any" inputmode="decimal" value="1000"></label>
+<label>نسبة المخاطرة (%)<input class="f num" id="rp" type="number" min="0.1" max="100" step="any" inputmode="decimal" value="1"></label>
+<label><span id="slL">وقف الخسارة ($)</span><input class="f num" id="sl" type="number" min="0.0001" step="any" inputmode="decimal" value="5"></label>
+<label><span id="pxL">سعر الدخول التقريبي (للهامش)</span><input class="f num" id="px" type="number" min="0.0001" step="any" inputmode="decimal" value="2650"></label>
+<label>الرافعة<select class="f" id="lev"><option value="30">1:30</option><option value="100" selected>1:100</option><option value="200">1:200</option><option value="500">1:500</option></select></label>
+</div>
+<div class="err" id="err" role="alert"></div>
+<p class="note">تقدير تعليمي. حجم العقد وقيمة النقطة والهامش يختلفون بين الوسطاء، راجع مواصفات الأداة عند وسيطك.</p>
+</div>
+<div class="out"><div class="res big" id="res" hidden aria-live="polite"><span class="cap">حجم اللوت المقترح</span><b id="lots"></b>
+<div class="sub"><div>المبلغ المخاطَر<br><b id="rk"></b></div><div>قيمة الحركة للّوت<br><b id="pv"></b></div><div>الهامش التقريبي<br><b id="mg"></b></div><div>حجم الصفقة<br><b id="nt"></b></div></div></div></div>
+</form>
+<div id="share"></div>
+</section>
+<article>
+<h2>كيف تُحسب حجم اللوت؟</h2>
+<p>الفكرة بسيطة: قبل ما تدخل الصفقة، حدّد كم دولار أنت مستعد تخسر إذا ضربها وقف الخسارة، ثم اقسمه على قيمة المسافة إلى الوقف عن كل لوت.</p>
+<p><b>حجم اللوت = المبلغ المخاطَر ÷ (مسافة الوقف × قيمة النقطة للّوت الواحد)</b></p>
+<p>مثال: رصيد 1000 دولار ومخاطرة 1% يعني 10 دولارات. على الذهب، وقف 5 دولارات للأونصة، وقيمة التحرك 100 دولار لكل لوت (العقد القياسي 100 أونصة): الحجم = 10 ÷ (5 × 100) = <span dir="ltr">0.02</span> لوت.</p>
+<h2>كم نسبة المخاطرة المناسبة؟</h2>
+<p>كثير من المتداولين المحترفين يحددون نسبة صغيرة من الرصيد للصفقة الواحدة (غالباً بين 0.5% و2%)، حتى لا تؤثر سلسلة خسائر على الحساب. هذا مبدأ لإدارة المخاطر وليس ضمان أرباح. اقرأ أيضاً <a href="../learn/lot-size.html">شرح حجم اللوت</a> و<a href="../learn/risk-management.html">إدارة المخاطر</a>.</p>
+<h2>أسئلة شائعة</h2>
+<details><summary>هل هذه الحاسبة تعطي توصية بالدخول؟</summary><p>لا. هي أداة حساب تعليمية لحجم الصفقة فقط، ولا تقول لك أين تدخل أو تخرج.</p></details><details><summary>لماذا يختلف الرقم عن حاسبة وسيطي؟</summary><p>حجم العقد وقيمة النقطة يختلفان بين الوسطاء والأدوات. راجع مواصفات الأداة عند وسيطك واستخدم قيمها.</p></details><details><summary>هل تحفظ الحاسبة أرقامي؟</summary><p>لا. الحساب يتم داخل متصفحك ولا نرسل أرقامك لأي سيرفر.</p></details>
+</article>
+<div class="cta"><p>تريد توصيات وتحليلات وأدوات أكثر؟ ادخل منصة فيكسورا.</p><a class="btn gold" href="../app.html#signup">ادخل منصة فيكسورا</a> <a class="btn" href="./">أدوات مجانية أخرى</a></div>
+<footer><a href="../privacy.html">سياسة الخصوصية</a> · <a href="../terms.html">شروط الاستخدام</a> · <a href="../learn/">المقالات</a><br>
+المحتوى تعليمي ولا يُعدّ نصيحة استثمارية. التداول ينطوي على مخاطر عالية وقد تخسر رأس مالك.<br>© 2026 فيكسورا للتجارة العامة ذ.م.م</footer>
+</main>
+<script src="../vx-share.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},cur="xau";
+var cfg={xau:{u:"وقف الخسارة ($)",pv:function(){return 100},name:"الذهب XAUUSD",unit:"$",px:2650,pxl:"سعر الذهب التقريبي (للهامش)",cs:function(l,p){return l*100*p}},
+fx:{u:"وقف الخسارة (نقاط pips)",pv:function(){return 10},name:"EURUSD",unit:"pips",px:1.08,pxl:"سعر الزوج التقريبي (للهامش)",cs:function(l,p){return l*100000*p}},
+jpy:{u:"وقف الخسارة (نقاط pips)",pv:function(p){return 1000/p},name:"USDJPY",unit:"pips",px:150,pxl:"سعر USDJPY الحالي",cs:function(l){return l*100000}},
+btc:{u:"وقف الخسارة ($)",pv:function(){return 1},name:"BTCUSD",unit:"$",px:95000,pxl:"سعر البيتكوين التقريبي (للهامش)",cs:function(l,p){return l*p}}};
+var last=null,sh;
+function usd(n){return"$"+n.toLocaleString("en-US",{maximumFractionDigits:2,minimumFractionDigits:2})}
+function calc(){
+ var c=cfg[cur];$("slL").textContent=c.u;$("pxL").textContent=c.pxl;
+ var bal=+$("bal").value,rp=+$("rp").value,sl=+$("sl").value,px=+$("px").value,lev=+$("lev").value;
+ var bad=!(bal>0)||!(rp>0&&rp<=100)||!(sl>0)||!(px>0);
+ $("err").textContent=bad?"اكتب أرقاماً صحيحة بكل الخانات.":"";
+ if(bad){$("res").hidden=true;last=null;return}
+ var risk=bal*rp/100,pv=c.pv(px),lots=Math.floor(risk/(sl*pv)*100)/100,nt=c.cs(lots,px),mg=nt/lev;
+ $("res").hidden=false;$("lots").textContent=lots.toFixed(2);$("rk").textContent=usd(risk);$("pv").textContent=usd(pv);$("mg").textContent=usd(mg);$("nt").textContent=usd(nt);
+ last={ins:c.name,bal:bal,rp:rp,sl:sl,unit:c.unit,lots:lots,risk:risk,mg:mg};
+ $("err").textContent=lots<0.01?"المخاطرة صغيرة على هذا الوقف: الحجم أقل من 0.01 لوت. قلّل الوقف أو زِد المخاطرة بحذر.":(mg>bal?"تنبيه: الهامش المطلوب أكبر من رصيدك بهذه الرافعة.":"");
+ if(sh)sh.refresh();
+}
+$("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;cur=b.dataset.i;
+ document.querySelectorAll("#chips .chip").forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});
+ $("px").value=cfg[cur].px;$("sl").value=cur==="xau"?5:cur==="btc"?500:20;calc()});
+["bal","rp","sl","px","lev"].forEach(function(id){$(id).addEventListener("input",calc);$(id).addEventListener("change",calc)});
+sh=VxCard.mount($("share"),{campaign:"tool-lot",path:"https://albashafx.com/tools/lot-size-calculator.html",title:"حاسبة حجم اللوت المجانية من فيكسورا",
+ text:function(){return last?("حسبت حجم اللوت المناسب لإدارة مخاطرتي: "+last.lots.toFixed(2)+" لوت على "+last.ins+". جرّب الحاسبة المجانية:"):"حاسبة حجم اللوت المجانية من فيكسورا:"},
+ getData:function(){var l=last||{lots:0,ins:"",bal:0,rp:0,sl:0,unit:"",risk:0};return{title:"حجم اللوت المناسب لإدارة المخاطرة",big:l.lots.toFixed(2),bigLabel:"لوت على "+l.ins,lines:["مخاطرة "+l.rp+"% من الرصيد","وقف الخسارة "+l.sl+" "+l.unit,"المبلغ المخاطَر $"+l.risk.toFixed(2)],tone:"gold"}}});
+calc();
+})();
+</script>
+</body></html>

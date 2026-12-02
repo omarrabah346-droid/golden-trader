@@ -3781,7 +3781,7 @@ window.__v4=V4;
 
 /* ================= V4: لوحة إدارة المسابقات والنمو ================= */
 Object.assign(V4,{
-  GT:[["comps","🏆 المسابقات"],["review","📝 المراجعة والفائزين"],["rewards","🎁 الجوائز"],["gws","🎉 السحوبات"],["points","💠 النقاط"],["events","🎟 الفعاليات"],["mkt","📣 التسويق"],["refs","🔗 الإحالات"],["reports","📊 التقارير"],["audit","🧾 سجل التدقيق"]],
+  GT:[["viral","🚀 مركز الانتشار"],["comps","🏆 المسابقات"],["review","📝 المراجعة والفائزين"],["rewards","🎁 الجوائز"],["gws","🎉 السحوبات"],["points","💠 النقاط"],["events","🎟 الفعاليات"],["mkt","📣 التسويق"],["refs","🔗 الإحالات"],["reports","📊 التقارير"],["audit","🧾 سجل التدقيق"]],
   async growth(tab){const el=$("v4GrowthBody");if(tab==="marketing-ai"&&window.VexoraMarketing&&DB.marketing){el.onclick=null;return window.VexoraMarketing.open(el,DB.marketing)}if(!isAdminUser()){el.innerHTML='<div class="panel"><p class="label" style="margin:0">هذي الصفحة للمدير بس.</p></div>';return}
     if(tab&&V4.GT.some(t=>t[0]===tab))V4.gt=tab;
     el.innerHTML=`<div class="panel v3-hdr"><div class="v3-ttl"><span class="v3-logo">🏆</span><div><h2>إدارة المسابقات والنمو</h2><p>المسابقات · المشاركات · النتائج · الجوائز · السحوبات · النقاط · الفعاليات · الحملات · الإحالات · التقارير</p></div></div>
@@ -3918,6 +3918,7 @@ Object.assign(V4,{
       <p class="v3-note">إضافة الفعاليات وروابط الحضور والتذكير وتسجيل الحضور من إدارة دروس الزوم بالأكاديمية مثل قبل. حضور الفعالية يعطي نقاط تلقائياً.</p></section>`;
     el.onclick=async e=>{const b=e.target.closest("[data-sv]");if(!b)return;const tr=b.closest("tr"),v=k=>tr.querySelector(`[data-k="${k}"]`);try{await A.aSessionSet(+b.dataset.sv,{kind:v("kind").value,capacity:v("capacity").value===""?null:+v("capacity").value,cert:v("cert").checked});V4.toast("💾 انحفظت")}catch(err){V4.toast(V4.err(err),1)}}},
   // ---------- التسويق ----------
+  async g_viral(el){if(!window.VexoraViral){el.innerHTML='<div class="panel"><p class="down" style="margin:0">تعذر تحميل مركز الانتشار.</p></div>';return}return window.VexoraViral.render(el,{api:V4.api(),demo:typeof DEMO!=="undefined"&&!!DEMO})},
   async g_mkt(el){const A=V4.api(),[C,P,L]=await Promise.all([A.aCamps(),A.aPromos(),A.aComps()]);const base=location.origin+location.pathname.replace(/[^/]*$/,"");
     el.innerHTML=`<section class="panel"><div class="v2-h" style="margin:0 0 10px"><h3 style="margin:0;font-size:15px">📋 مقارنة الحملات</h3></div><div class="v3-tw"><table class="v3-tb"><thead><tr><th>الحملة</th><th>الهدف</th><th>القناة</th><th>الزيارات</th><th>التسجيلات</th><th>تفعيل</th><th>اشتركوا بالمسابقة</th><th>التحويل</th><th>الرابط</th></tr></thead><tbody>
       ${(C||[]).map(c=>`<tr><td><b>${esc(c.name)}</b>${c.active?"":' <span class="chip">موقوفة</span>'}</td><td>${esc(c.goal)}</td><td>${esc(c.channel)}</td><td class="num">${c.visits}</td><td class="num">${c.signups}</td><td class="num">${c.activated}</td><td class="num">${c.joins}</td><td class="num ${c.conv>=10?"up":""}">${c.conv??0}%</td><td><button class="btn v2s" type="button" data-cp="${escA(base+(c.comp_id?"app.html?c="+c.code+"#comp/"+c.comp_id:"?c="+c.code))}">📋 ${esc(c.code)}</button></td></tr>`).join("")||'<tr><td colspan="9" class="label">ما في حملات بعد.</td></tr>'}</tbody></table></div></section>

@@ -7,13 +7,22 @@
   var G = [
     { id: "trade", t: "التداول", icon: "a:trades", keys: ["a:", "a:trades", "a:deep", "a:strategy", "a:risk", "a:journal", "a:record", "a:copier", "a:winrate"] },
     { id: "analysis", t: "التحليل", icon: "a:chart", keys: ["a:chart", "a:ai", "a:scanner", "a:radar", "a:analysis", "a:zones", "a:forecast", "a:brief", "a:news", "h:indicators", "h:tools", "h:lab"] },
-    { id: "edu", t: "التعليم", icon: "h:courses", keys: ["h:courses", "h:live", "h:mentor", "h:coach", "h:certs", "a:path"] },
+    { id: "edu", t: "التعليم", icon: "h:courses", keys: ["h:courses", "h:live", "h:mentor", "h:coach", "h:certs", "a:path", "a:arena", "a:arenaadm"] },
     { id: "me", t: "حسابي", icon: "a:inbox", keys: ["a:inbox", "h:plans", "a:rewards"] },
     { id: "help", t: "الدعم", icon: "support", keys: ["support", "a:broker-help", "h:admin", "h:join", "a:help"] },
     { id: "ops", t: "الإدارة والتشغيل", icon: "a:ops", keys: ["a:crm", "a:ops", "a:bi", "a:compliance"] }
   ];
   function off(a) { return a.hidden || a.style.display === "none"; }
   var AI = { "a:chart": 1, "a:ai": 1, "a:scanner": 1 };
+  // البطولات: رابطان يُحقنان هنا (البطولات للجميع، ولوحة المالك تظهر للمالك فقط عبر .v11-adm الذي تتحكم به المنصة)
+  (function () {
+    var lst = side.querySelector(".glist"); if (!lst) return;
+    [["a:arena", "arena.html", "🏟 البطولات", false], ["a:arenaadm", "arena.html#/admin", "🛡 لوحة المالك (البطولات)", true]].forEach(function (x) {
+      if (side.querySelector('[data-g="' + x[0] + '"]')) return;
+      var a = document.createElement("a"); a.className = "gi" + (x[3] ? " v11-adm" : ""); a.href = x[1]; a.dataset.g = x[0]; if (x[3]) a.hidden = true;
+      var i = document.createElement("span"); i.className = "gic"; var l = document.createElement("span"); l.className = "gl"; l.textContent = x[2]; a.append(i, l); lst.appendChild(a);
+    });
+  })();
   var all = {}; side.querySelectorAll(".gi[data-g]").forEach(function (a) { all[a.dataset.g] = a; });
   var NS = "http://www.w3.org/2000/svg";
   var GL = {

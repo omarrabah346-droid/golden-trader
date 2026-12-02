@@ -1,0 +1,56 @@
+/* VEXORA: قائمة مجمّعة (مجموعات قابلة للطي) + شريط سفلي للهاتف. يعمل فوق .gside الحالية دون حذف أي عنصر */
+.vxg{margin:2px 0 4px}
+.vxg-h{display:flex;align-items:center;gap:12px;width:100%;padding:7px 8px;border-radius:14px;border:1px solid transparent;background:transparent;color:#fff;font:700 16.5px "Readex Pro","IBM Plex Sans Arabic",sans-serif;cursor:pointer;text-align:start}
+.vxg-h:hover{background:rgba(255,255,255,.06)}
+.vxg-h .gic{flex:none}
+.vxg-h .vxt{flex:1;min-width:0}
+.vxg-h .vxc{flex:none;width:9px;height:9px;border-inline-end:2px solid #b9aa7a;border-bottom:2px solid #b9aa7a;transform:rotate(45deg);margin-inline-end:6px;transition:transform .2s}
+.vxg.open>.vxg-h{background:rgba(212,175,55,.10);border-color:rgba(212,175,55,.35);color:#f3d675}
+.vxg.open>.vxg-h .vxc{transform:rotate(-135deg);border-color:#f3d675}
+.vxg-b{display:none;margin:2px 0 6px;margin-inline-start:30px;padding-inline-start:8px;border-inline-start:1.5px solid rgba(212,175,55,.28)}
+.vxg.open>.vxg-b{display:block}
+.vxg-b .gi{font-size:15px;font-weight:600;color:rgba(255,255,255,.92);padding:5px 8px}
+.vxg-b .gi .gic{width:30px;height:30px;border-radius:10px}
+.vxg-b .gi .gic svg{width:100%;height:100%}
+.vxg[hidden]{display:none!important}
+/* أدوات الذكاء الاصطناعي: لون سماوي متوهج + شارة AI */
+.vx-ai .gic{filter:hue-rotate(155deg) saturate(1.25) drop-shadow(0 0 7px rgba(70,200,255,.55))}
+.vx-ai .gnew{background:linear-gradient(90deg,#6fe3ff,#9a8cff)!important;color:#06202b!important;border-color:transparent!important;font:700 10.5px "IBM Plex Mono",monospace!important;padding:1px 7px;border-radius:8px}
+/* الوضع المصغّر: كل شيء أيقونات مسطحة */
+body.v2-side-mini .vxg-h .vxt,body.v2-side-mini .vxg-h .vxc{display:none}
+body.v2-side-mini .vxg-h{justify-content:center;display:none}
+body.v2-side-mini .vxg-b{display:block!important;margin:0;padding:0;border:0}
+/* الهاتف: نخفي الشريط القديم ونستخدم شريطاً سفلياً بخمس أيقونات */
+#vxbar,#vxsheet{display:none}
+@media (max-width:900px){
+ .gside,#vxsTabs{display:none!important}
+ #vxbar{display:flex;position:fixed;z-index:60;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));padding:6px 4px;border-radius:22px;background:rgba(14,13,10,.94);border:1px solid rgba(224,184,74,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);justify-content:space-around}
+ #vxbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:#efe9d2;font:700 11.5px "Readex Pro","IBM Plex Sans Arabic",sans-serif;padding:3px 0;cursor:pointer}
+ #vxbar button.on{color:#f3d675}
+ #vxbar .gic{width:42px;height:38px;display:grid;place-items:center}
+ #vxbar .gic svg{width:36px;height:36px}
+ #vxsheet.open{display:block;position:fixed;inset:0;z-index:70}
+ #vxsheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+ #vxsheet .p{position:absolute;left:0;right:0;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-height:70vh;overflow:auto;border-radius:24px 24px 0 0;background:rgba(18,16,11,.99);border-top:1.5px solid #d4af37;padding:14px 12px 10px}
+ #vxsheet h4{margin:0 6px 8px;color:#f3d675;font:700 18px "Readex Pro","IBM Plex Sans Arabic",sans-serif}
+ #vxsheet .sec{margin:10px 6px 4px;color:#d4af37;font:700 13px "Readex Pro","IBM Plex Sans Arabic",sans-serif}
+ #vxsheet a{display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:12px;color:#fff;text-decoration:none;font:700 17px "Readex Pro","IBM Plex Sans Arabic",sans-serif}
+ #vxsheet a:active,#vxsheet a.on{background:rgba(212,175,55,.16)}
+ #vxsheet a .gic{width:38px;height:38px;flex:none;display:grid;place-items:center}
+ #vxsheet a .gic svg{width:100%;height:100%}
+ #vxsheet .gnew{display:none}
+ body{padding-bottom:96px!important}
+}
+
+/* أيقونات زجاجية مستقلة (لا يستبدلها ملف التصميم القديم) + عناصر فرعية نصية واضحة */
+.vxgl{display:inline-block;width:46px;height:46px;flex:none;filter:drop-shadow(0 5px 8px rgba(0,0,0,.65)) drop-shadow(0 0 9px rgba(212,175,55,.28))}
+.vxgl svg{width:100%;height:100%;display:block}
+.vxg-b .gi .gic{display:none!important}
+.vxg-b .gi{font-size:16px;padding:9px 12px}
+.vxg-h{font-size:18px;padding:6px 8px}
+@media (max-width:900px){#vxbar .vxgl{width:40px;height:40px}}
+
+.vxai{margin-inline-start:auto;font:700 10.5px "IBM Plex Mono",monospace;color:#06202b;background:linear-gradient(90deg,#6fe3ff,#9a8cff);border-radius:8px;padding:2px 8px;box-shadow:0 0 10px rgba(80,210,255,.45)}
+.vx-ai{display:flex;align-items:center}
+#vxsheet .vxai{margin-inline-start:auto}
+.gi.gm .vxgl{width:40px;height:40px}

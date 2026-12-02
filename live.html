@@ -52,6 +52,12 @@ h1{font-family:"Readex Pro",sans-serif;font-size:clamp(28px,6vw,42px);margin:0 0
     var f=document.createElement("iframe");
     f.src=u; f.title="VEXORA LIVE"; f.allow="fullscreen; autoplay; picture-in-picture"; f.referrerPolicy="strict-origin-when-cross-origin";
     document.getElementById("idle").remove(); document.getElementById("stage").appendChild(f);
+    // تمرير جلسة المنصة (نفس الأصل) إلى نافذة البث، لأصل الخادم فقط، كي يدخل العضو/المالك بحسابه دون كود
+    var origin=new URL(u).origin, KEY="sb-rczvkpzxkwxzoivyiblo-auth-token".replace(/\r?\n/g,"");
+    function tok(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.access_token&&(!j.expires_at||j.expires_at*1000>Date.now()+15000))return j.access_token}catch(e){}return ""}
+    function send(){try{f.contentWindow.postMessage({type:"vexora-session",token:tok()},origin)}catch(e){}}
+    window.addEventListener("message",function(ev){if(ev.origin===origin&&ev.source===f.contentWindow&&ev.data&&ev.data.type==="vexora-live-ready")send()});
+    window.addEventListener("storage",send); setInterval(send,45000);
   }catch(e){}
 })();
 </script>

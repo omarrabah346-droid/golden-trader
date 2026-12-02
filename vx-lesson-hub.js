@@ -125,13 +125,13 @@
   };
 
   /* رابط «صندوق الكوتش» في قائمة الأكاديمية لحسابات الكوتش/الإدارة مع عدد الأسئلة الجديدة */
-  var navKey = "";
   H.nav = async function (x) {
     try {
-      var sb = x.sb, me = x.S.user && x.S.user.id, nav = document.getElementById("navAdmin"); if (!sb || !me || !nav) return;
+      var sb = x.sb, me = x.S.user && x.S.user.id, who = document.getElementById("who"); if (!sb || !me || !who) return;
       var staff = x.isAdmin || await isCoach(sb, me), a = document.getElementById("navCoach");
       if (!staff) { if (a) a.remove(); return; }
-      if (!a) { a = document.createElement("a"); a.id = "navCoach"; a.href = "#coachbox"; nav.insertAdjacentElement("afterend", a); }
+      who = document.getElementById("who"); a = document.getElementById("navCoach");
+      if (!a || !who.contains(a)) { if (a) a.remove(); a = document.createElement("a"); a.id = "navCoach"; a.className = "btn sm"; a.href = "#coachbox"; who.insertBefore(a, who.firstChild); }
       var c = await sb.from("lesson_questions").select("id").eq("status", "open").neq("user_id", me).limit(99);
       a.textContent = "📥 صندوق الكوتش" + (c.data && c.data.length ? " (" + c.data.length + ")" : "");
     } catch (e) { }

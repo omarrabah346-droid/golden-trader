@@ -10,14 +10,14 @@
     { id: "edu", t: "التعليم", icon: "h:courses", keys: ["h:courses", "h:live", "h:mentor", "h:coach", "h:certs", "a:path", "a:arena", "a:arenaadm"] },
     { id: "me", t: "حسابي", icon: "a:inbox", keys: ["a:inbox", "h:plans", "a:rewards"] },
     { id: "help", t: "الدعم", icon: "support", keys: ["support", "a:broker-help", "h:admin", "h:join", "a:help"] },
-    { id: "ops", t: "الإدارة والتشغيل", icon: "a:ops", keys: ["a:crm", "a:ops", "a:bi", "a:compliance"] }
+    { id: "ops", t: "الإدارة والتشغيل", icon: "a:ops", keys: ["a:crm", "a:ops", "a:bi", "a:compliance", "a:biz"] }
   ];
   function off(a) { return a.hidden || a.style.display === "none"; }
   var AI = { "a:chart": 1, "a:ai": 1, "a:scanner": 1 };
   // البطولات: رابطان يُحقنان هنا (البطولات للجميع، ولوحة المالك تظهر للمالك فقط عبر .v11-adm الذي تتحكم به المنصة)
   (function () {
     var lst = side.querySelector(".glist"); if (!lst) return;
-    [["a:arena", "arena.html", "🏟 البطولات", false], ["a:arenaadm", "arena.html#/admin", "🛡 لوحة المالك (البطولات)", true]].forEach(function (x) {
+    [["a:arena", "arena.html", "🏟 البطولات", false], ["a:arenaadm", "arena.html#/admin", "🛡 لوحة المالك (البطولات)", true], ["a:biz", "business.html", "🤝 الرعاة والإعلانات", true]].forEach(function (x) {
       if (side.querySelector('[data-g="' + x[0] + '"]')) return;
       var a = document.createElement("a"); a.className = "gi" + (x[3] ? " v11-adm" : ""); a.href = x[1]; a.dataset.g = x[0]; if (x[3]) a.hidden = true;
       var i = document.createElement("span"); i.className = "gic"; var l = document.createElement("span"); l.className = "gl"; l.textContent = x[2]; a.append(i, l); lst.appendChild(a);

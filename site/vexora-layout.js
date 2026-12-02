@@ -6,7 +6,7 @@
 (()=>{
 "use strict";
 const I=n=>window.VXG?window.VXG.svg(n,"vxs-nav"):"";
-const MAIN=[["app.html","chartUp","الرئيسية",""],["app.html#ai","spark","التحليل الذكي","ai"],["app.html#trades","target","التوصيات","trades"],["app.html#copier","link","ناسخ الصفقات","copier"],["index.html#courses","cap","الأكاديمية",""],["app.html#news","doc","أخبار الأسواق","news"],["index.html#indicators","chart","المؤشرات",""]];
+const MAIN=[["app.html","chartUp","الرئيسية",""],["app.html#ai","spark","التحليل الذكي","ai"],["app.html#copier","link","ناسخ الصفقات","copier"],["index.html#courses","cap","الأكاديمية",""],["app.html#news","doc","أخبار الأسواق","news"]];
 const TOOLS=[["app.html#ai","spark","التحليل الذكي","تحليل شامل ومتعدد الأساليب"],["app.html#trades","target","التوصيات","فرص تداول مدروسة"],["app.html#copier","link","ناسخ الصفقات","مزامنة صفقات احترافية"],["index.html#courses","cap","الأكاديمية","دورات تدريبية متكاملة"],["app.html#news","doc","أخبار الأسواق","أهم الأحداث والتأثيرات"],["index.html#indicators","chart","المؤشرات","أدوات تحليل احترافية"]];
 const sec=()=>(location.hash||"#").slice(1).split("?")[0];
 function nav(){

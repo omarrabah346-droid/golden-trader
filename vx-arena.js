@@ -54,7 +54,7 @@
   function navMark() {
     var p = (location.hash.replace(/^#\/?/, "") || "").split("/")[0];
     var items = [["", "البطولات"], ["hall", "قاعة الأبطال"]]; if (S.isAdmin) items.push(["admin", "لوحة المالك"]);
-    $("#axnav").innerHTML = items.map(function (x) { return '<a href="#/' + x[0] + '" class="' + (p === x[0] ? "on" : "") + '">' + x[1] + "</a>"; }).join("");
+    $("#axnav").innerHTML = items.map(function (x) { return '<a href="#/' + x[0] + '" class="' + (p === x[0] ? "on" : "") + '">' + x[1] + "</a>"; }).join("") + (S.isAdmin ? '<a href="business.html">🤝 الرعاة والإعلانات</a>' : "");
   }
   async function bell() {
     try {

@@ -177,12 +177,25 @@
   /* ---------- التحقق من وسام ---------- */
   PAGES.verify = async function () {
     await boot(false); var v = $("#view"), c = (q.get("c") || "").trim();
+    /* تحقق موحد: الأوسمة (B-…) عبر vg_verify_badge، وشهادات الأكاديمية (AB-…) عبر verify_certificate الموجودة. لا جداول جديدة. */
     function render(r) {
-      v.innerHTML = '<div class="card ' + (r && r.valid ? "gold" : "") + '"><h1>' + (r && r.valid ? "✓ " + L("وسام صالح", "Valid badge") : L("غير صالح", "Not valid")) + "</h1>" +
-        (r && r.valid ? "<p><b>" + esc(L(r.title_ar, r.title_en)) + "</b></p><p>" + L("الحامل: ", "Holder: ") + esc(r.holder) + '</p><div class="meta">' + new Date(r.at).toLocaleDateString(LANG === "en" ? "en-GB" : "ar-IQ") + "</div>" : "<p>" + L("لم نجد وساماً بهذا الرمز.", "No badge found with this code.") + "</p>") + '</div><form id="f" class="card row"><input name="c" placeholder="B-XXXXXXXX" value="' + esc(c) + '"><button class="btn gold">' + L("تحقق", "Verify") + "</button></form>";
+      var ok = r && r.valid, cert = r && r.kind_src === "cert", h;
+      if (ok && cert) {
+        h = '<div class="card gold"><h1>✓ ' + L("شهادة صالحة", "Valid certificate") + "</h1><p><b>" + esc(r.course_title) + "</b></p><p>" + L("الحامل: ", "Holder: ") + '<span dir="ltr">' + esc(r.full_name) + "</span></p>" +
+          '<div class="meta">' + new Date(r.issued_at).toLocaleDateString(LANG === "en" ? "en-GB" : "ar-IQ") + '</div><p><a class="btn gold" href="app.html#cert/' + encodeURIComponent(r.code) + '">' + L("عرض الشهادة", "View certificate") + "</a></p></div>";
+      } else if (ok) {
+        h = '<div class="card gold"><h1>✓ ' + L("وسام صالح", "Valid badge") + "</h1><p><b>" + esc(L(r.title_ar, r.title_en)) + "</b></p><p>" + L("الحامل: ", "Holder: ") + esc(r.holder) + '</p><div class="meta">' + new Date(r.at).toLocaleDateString(LANG === "en" ? "en-GB" : "ar-IQ") + "</div></div>";
+      } else h = '<div class="card"><h1>' + L("غير صالح", "Not valid") + "</h1><p>" + L("لم نجد وساماً أو شهادة بهذا الرمز.", "No badge or certificate found with this code.") + "</p></div>";
+      v.innerHTML = h + '<form id="f" class="card row"><input name="c" placeholder="B-XXXXXXXX / AB-000000" value="' + esc(c) + '"><button class="btn gold">' + L("تحقق", "Verify") + "</button></form>";
       $("#f").onsubmit = async function (e) { e.preventDefault(); c = this.c.value.trim(); render(await run()); };
     }
-    async function run() { try { return c ? await rpc("vg_verify_badge", { p_code: c }) : null; } catch (e) { return null; } }
+    async function badge() { try { return await rpc("vg_verify_badge", { p_code: c }); } catch (e) { return null; } }
+    async function cert() { try { var r = await rpc("verify_certificate", { cc: c.toUpperCase() }); return r && r.code ? Object.assign({ valid: true, kind_src: "cert" }, r) : null; } catch (e) { return null; } }
+    async function run() {
+      if (!c) return null; var isCert = /^AB-/i.test(c), r = isCert ? await cert() : await badge();
+      if (!(r && r.valid)) r = isCert ? await badge() : await cert();
+      return r;
+    }
     render(await run());
   };
 

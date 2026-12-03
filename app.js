@@ -1142,7 +1142,7 @@ function mkV5Supa(sb,chk,meId){const R=(f,a)=>sb.rpc(f,a).then(chk);return{demo:
     ?window.VexoraAttribution.applyWithTeam(d,body=>R("partner_apply",{d:body}))
     :R("partner_apply",{d}),dash:()=>R("partner_dash"),
   payout:(meth,det)=>R("partner_payout_request",{meth,det}),ticket:(subj,bdy)=>R("partner_ticket",{subj,bdy}),
-  visit:(c,a)=>R("partner_visit",{c,a}),setRef:c=>R("set_my_partner",{c}),
+  visit:(c,a)=>R("partner_visit",{c,a}),setRef:c=>R("set_my_partner",{c}),campSignup:c=>R("vg_camp_signup",{p_camp:c}),
   myIb:()=>R("my_ib"),ibSave:(d,submit)=>R("ib_save",{d,submit}),brokers:(lg,ctry,aud)=>R("broker_support",{lg,ctry,aud:aud||"traders"}),
   dash6:()=>R("partner_dash_v6"),team:()=>R("partner_team"),setPlace:pref=>R("partner_set_place",{pref}),claimInc:iid=>R("partner_claim_incentive",{iid}),
   brokerTicket:(ch,topic,bdy)=>R("broker_ticket",{ch,topic,bdy}),myTickets:ch=>R("my_tickets",{ch}),
@@ -1246,7 +1246,7 @@ function mkV5Demo(get,put,meId){
       const C=v.comms.filter(c=>c.partner_id===pid&&c.status==="APPROVED"&&!c.payout_id),amt=Math.round(C.reduce((s,c)=>s+c.amount,0)*100)/100;if(amt<+v.pcfg.partner_min_payout||amt<=0)E("MIN_PAYOUT: الرصيد المعتمد أقل من الحد الأدنى");
       const id=++v.seq;v.payouts.unshift({id,partner_id:pid,amount:amt,currency:"$",method:meth,details:det,status:"requested",admin_note:"",paid_ref:"",created_at:iso(NOW())});C.forEach(c=>c.payout_id=id);sav();return id},
     async ticket(s,b){const v=S();if(!s||s.length<3||!b||b.length<5)E("REQUIRED");v.tickets.unshift({id:++v.seq,user_id:v.partners[uid()]?uid():"demo-partner-1",subject:s,body:b,status:"open",reply:"",created_at:iso(NOW())});sav()},
-    async visit(){},async setRef(){return false},
+    async visit(){},async setRef(){return false},async campSignup(){return false},
     async myIb(){const v=S(),a=v.ib[uid()];return{plan:(v.ibPlans||{})[uid()]||null,app:a?{...a,ib_number:a.status==="BROKER_APPROVED"?a.ib_number:null,has_proof:!!a.broker_proof}:null,contract:v.contracts.find(c=>c.ptype==="ib"&&c.active),earnings:a&&a.status==="BROKER_APPROVED"?v.ibEarn.filter(e=>e.user_id===uid()):[],last_sync:null}},
     async ibSave(d,submit){const v=S(),a=v.ib[uid()];if(a&&!["DRAFT","BROKER_REJECTED"].includes(a.status))E("LOCKED: الطلب قيد المراجعة");
       if(submit){if(!d.full_name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email||"")||!d.country)E("REQUIRED: الاسم والإيميل والدولة");if(!(d.docs||[]).length)E("DOCS_REQUIRED: ارفع مستند الهوية");if(!d.accept||!d.sign_name)E("ACCEPT_REQUIRED")}
@@ -3976,6 +3976,7 @@ const V5={
     // Capture the current URL before assigning a stored referral on a restored session.
     const visit=V5.track();
     try{await attribution.assign("partner",userId,c=>V5.api().setRef(c))}catch(e){}
+    try{await attribution.assign("campaign",userId,c=>V5.api().campSignup(c))}catch(e){}
     await visit;
   }
 };

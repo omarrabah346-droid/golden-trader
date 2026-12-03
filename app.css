@@ -1295,3 +1295,8 @@ body.pp-mode{background:#090d22!important}
 /* بطاقات القفل (المراجعة و VIP) تبقى بنص الشاشة ويا التصميم الجديد (بدون شريط جانبي) */
 body .lockc{position:fixed!important;left:50%!important}
 @media(max-width:900px){body .lockc{bottom:96px}}
+
+/* الهاتف: ارتفاع الشارت ثابت حتى لا يتمدد مع تغير شريط Safari (vh) ولا تنزل الصفحة لحالها */
+@media(max-width:700px){
+  #tvBox,#chartView #tvBox{height:460px!important;min-height:460px!important;max-height:460px!important;contain:layout size}
+}

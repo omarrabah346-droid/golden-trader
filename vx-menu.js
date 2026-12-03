@@ -34,11 +34,11 @@
     var out = um.querySelector("[data-out]"); if (!out) return;
     var lab = document.createElement("div"); lab.className = "vxown v11-adm"; lab.hidden = true; lab.textContent = "للمالك والإدارة"; um.insertBefore(lab, out);
     [["btn", "ops", "🛡 مركز التشغيل", "v11-adm"], ["btn", "bi", "📈 التقارير", "v11-adm"], ["btn", "compliance", "⚖️ الامتثال", "v11-adm"], ["btn", "crm", "🗂 الدعم والعملاء", "v11-stf"],
-      ["a", "business.html", "🤝 الرعاة والإعلانات", "v11-adm"], ["a", "growth.html", "🚀 مركز النمو والدعوات", "v11-all"], ["a", "arena.html#/admin", "🏟 لوحة البطولات", "v11-adm"], ["a", "index.html#admin", "🎓 إدارة الأكاديمية", "v11-adm"]].forEach(function (x) {
+      ["a", "business.html", "🤝 الرعاة والإعلانات", "v11-adm"], ["a", "growth.html", "🚀 مركز النمو", "v11-all"], ["a", "arena.html#/admin", "🏟 لوحة البطولات", "v11-adm"], ["a", "index.html#admin", "🎓 إدارة الأكاديمية", "v11-adm"]].forEach(function (x) {
       var el;
       if (x[0] === "btn") { el = document.createElement("button"); el.type = "button"; el.dataset.go = x[1]; }
       else { el = document.createElement("a"); el.href = x[1]; el.style.cssText = "display:block;padding:8px 10px;font-size:13.5px;border-radius:6px;color:var(--fg);text-decoration:none"; }
-      el.textContent = x[2]; el.className = x[3]; el.hidden = true; um.insertBefore(el, out);
+      el.textContent = x[2]; el.className = x[3]; el.hidden = x[3] !== "v11-all"; um.insertBefore(el, out);
     });
   })();
   var NS = "http://www.w3.org/2000/svg";

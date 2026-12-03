@@ -4972,3 +4972,9 @@ if(location.hash==="#signup"){history.replaceState(null,"",location.pathname);se
 DB.onAuth((u,ev)=>{if(ev==="TOKEN_REFRESHED"||ev==="USER_UPDATED"||ev==="INITIAL_SESSION")return;if(ev==="SIGNED_IN"&&u&&ME.user&&ME.user.id===u.id&&ME.profile)return;onSession(u,ev)});
 DB.session().then(u=>onSession(u,"INITIAL"));
 })();
+
+/* وضع التشخيص: افتح app.html?dbg=1 لعرض قياسات الشارت فوق الشاشة (لا يظهر لغيرك) */
+(function(){try{if(!/[?&]dbg=1/.test(location.search))return;
+  const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;z-index:2147483647;background:rgba(0,0,0,.85);color:#7CFC00;font:11px/1.4 monospace;padding:4px 6px;pointer-events:none;direction:ltr;white-space:pre";document.body.appendChild(d);
+  let maxH=0;setInterval(()=>{const b=document.getElementById("tvBox"),f=b&&b.querySelector("iframe"),r=b&&b.getBoundingClientRect(),h=f?Math.round(f.getBoundingClientRect().height):0;if(h>maxH)maxH=h;
+  d.textContent="inner "+innerWidth+"x"+innerHeight+" scrollY "+Math.round(scrollY)+" doc "+document.documentElement.scrollHeight+"\ntvBox "+(r?Math.round(r.width)+"x"+Math.round(r.height):"-")+" iframe "+h+" max "+maxH}, 500)}catch(e){}})();

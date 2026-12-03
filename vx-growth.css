@@ -1,0 +1,11 @@
+/* VEXORA GROWTH: يُكمل vx-arena.css وvx-glass.css */
+.vgopts{display:grid;gap:10px;margin-top:12px}.vgopt{text-align:start;justify-content:flex-start;padding:14px 16px;font-size:16px}
+.vgbar{margin:10px 0}.vgcard{margin-top:12px}.vgprev canvas{max-width:min(100%,360px);height:auto;border-radius:14px;border:1px solid var(--line);margin-top:12px}
+.vgbd{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;counter-reset:r}
+.vgbd li{counter-increment:r;display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.vgbd li:before{content:counter(r);color:var(--gold);font-weight:700}.vgbd li.me{outline:1px solid var(--gold)}
+.vgbd small{color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}.kpi{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.kpi b{display:block;font-size:26px;color:var(--gold2);font-family:"Readex Pro",sans-serif}.kpi small{color:var(--mut)}
+video{width:100%;border-radius:12px;background:#000}
+.vgnav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+html[dir=ltr] body{font-family:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif}

@@ -1,0 +1,37 @@
+/* VEXORA GLASS: مظهر الزجاج الأسود والذهب المعدني لقسمي LIVE وBUSINESS (يُفعَّل بـ body.vxglass فقط) */
+body.vxglass{--vxg-bg:url(vx-bg-biz-d.webp);--vxg-bgm:url(vx-bg-biz-m.webp);--mut:#c3c3cc;--line:rgba(232,196,90,.32);background:#05060a;position:relative}
+body.vxglass.vxg-live{--vxg-bg:url(vx-bg-live-d.webp);--vxg-bgm:url(vx-bg-live-m.webp)}
+/* الخلفية: ثابتة، وعلى الكمبيوتر تتحرك ببارالاكس ناعم */
+.vxbg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#05060a;pointer-events:none}
+.vxbg i{position:absolute;inset:-4%;background:var(--vxg-bg) center/cover no-repeat;transform:translate3d(var(--px,0px),var(--py,0px),0) scale(1.04);will-change:transform}
+.vxbg:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,rgba(5,6,10,.15),rgba(5,6,10,.62) 100%),linear-gradient(180deg,rgba(5,6,10,.55),rgba(5,6,10,.1) 30%,rgba(5,6,10,.5))}
+@media (max-width:820px){.vxbg i{inset:0;background-image:var(--vxg-bgm);transform:none;will-change:auto}}
+/* بطاقات الزجاج الأسود شبه الشفاف */
+body.vxglass :is(.card,.stat,.kpi,.item,.n,.stage,.stagebox,.mt,.empty,.note,.bell,details.card){
+ background:linear-gradient(145deg,rgba(24,22,16,.62),rgba(8,8,11,.58)) !important;
+ -webkit-backdrop-filter:blur(14px) saturate(135%);backdrop-filter:blur(14px) saturate(135%);
+ border:1px solid rgba(232,196,90,.2) !important;
+ box-shadow:inset 0 1px 0 rgba(255,232,160,.2),inset 0 0 0 1px rgba(0,0,0,.35),0 18px 48px rgba(0,0,0,.5);
+ position:relative}
+body.vxglass :is(.card,.stat,.kpi,.item,.n,.stage,.stagebox,.mt,details.card):before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
+ background:linear-gradient(135deg,rgba(255,226,140,.65) 0%,rgba(255,226,140,0) 24%,rgba(255,226,140,0) 70%,rgba(255,200,80,.3) 100%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+body.vxglass a.card:hover,body.vxglass .mt:hover{box-shadow:inset 0 1px 0 rgba(255,232,160,.3),0 0 0 1px rgba(255,214,102,.5),0 18px 54px rgba(0,0,0,.55),0 0 36px rgba(212,175,55,.18)}
+body.vxglass .stat,body.vxglass .kpi{background:linear-gradient(145deg,rgba(30,26,16,.66),rgba(8,8,11,.6)) !important}
+/* الشريط العلوي زجاجي */
+body.vxglass :is(.axtop,.top){background:linear-gradient(180deg,rgba(10,9,8,.78),rgba(8,8,10,.62)) !important;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid rgba(232,196,90,.3) !important;box-shadow:0 1px 0 rgba(255,232,160,.14) inset,0 10px 36px rgba(0,0,0,.45)}
+/* وضوح النصوص والحقول والأزرار */
+body.vxglass :is(h1,h2,h3,b,strong){text-shadow:0 1px 14px rgba(0,0,0,.65)}
+body.vxglass :is(.lead,.meta,.n span,label,th){color:#cfcfd6}
+body.vxglass :is(input,select,textarea){background:rgba(4,4,6,.62);border:1px solid rgba(255,255,255,.16)}
+body.vxglass :is(input,select,textarea):focus{outline:none;border-color:rgba(255,214,102,.75);box-shadow:0 0 0 3px rgba(212,175,55,.2)}
+body.vxglass .btn.g{background:rgba(20,18,12,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body.vxglass .tabs button,body.vxglass .axnav a{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body.vxglass .tabs button:not(.on){background:rgba(16,15,12,.6)}
+body.vxglass .badge{background:rgba(40,36,24,.7)}
+body.vxglass .msg,body.vxglass pre.msgbody{background:rgba(4,4,6,.55)}
+body.vxglass th,body.vxglass td{border-bottom-color:rgba(255,255,255,.1)}
+body.vxglass .back{background:rgba(16,15,12,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media (max-width:820px){body.vxglass :is(.card,.stat,.kpi,.item,.n,.stage,.stagebox,.mt,.empty,.note,.bell,details.card),body.vxglass :is(.axtop,.top){-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.vxglass :is(.card,.stat,.kpi,.item,.n,.stage,.stagebox,.mt,details.card){background:rgba(14,13,10,.9) !important}}
+@media print{.vxbg{display:none}body.vxglass{background:#fff}}

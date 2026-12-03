@@ -1351,6 +1351,14 @@ const V8G={
   render=(function(f){return function(){const h=location.hash.slice(1);if(h==="grads"&&API.rpc7){renderWho();return V8G.page()}if(h==="admin/certs"){ADM.tab="certs";renderWho();return adminPage()}return f.apply(this,arguments)}})(render);
   certsPage=w(certsPage,()=>{if(!V8.on())return;const ph=document.querySelector("#view .phead");if(ph&&!ph.querySelector(".v8-gl")){const a=document.createElement("a");a.className="btn v8-gl";a.href="#grads";a.textContent="🏆 خريجين الأكاديمية";ph.append(a)}
     const p=document.querySelector("#view .phead p");if(p)p.textContent="خلّص كل دروس الدورة واطلب اختبار ويا الكوتش. إذا نجحت والإدارة وافقت، تطلعلك شهادة إتمام بالإنكليزي باسمك، برقم و QR للتحقق، وتوصلك على الإيميل."});
+  /* قسم «خريجين الأكاديمية» داخل شهاداتي: يظهر للجميع (حتى بلا تسجيل دخول) + مربع تحقق من رمز شهادة */
+  certsPage=w(certsPage,()=>{if(!API.rpc7)return;const host=document.querySelector("#view .blk .wrap");if(!host||document.getElementById("v8GradSec"))return;
+    const sec=document.createElement("div");sec.id="v8GradSec";sec.style.marginTop="30px";
+    sec.innerHTML=`<div class="sh"><div><h2>🏆 خريجين الأكاديمية</h2><p>اللي نجحوا باختبار الكوتش ووافقوا ننشر إنجازهم.</p></div><a class="btn" href="#grads">كل الخريجين ←</a></div><div id="v8GradList"><p class="muted">جاري التحميل…</p></div>
+      <form id="v8Ver" class="panel" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b>🔎 تحقق من شهادة</b><input id="v8VerCode" dir="ltr" placeholder="VX-XXXXXX" maxlength="20" autocomplete="off" style="flex:1;min-width:160px"><button class="btn gold sm" type="submit">تحقق</button></form>`;
+    host.append(sec);
+    const f=sec.querySelector("#v8Ver");f.onsubmit=e=>{e.preventDefault();const c=(sec.querySelector("#v8VerCode").value||"").trim().toUpperCase().replace(/[^A-Z0-9-]/g,"");if(c)location.hash="#cert/"+c};
+    V8G.feed(6).then(L=>{const el=document.getElementById("v8GradList");if(!el)return;el.innerHTML=L.length?L.map(g=>V8G.card(g)).join(""):`<div class="empty">بعد ماكو خريجين منشورين. أول واحد ينجح ويوافق ينشر هنا 🎓</div>`})});
 })();
 window.__V8=V8;
 

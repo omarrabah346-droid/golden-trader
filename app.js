@@ -2028,9 +2028,16 @@ async function mountTV(force){
     locale:TVLOC[window.LANG]||"ar_AE",toolbar_bg:"#0b0b0d",enable_publishing:false,allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,details:true,save_image:true,
     studies:["MAExp@tv-basicstudies","RSI@tv-basicstudies"]});
 }
+function chartScrollGuard(){
+  const y0=window.scrollY,end=Date.now()+8000;let touched=false;
+  const stop=()=>{removeEventListener("scroll",on);removeEventListener("touchstart",tc);removeEventListener("wheel",tc)};
+  const tc=()=>{touched=true;stop()};
+  const on=()=>{if(touched||Date.now()>end){stop();return}if(Math.abs(window.scrollY-y0)>30)window.scrollTo(0,y0)};
+  addEventListener("scroll",on,{passive:true});addEventListener("touchstart",tc,{passive:true});addEventListener("wheel",tc,{passive:true});
+  setTimeout(stop,8200)}
 function chartPage(){
   const sel=$("cvSym");if(!sel.options.length)sel.innerHTML=SYMS.map(x=>`<option value="${esc(x.s)}">${esc(x.n)} · ${esc(x.s)}</option>`).join("");
-  sel.value=S.sym.s;mountTV();aiQuota();
+  sel.value=S.sym.s;chartScrollGuard();mountTV();aiQuota();
   if(!$("cvChips").innerHTML){const Q=["شلون أشوف الاتجاه هسه؟","وين أهم الدعوم والمقاومات؟","اشرحلي الصفقة الحالية","شنو عدّ الموجات؟","وين أرسم الفيبوناتشي؟","شنو يكول التحليل الزمني؟"];
     $("cvChips").innerHTML=Q.map(q=>`<button type="button" data-cvq="${esc(q)}">${esc(q)}</button>`).join("");
     if(!$("cvMsgs").children.length)cvAdd("a",`أهلاً ${esc((ME.profile&&ME.profile.full_name||"").split(" ")[0])} 👋<br>أنا مساعد فيكسورا. أقرا تحليل المنصة لـ <b>${esc(S.sym.n)}</b> على فريم <b>${esc(S.tf)}</b> وأشرحلك. اختار سؤال من فوق أو اكتب سؤالك.`)}

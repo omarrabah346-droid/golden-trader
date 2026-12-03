@@ -2028,6 +2028,16 @@ async function mountTV(force){
     locale:TVLOC[window.LANG]||"ar_AE",toolbar_bg:"#0b0b0d",enable_publishing:false,allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,details:true,save_image:true,
     studies:["MAExp@tv-basicstudies","RSI@tv-basicstudies"]});
 }
+function tvTouchShield(){
+  const box=$("tvBox");if(!box||!window.matchMedia||!matchMedia("(pointer:coarse)").matches)return;
+  const put=()=>{if(box.querySelector(".tv-shield"))return;
+    const sh=document.createElement("div");sh.className="tv-shield";
+    const b=document.createElement("button");b.type="button";b.className="tv-lock";b.textContent="🔓 حرّك الشارت";
+    let on=false;
+    b.onclick=e=>{e.stopPropagation();on=!on;sh.style.pointerEvents=on?"none":"auto";b.textContent=on?"🔒 ثبّت الشارت":"🔓 حرّك الشارت";b.classList.toggle("on",on)};
+    box.appendChild(sh);box.appendChild(b)};
+  put();
+  if(!box._tvMo){box._tvMo=new MutationObserver(()=>{if(!box.querySelector(".tv-shield"))put()});box._tvMo.observe(box,{childList:true})}}
 function chartScrollGuard(){
   const y0=window.scrollY,end=Date.now()+8000;let touched=false;
   const stop=()=>{removeEventListener("scroll",on);removeEventListener("touchstart",tc);removeEventListener("wheel",tc)};
@@ -2037,7 +2047,7 @@ function chartScrollGuard(){
   setTimeout(stop,8200)}
 function chartPage(){
   const sel=$("cvSym");if(!sel.options.length)sel.innerHTML=SYMS.map(x=>`<option value="${esc(x.s)}">${esc(x.n)} · ${esc(x.s)}</option>`).join("");
-  sel.value=S.sym.s;chartScrollGuard();mountTV();aiQuota();
+  sel.value=S.sym.s;chartScrollGuard();mountTV();tvTouchShield();aiQuota();
   if(!$("cvChips").innerHTML){const Q=["شلون أشوف الاتجاه هسه؟","وين أهم الدعوم والمقاومات؟","اشرحلي الصفقة الحالية","شنو عدّ الموجات؟","وين أرسم الفيبوناتشي؟","شنو يكول التحليل الزمني؟"];
     $("cvChips").innerHTML=Q.map(q=>`<button type="button" data-cvq="${esc(q)}">${esc(q)}</button>`).join("");
     if(!$("cvMsgs").children.length)cvAdd("a",`أهلاً ${esc((ME.profile&&ME.profile.full_name||"").split(" ")[0])} 👋<br>أنا مساعد فيكسورا. أقرا تحليل المنصة لـ <b>${esc(S.sym.n)}</b> على فريم <b>${esc(S.tf)}</b> وأشرحلك. اختار سؤال من فوق أو اكتب سؤالك.`)}

@@ -1300,3 +1300,9 @@ body .lockc{position:fixed!important;left:50%!important}
 @media(max-width:700px){
   #tvBox,#chartView #tvBox{height:460px!important;min-height:460px!important;max-height:460px!important;contain:layout size}
 }
+
+/* الهاتف: طبقة تحمي الشارت من اللمس العرضي حتى تمر الصفحة بالتمرير (زر لتحريك الشارت عند الحاجة) */
+#tvBox{position:relative}
+.tv-shield{position:absolute;inset:0;z-index:5;background:transparent;touch-action:pan-y}
+.tv-lock{position:absolute;z-index:6;bottom:12px;inset-inline-start:12px;padding:8px 14px;border-radius:10px;border:1px solid #8a6a12;background:rgba(20,16,6,.92);color:#f5d76e;font:600 13px/1 inherit;cursor:pointer}
+.tv-lock.on{background:#d4af37;color:#1a1405}

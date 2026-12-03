@@ -148,3 +148,4 @@ body.vxs-topnav.v2-side-mini #gside .gl{display:block!important}body.vxs-topnav.
 body.vxs-topnav.v2-side-mini #gside .gi{justify-content:flex-start}
 body.vxs-topnav.v2-side-mini #gside .glang{display:none!important}
 body.vxs-topnav.v2-side-mini .v2-mini{display:none!important}
+body.vxs-topnav.v2-side-mini #gside .vxg-h{display:flex!important;justify-content:flex-start}body.vxs-topnav.v2-side-mini #gside .vxg-h .vxt,body.vxs-topnav.v2-side-mini #gside .vxg-h .vxc{display:block!important}body.vxs-topnav.v2-side-mini #gside .vxg-b{display:none!important;margin:2px 0 6px!important;margin-inline-start:30px!important;padding-inline-start:8px!important;border-inline-start:1.5px solid rgba(212,175,55,.28)!important}body.vxs-topnav.v2-side-mini #gside .vxg.open>.vxg-b{display:block!important}

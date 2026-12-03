@@ -141,3 +141,10 @@ body > header.top .brand b{font-size:22px}
 
 /* 24-11: اللغات من اليسار لليمين */
 html[dir=ltr] .vxs-cta svg,html[dir=ltr] .vxs-btn svg,html[dir=ltr] .vxs-btn2 svg{transform:scaleX(-1)}
+
+/* top-nav mode: the old 'mini sidebar' preference must not shrink the More drawer (labels hidden, language grid shown) */
+body.vxs-topnav.v2-side-mini{padding-right:0!important;padding-left:0!important}
+body.vxs-topnav.v2-side-mini #gside .gl{display:block!important}body.vxs-topnav.v2-side-mini #gside .gsec{display:flex!important}body.vxs-topnav.v2-side-mini #gside .gbrand>span:last-child{display:block!important}
+body.vxs-topnav.v2-side-mini #gside .gi{justify-content:flex-start}
+body.vxs-topnav.v2-side-mini #gside .glang{display:none!important}
+body.vxs-topnav.v2-side-mini .v2-mini{display:none!important}

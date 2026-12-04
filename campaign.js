@@ -28,6 +28,17 @@
       ".vxc-pn .vxc-r{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.vxc-pn .vxc-r button{padding:9px 12px;border-radius:10px;border:1px solid #8a6a12;background:#15120a;color:#f5d76e;cursor:pointer;font:600 13px/1 inherit}";
     document.head.appendChild(s);
   }
+  function say(t) {
+    var d = el("div", "", t); d.style.cssText = "position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:100001;background:#15120a;color:#f5d76e;border:1px solid #8a6a12;border-radius:10px;padding:12px 18px;font:600 14px/1.5 inherit;direction:rtl";
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 4000);
+  }
+  function ask(msg, yes, fn) {
+    css(); var ov = el("div", "vxc-ov"), bx = el("div", "vxc-bx"), tx = el("div", "vxc-tx", msg), bt = el("div", "vxc-bt");
+    var y = el("button", "vxc-go", yes), n = el("button", "vxc-x", "إلغاء"); y.type = n.type = "button";
+    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    y.onclick = function () { close(); fn(); }; n.onclick = close;
+    bt.appendChild(y); bt.appendChild(n); bx.appendChild(tx); bx.appendChild(bt); ov.appendChild(bx); document.body.appendChild(ov);
+  }
   function popup(a, preview) {
     css();
     if (document.getElementById("vxcOv")) return;
@@ -85,10 +96,15 @@
     var r = el("div", "vxc-r");
     function btn(t, f) { var b = el("button", "", t); b.type = "button"; b.onclick = f; r.appendChild(b); }
     btn("معاينة النافذة", function () { popup(PREVIEW, true); });
-    btn("معاينة البنر", function () { var o = document.getElementById("vxcBn"); if (o) o.parentNode.removeChild(o); banner(PREVIEW, true); alert("ظهر البنر أعلى الصفحة الرئيسية"); });
+    btn("معاينة البنر", function () { var o = document.getElementById("vxcBn"); if (o) o.parentNode.removeChild(o); banner(PREVIEW, true); say("ظهر البنر أعلى الصفحة الرئيسية"); });
     btn(st.active ? "إيقاف الحملة" : "نشر داخل المنصة", function () {
-      if (!st.active && !confirm("سيظهر الإعلان لكل الطلاب (نافذة وبنر وإشعار في الجرس). متأكد؟")) return;
-      sb.rpc(st.active ? "admin_announce_stop" : "admin_announce_publish", { p_slug: SLUG }).then(function (x) { if (x.error) alert(x.error.message); load(); });
+      var act = function () {
+        sb.rpc(st.active ? "admin_announce_stop" : "admin_announce_publish", { p_slug: SLUG }).then(function (x) {
+          if (x.error) { say(x.error.message); return; }
+          say(st.active ? "تم إيقاف الحملة" : "تم النشر للطلاب"); load();
+        });
+      };
+      ask(st.active ? "إيقاف الحملة وإخفاء النافذة والبنر عن الطلاب؟" : "سيظهر الإعلان لكل الطلاب (نافذة وبنر وإشعار في الجرس). متأكد؟", st.active ? "نعم، أوقف" : "نعم، انشر للجميع", act);
     });
     btn(st.telegram === "posted" ? "إلغاء علامة تيليجرام" : "تم نشره على تيليجرام", function () {
       sb.rpc("admin_announce_telegram", { p_slug: SLUG, p_status: st.telegram === "posted" ? "pending" : "posted" }).then(function () { load(); });

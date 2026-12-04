@@ -253,3 +253,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 [dir=ltr] .hero .in{margin-inline-start:auto;margin-inline-end:76px}
 [dir=ltr] .band{background-position:right center}
 @media (max-width:560px){.top .lang{display:inline-flex}}
+
+/* محرر المونتاج داخل لوحة الشريك */
+.vx-ed .panel{background:linear-gradient(180deg,#191612,#0e0c0a);border:1px solid var(--line);border-radius:var(--r2);padding:18px 20px;margin-top:16px}
+.vx-ed h3{margin:0 0 8px;color:var(--gold2);font-size:18px}
+.vx-ed .label{color:var(--mut);font-size:13.5px;line-height:1.8;margin:6px 0}
+.vx-ed .k-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}
+.vx-ed label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
+.vx-ed .f{background:#0e0c09;border:1px solid var(--line2);border-radius:9px;color:var(--ink);padding:9px 10px;font:inherit;min-height:40px;width:100%}
+.vx-ed textarea.f{min-height:90px}
+.vx-ed input[type=range].f{padding:0;min-height:28px}
+.vx-ed input[type=color].f{padding:2px;height:40px}
+.vx-ed input[type=checkbox].f{width:22px;min-height:22px}
+.vx-ed .btn{height:40px;padding:0 16px;font-size:14px}
+.vx-ed .btn.primary{background:linear-gradient(180deg,#f0d394,#c89c55);color:#1b140a;border-color:#e7c784;font-weight:700}
+.vx-ed canvas{max-width:100%}
+.vx-ed progress{accent-color:var(--gold)}

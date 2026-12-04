@@ -110,7 +110,7 @@
         return;
       }
       const header = element("section", "", "panel vx-marketing-header");
-      header.append(element("h2", "VEXORA AI MARKETING SYSTEM"));
+      header.append(element("h2", "مركز التسويق الذكي | VEXORA AI STUDIO"));
       const tabs = element("div", "", "k-tabs");
       const view = element("div");
       header.append(tabs);
@@ -122,6 +122,7 @@
         tabs.append(button("الحسابات غير المكتملة", () => recovery(view, api)));
         tabs.append(button("السفراء والتقارير اليومية", () => reviewAutomation(view, api)));
       }
+      if (window.VexoraStudio) window.VexoraStudio.tabs({ tabs, view, api, access });
       root.replaceChildren(header, view);
       await show(view, api, visible[0], access.owner, active);
     } catch (error) {

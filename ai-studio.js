@@ -222,7 +222,7 @@
     root.append(btn("فتح الحملات والتقارير", function () { location.hash = "growth/mkt"; }, "btn primary"));
   }
 
-  var PANELS = [["motion", "Motion AI", motionPanel, "studio"], ["design", "استوديو التصاميم", designPanel, "studio"], ["voice", "استوديو الصوت", voicePanel, "studio"], ["library", "المكتبة", libraryPanel, "any"], ["materials", "المواد الجاهزة", materialsPanel, "any"], ["reports", "التقارير", reportsPanel, "owner"]];
+  var PANELS = [["editor", "مونتاج الفيديو", function (v, c) { if (window.VexoraEditor) window.VexoraEditor.panel(v, c); else v.replaceChildren(el("p", "label", "محرر المونتاج غير محمّل.")); }, "studio"], ["motion", "Motion AI", motionPanel, "studio"], ["design", "استوديو التصاميم", designPanel, "studio"], ["voice", "استوديو الصوت", voicePanel, "studio"], ["library", "المكتبة", libraryPanel, "any"], ["materials", "المواد الجاهزة", materialsPanel, "any"], ["reports", "التقارير", reportsPanel, "owner"]];
   window.VexoraStudio = {
     tabs: function (ctx) {       // ctx: {tabs, view, api, access}
       var has = function (s) { return ctx.access.owner || (ctx.access.scopes || []).indexOf(s) >= 0; };

@@ -218,7 +218,7 @@
   /* ───────── اللوحة ───────── */
   function panel(view, ctx) {
     var root = el("div"); view.replaceChildren(root);
-    var acc = ctx && ctx.access; if (!acc || !(acc.owner || (acc.scopes || []).indexOf("studio") >= 0)) { root.append(el("p", "label", "ليست لديك صلاحية استوديو الفيديو.")); return root; }
+    var acc = ctx && ctx.access; if (!acc || !(acc.owner || acc.partner === true || (acc.scopes || []).indexOf("studio") >= 0)) { root.append(el("p", "label", "ليست لديك صلاحية استوديو الفيديو.")); return root; }
     var hd = el("section", "panel"); hd.append(el("h3", "", "مونتاج الفيديو · داخل متصفحك"));
     hd.append(el("p", "label", "ابنِ فيديو من مشاهد جاهزة (نص، صورة، مقطع، شعار، بطاقات، بطولة، دعوة) مع انتقالات وموسيقى وتعليق صوتي ترفعه أنت، ثم صدّره. كل شيء يتم على جهازك: لا رفع لأي ملف، ولا نشر تلقائي. في وضع «دقيق» (الافتراضي) يمكنك ترك النافذة أثناء التصدير؛ وضع «مباشر» يحتاج إبقاءها ظاهرة."));
     root.append(hd);

@@ -56,18 +56,120 @@
       lang = sel([["ar", "العربية"], ["en", "English"]], "ar"), tone = sel([["ad", "إعلاني"], ["edu", "تعليمي"], ["formal", "رسمي"]], "ad"), camp = inp("text", "", "campaign");
     camp.placeholder = "رمز الحملة (اختياري) مثل tt-new"; camp.pattern = "[a-zA-Z0-9\\-]{2,40}";
     f.append(row("رابط الموقع", url), row("المدة", dur), row("المقاس", fmt), row("اللغة", lang), row("نبرة الصوت", tone), row("رمز الحملة (للتتبع)", camp));
-    var out = note(f, ""), go = btn("إرسال إلى طابور الإنتاج", null, "btn primary"); go.type = "submit"; f.append(go);
+    var idem = null, out = note(f, ""), go = btn("إنشاء إعلان", null, "btn primary"); go.type = "submit"; f.append(go);
     f.onsubmit = function (e) {
       e.preventDefault(); var bad = checkSiteUrl(url.value); if (bad) { out.textContent = "⚠️ " + bad; return; }
       go.disabled = true; out.textContent = "جارٍ الإرسال…";
-      api.rpc("vx_motion_job_create", { site_url: url.value.trim(), duration: +dur.value, format: fmt.value, lang: lang.value, tone: tone.value, campaign_code: camp.value.trim() || null })
-        .then(function () { out.textContent = "تم إدخال الطلب في الطابور. تابع حالته من «المكتبة»."; })
-        .catch(function (er) { out.textContent = isMissing(er) ? "المحرك غير مفعّل على هذه النسخة بعد: يحتاج Worker وترحيل قاعدة بيانات وموافقة المالك. يمكنك الآن بناء المشروع يدوياً بالأسفل ثم تصديره للمحرك." : (er && er.message || "تعذر الإرسال."); })
+      var brief = { duration: +dur.value, format: fmt.value, lang: lang.value, tone: tone.value, campaign: camp.value.trim() || null };
+      idem = idem || ("w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));      // مفتاح ثابت لهذه المحاولة: نقرتان = مهمة واحدة
+      api.rpc("vx_motion_job_create", { p_url: url.value.trim(), p_brief: brief, p_idem: idem })
+        .then(function () { idem = null; out.textContent = "دخل الطلب في الطابور. تابع التقدّم بالأسفل."; jobs.refresh(); })
+        .catch(function (er) { var m = String(er && er.message || er); out.textContent = isMissing(er) ? "المحرك غير مفعّل على هذه النسخة بعد: يحتاج Worker وترحيل قاعدة بيانات وموافقة المالك. يمكنك الآن بناء المشروع يدوياً بالأسفل ثم تصديره للمحرك." : jobErr(m); if (!/DUPLICATE|IDEM/.test(m)) idem = null; })
         .then(function () { go.disabled = false; });
     };
     hd.append(f); root.append(hd);
+    var jobs = jobsPanel(ctx); root.append(jobs.node);
     root.append(projectComposer(ctx, { dur: dur, fmt: fmt, lang: lang, tone: tone, camp: camp }));
     root.append(enginesPanel(ctx));
+  }
+
+  /* ---------- طابور الإنتاج: تقدّم المراحل، إلغاء، إعادة، معاينة، تنزيل، حفظ، فتح في المحرر ---------- */
+  var JSTATE = { queued: "في الانتظار", running: "قيد الإنتاج", succeeded: "جاهز", failed: "فشل", canceled: "أُلغي" };
+  var JERR = { DUPLICATE_ACTIVE: "لديك طلب نشط لنفس الموقع بالفعل.", ENGINE_PAUSED: "محرك الإنتاج متوقف حالياً من الإدارة.", DAILY_LIMIT: "وصلت حدّك اليومي من الإعلانات.", QUEUE_LIMIT: "لديك طلبات كافية في الانتظار، انتظر انتهاءها.", BAD_URL: "رابط غير صالح: https لموقع عام فقط.", FORBIDDEN: "ليست لديك صلاحية.", AUTH_REQUIRED: "سجّل الدخول أولاً.", ANALYZE_FAILED: "تعذّر تحليل الموقع (محجوب أو غير عام).", CAPTURE_FAILED: "تعذّر تصوير واجهات الموقع.", RENDER_FAILED: "تعذّر الرندر، أعد المحاولة.", TIMEOUT: "استغرق الإنتاج أطول من المسموح." };
+  function jobErr(m) { var k = Object.keys(JERR).filter(function (x) { return String(m).indexOf(x) >= 0; })[0]; return k ? JERR[k] : "تعذّر تنفيذ الطلب."; }
+  function jobsPanel(ctx) {
+    var api = ctx.api, node = el("section", "panel"), list = el("div"), msg = note(node, ""), timer = null, rows = [], busy = {};
+    node.append(el("h3", "", "طلبات الإنتاج"), list);
+    function ticket(id, file) { return api.rpc("vx_motion_download_ticket", { p_id: id, p_file: file }).then(function (t) { if (!t || !t.base) throw new Error("NO_BASE"); return t.base.replace(/\/$/, "") + "/dl?t=" + encodeURIComponent(t.token) + "&f=" + file; }); }
+    function say(t) { msg.textContent = t || ""; }
+    function stageLine(st) { var c = el("div", "label"); c.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"; (st || []).forEach(function (x) { var b = el("span", "", (x.state === "done" ? "✓ " : x.state === "running" ? "… " : x.state === "failed" ? "✗ " : "○ ") + x.name); b.style.cssText = "padding:2px 8px;border-radius:99px;border:1px solid rgba(212,175,55," + (x.state === "running" ? ".9" : ".25") + ");font-size:12px;opacity:" + (x.state === "pending" ? ".55" : "1"); c.append(b); }); return c; }
+    function card(j) {
+      var c = el("div"); c.style.cssText = "border:1px solid rgba(212,175,55,.25);border-radius:12px;padding:10px;margin:8px 0";
+      var host = ""; try { host = new URL(j.url).hostname; } catch (e) { }
+      var top = el("div"); top.style.cssText = "display:flex;justify-content:space-between;gap:8px;align-items:center"; top.append(el("strong", "", host), el("span", "gold", JSTATE[j.state] || j.state)); c.append(top);
+      if (j.state === "queued" || j.state === "running") {
+        var bar = el("div"); bar.style.cssText = "height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0"; var fl = el("div"); fl.style.cssText = "height:100%;width:" + (j.progress || 0) + "%;background:linear-gradient(90deg,#8a6d1c,#D4AF37);transition:width .6s"; bar.append(fl);
+        c.append(bar, el("p", "label", j.state === "queued" ? "في الانتظار حتى يفرغ المحرك…" : "التقدّم " + (j.progress || 0) + "%"), stageLine(j.stages));
+        c.append(btn(j.cancel_requested ? "جارٍ الإلغاء…" : "إلغاء", function () { if (j.cancel_requested) return; api.rpc("vx_motion_job_cancel", { p_id: j.id }).then(function () { refresh(); }).catch(function (e) { say(jobErr(e && e.message)); }); }));
+      } else if (j.state === "succeeded") {
+        var r = j.result || {}; c.append(el("p", "label", (r.width || 0) + "×" + (r.height || 0) + " · " + Math.round(r.duration || 0) + " ث · " + ((r.bytes || 0) / 1048576).toFixed(1) + "MB"), stageLine(j.stages));
+        var vh = el("div"); c.append(vh); var row2 = el("div"); row2.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px";
+        row2.append(btn("معاينة", function () { ticket(j.id, "mp4").then(function (u) { var v = document.createElement("video"); v.controls = true; v.playsInline = true; v.src = u; v.style.cssText = "width:100%;max-width:360px;border-radius:12px;background:#000"; vh.replaceChildren(v); }).catch(function (e) { say(jobErr(e && e.message)); }); }),
+          btn("تنزيل MP4", function () { ticket(j.id, "mp4").then(function (u) { var a = document.createElement("a"); a.href = u + "&dl=1"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }).catch(function (e) { say(jobErr(e && e.message)); }); }),
+          btn("فتح في المحرر", function () { openInEditor(j); }, "btn primary"),
+          btn(j.saved ? "✓ محفوظ في مكتبتي" : "حفظ في مكتبتي", function () { api.rpc("vx_motion_job_save", { p_id: j.id, p_saved: !j.saved }).then(function () { refresh(); }).catch(function (e) { say(jobErr(e && e.message)); }); }));
+        c.append(row2);
+      } else {
+        c.append(el("p", "label", "⚠️ " + jobErr(j.error || "")), stageLine(j.stages));
+        c.append(btn("إعادة المحاولة", function () { api.rpc("vx_motion_job_retry", { p_id: j.id }).then(function () { refresh(); }).catch(function (e) { say(jobErr(e && e.message)); }); }));
+      }
+      return c;
+    }
+    function openInEditor(j) {
+      say("جارٍ تجهيز المشروع للمحرر…");
+      Promise.all([ticket(j.id, "mp4"), ticket(j.id, "project")]).then(function (u) {
+        return Promise.all([fetch(u[0]).then(function (r) { if (!r.ok) throw new Error("DL"); return r.blob(); }), fetch(u[1]).then(function (r) { if (!r.ok) throw new Error("DL"); return r.json(); })]);
+      }).then(function (x) {
+        window.VexoraHandoff = { kind: "motion", jobId: j.id, video: x[0], project: x[1], at: Date.now() };
+        if (window.VexoraEditor) { window.VexoraEditor.panel(ctx.view, ctx); } else say("المحرر غير محمّل.");
+      }).catch(function () { say("تعذّر نقل المشروع للمحرر (انتهى الرابط المؤقت؟ أعد المحاولة)."); });
+    }
+    function draw() { list.replaceChildren(); if (!rows.length) list.append(el("p", "label", "لا طلبات بعد.")); rows.forEach(function (j) { list.append(card(j)); }); }
+    function refresh() {
+      if (!node.isConnected && timer) { clearInterval(timer); timer = null; return Promise.resolve(); }
+      return api.rpc("vx_motion_job_list", { p_limit: 8 }).then(function (r) { rows = r || []; draw(); var live = rows.some(function (j) { return j.state === "queued" || j.state === "running"; }); if (live && !timer) timer = setInterval(refresh, 3000); if (!live && timer) { clearInterval(timer); timer = null; } })
+        .catch(function (e) { if (isMissing(e)) { list.replaceChildren(el("p", "label", "طابور الإنتاج غير مفعّل على هذه النسخة بعد.")); if (timer) { clearInterval(timer); timer = null; } } });
+    }
+    setTimeout(refresh, 0); return { node: node, refresh: refresh };
+  }
+
+  /* ---------- لوحة إدارة الإنتاج (للمالك فقط): حالة الـWorker والطابور والموارد والحدود ---------- */
+  function prodPanel(view, ctx) {
+    if (!ctx.access || !ctx.access.owner) { view.replaceChildren(el("p", "label", "هذه اللوحة للمالك فقط.")); return; }
+    var api = ctx.api, root = el("div"), timer = null, dirty = false; view.replaceChildren(root);
+    var head = el("section", "panel"), ctl = el("section", "panel"), wk = el("section", "panel"), jb = el("section", "panel"), us = el("section", "panel"), msg = note(head, ""); root.append(head, ctl, wk, jb, us);
+    function bar(label, v) { var w = el("div"); w.style.cssText = "margin:6px 0"; w.append(el("span", "label", label + " " + (v == null ? "—" : v + "%"))); var b = el("div"); b.style.cssText = "height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden"; var f = el("div"); f.style.cssText = "height:100%;width:" + Math.min(100, v || 0) + "%;background:" + ((v || 0) > 85 ? "#e0564a" : "#D4AF37"); b.append(f); w.append(b); return w; }
+    function tbl(cols, rows) { var t = el("div"); t.style.cssText = "overflow-x:auto"; var tb = document.createElement("table"); tb.style.cssText = "width:100%;border-collapse:collapse;font-size:13px"; var h = document.createElement("tr"); cols.forEach(function (c) { var th = document.createElement("th"); th.textContent = c; th.style.cssText = "text-align:right;padding:4px 8px;border-bottom:1px solid rgba(212,175,55,.3);white-space:nowrap"; h.append(th); }); tb.append(h); rows.forEach(function (r) { var tr = document.createElement("tr"); r.forEach(function (c) { var td = document.createElement("td"); td.textContent = c == null ? "—" : c; td.style.cssText = "padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap"; tr.append(td); }); tb.append(tr); }); t.append(tb); return t; }
+    function set(args) { return api.rpc("vx_motion_admin_set", args).then(function () { dirty = false; msg.textContent = "تم الحفظ."; return load(); }).catch(function (e) { msg.textContent = /BAD|check/i.test(String(e && e.message)) ? "قيمة غير مقبولة." : "تعذر الحفظ."; }); }
+    function draw(o) {
+      var e = o.engine || {}, st = e.paused ? "متوقف" : "يعمل";
+      head.replaceChildren(el("h3", "", "إدارة إنتاج Motion AI"), el("p", "label", "حالة المحرك: " + st + " · الحد الحالي: " + e.max_concurrency + " مهمة في الوقت نفسه · الإنتاج الفعلي لا يبدأ إلا والمحرك «يعمل» وWorker متصل."), msg);
+      if (dirty) { renderRest(o); return; }
+      ctl.replaceChildren(el("h3", "", "التحكم والحدود"));
+      var r = el("div"); r.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px";
+      r.append(btn(e.paused ? "▶ استئناف المحرك" : "⏸ إيقاف المحرك", function () { ask(e.paused ? "تشغيل المحرك: ستبدأ الطلبات المنتظرة بالإنتاج. متابعة؟" : "إيقاف المحرك: لن تُسحب مهام جديدة (الجارية تكمل). متابعة؟", e.paused ? "استئناف" : "إيقاف", function () { set({ p_paused: !e.paused }); }); }, "btn primary"), btn("🧹 تنظيف الملفات المؤقتة والمنتهية", function () { ask("سيحذف الـWorker المؤقتات القديمة والفيديوهات المنتهية غير المحفوظة في مكتبة أصحابها. متابعة؟", "تنظيف", function () { set({ p_cleanup: true }); }); }));
+      ctl.append(r);
+      var f = el("div", "k-form"), mc = sel([[1, "1 (موصى به حالياً)"], [2, "2"], [3, "3"], [4, "4"]], e.max_concurrency), dl2 = inp("number", e.daily_limit_per_user), q = inp("number", e.max_queue_per_user), base = inp("text", e.dl_base || ""); base.placeholder = "https://dl.example.com"; dl2.min = "0"; dl2.max = "100"; q.min = "1"; q.max = "20";
+      f.addEventListener("input", function () { dirty = true; }); f.addEventListener("change", function () { dirty = true; });
+      f.append(row("مهام متزامنة (ارفعها فقط بعد قياس سعة الخادم)", mc), row("حد كل مشترك يومياً", dl2), row("حد الانتظار لكل مشترك", q), row("عنوان خادم التنزيل (https)", base), btn("حفظ الحدود", function () { set({ p_max_concurrency: +mc.value, p_daily: +dl2.value, p_queue: +q.value, p_dl_base: base.value.trim() }); }, "btn primary")); ctl.append(f);
+      renderRest(o);
+    }
+    function renderRest(o) {
+      wk.replaceChildren(el("h3", "", "Worker والموارد")); if (!(o.workers || []).length) wk.append(el("p", "label", "لا Worker مسجَّل بعد (لم يُفعَّل على الخادم)."));
+      (o.workers || []).forEach(function (w) { var m = w.metrics || {}, c = el("div"); c.style.cssText = "border:1px solid rgba(212,175,55,.25);border-radius:12px;padding:10px;margin:6px 0"; c.append(el("strong", "", w.worker_id + " · " + (w.online ? "🟢 متصل" : "🔴 غير متصل") + " · " + (w.version || "")), el("p", "label", "آخر ظهور: " + new Date(w.last_seen).toLocaleString("ar-IQ") + (m.job ? " · ينتج الآن مهمة" : " · خامل")), bar("المعالج", m.cpu), bar("الذاكرة", m.mem), bar("القرص", m.disk), el("p", "label", (m.cores || "?") + " أنوية · " + (m.mem_total_mb || "?") + "MB · متاح " + (m.disk_free_gb != null ? m.disk_free_gb + "GB" : "؟") + " على القرص")); wk.append(c); });
+      var cn = o.counts || {}; jb.replaceChildren(el("h3", "", "الطابور والمهام"), el("p", "label", "في الانتظار " + (cn.queued || 0) + " · قيد الإنتاج " + (cn.running || 0) + " · مكتملة " + (cn.succeeded || 0) + " · فاشلة " + (cn.failed || 0) + " · ملغاة " + (cn.canceled || 0) + (o.avg_duration_s != null ? " · متوسط زمن الإنتاج (7 أيام): " + o.avg_duration_s + " ث" : "")));
+      jb.append(tbl(["المشترك", "الموقع", "الحالة", "المرحلة", "%", "محاولات", "زمن (ث)", "CPU (ث)", "ذروة RAM (MB)", "خطأ"], (o.recent || []).map(function (j) { var h = ""; try { h = new URL(j.url).hostname; } catch (x) { } return [j.user, h, j.state, j.stage, j.progress, j.attempts, j.duration_s, j.cpu_s, j.peak_rss_mb, j.error]; })));
+      jb.append(el("p", "label", "الكلفة الإضافية الفعلية: 0$ — الإنتاج يعمل على الخادم القائم دون خدمات مدفوعة. ما يُقاس هنا هو استهلاك الموارد (ثواني CPU وذروة الذاكرة) لكل فيديو."));
+      us.replaceChildren(el("h3", "", "الاستهلاك لكل مشترك (24 ساعة)")); us.append((o.usage_24h || []).length ? tbl(["المشترك", "عدد الفيديوهات", "ثواني الإنتاج"], o.usage_24h.map(function (u) { return [u.user, u.jobs, u.seconds]; })) : el("p", "label", "لا استهلاك مسجّل."));
+    }
+    function load() { if (!root.isConnected) { if (timer) clearInterval(timer); return Promise.resolve(); } return api.rpc("vx_motion_admin_overview").then(draw).catch(function (e) { head.replaceChildren(el("h3", "", "إدارة إنتاج Motion AI"), el("p", "label", isMissing(e) ? "طابور الإنتاج غير مفعّل على قاعدة البيانات بعد (ترحيل SQL بانتظار موافقتك)." : "تعذر جلب الحالة."), msg); [ctl, wk, jb, us].forEach(function (x) { x.replaceChildren(); }); if (timer) { clearInterval(timer); timer = null; } }); }
+    load().then(function () { if (!timer && head.textContent.indexOf("بانتظار") < 0) timer = setInterval(load, 5000); });
+  }
+
+  /* ---------- نظرة عامة موحَّدة: روابط إلى الأنظمة القائمة دون تكرار ---------- */
+  var HUB_MODULES = [["MOTION AI", "إعلان فيديو من رابط موقع", "Motion AI"], ["VIDEO EDITOR", "استوديو المونتاج بالخط الزمني", "مونتاج الفيديو"], ["DESIGN STUDIO", "تصاميم السوشيال", "استوديو التصاميم"], ["VOICE STUDIO", "الأصوات والعينات", "استوديو الصوت"],
+    ["MARKETING AGENT", "وكيل التسويق الذكي", "وكيل التسويق"], ["CONTENT FACTORY", "مصنع المحتوى والإعلانات", "مصنع المحتوى والإعلانات"], ["MEDIA LIBRARY", "مكتبة المشاريع والفيديوهات", "المكتبة"], ["CONTENT CALENDAR", "تقويم المحتوى", "تقويم المحتوى"],
+    ["VIRAL GROWTH ENGINE", "مركز الانتشار والإحالات", "#growth", "owner"], ["ANALYTICS", "تقارير الحملات", "التقارير", "owner"]];
+  function hubOverview(view, ctx) {
+    var root = el("section", "panel"); view.replaceChildren(root); root.append(el("h3", "", "VEXORA AI STUDIO — كل أدوات التسويق في مكان واحد"), el("p", "label", "كل بطاقة تفتح النظام القائم نفسه (بنفس صلاحياته وبياناته) دون تكرار محركات أو قواعد بيانات."));
+    var g = el("div"); g.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px"; root.append(g);
+    HUB_MODULES.forEach(function (m) {
+      var tabBtn = null; if (m[2].charAt(0) !== "#") Array.prototype.forEach.call(ctx.tabs.children, function (b) { if (b.textContent === m[2]) tabBtn = b; });
+      if (m[3] === "owner" && !ctx.access.owner) return; if (m[2].charAt(0) !== "#" && !tabBtn) return;
+      var c = el("button", "btn"); c.type = "button"; c.style.cssText = "text-align:right;padding:12px;border-radius:14px;display:flex;flex-direction:column;gap:4px"; c.append(el("strong", "gold", m[0]), el("span", "label", m[1]));
+      c.onclick = function () { if (m[2].charAt(0) === "#") location.hash = m[2].slice(1); else tabBtn.click(); }; g.append(c);
+    });
+    if (window.VexoraHandoffNotice) root.append(el("p", "label", window.VexoraHandoffNotice));
   }
   var V2_TYPES = [["kin2", "نص حركي (V2)"], ["brand", "كشف الشعار (V2)"], ["hero", "جهاز 3D بلقطة حقيقية (V2)"], ["pan", "تحليق داخل لقطة الصفحة (V2)"], ["orbit", "بطاقات مدارية 3D (V2)"], ["list", "قائمة (V2)"], ["cta2", "دعوة للإجراء (V2)"], ["event2", "حدث/بطولة (V2)"]];
   var V2_TRANS = [["zoom", "تقريب"], ["whip", "سحب"], ["rise", "صعود"], ["spin", "دوران"], ["push", "دفع"], ["glitch", "تشويش"], ["iris", "قزحية"], ["dip", "تعتيم"]];
@@ -222,7 +324,7 @@
     root.append(btn("فتح الحملات والتقارير", function () { location.hash = "growth/mkt"; }, "btn primary"));
   }
 
-  var PANELS = [["editor", "مونتاج الفيديو", function (v, c) { if (window.VexoraEditor) window.VexoraEditor.panel(v, c); else v.replaceChildren(el("p", "label", "محرر المونتاج غير محمّل.")); }, "studio"], ["motion", "Motion AI", motionPanel, "studio"], ["design", "استوديو التصاميم", designPanel, "studio"], ["voice", "استوديو الصوت", voicePanel, "studio"], ["library", "المكتبة", libraryPanel, "any"], ["materials", "المواد الجاهزة", materialsPanel, "any"], ["reports", "التقارير", reportsPanel, "owner"]];
+  var PANELS = [["editor", "مونتاج الفيديو", function (v, c) { if (window.VexoraEditor) window.VexoraEditor.panel(v, c); else v.replaceChildren(el("p", "label", "محرر المونتاج غير محمّل.")); }, "studio"], ["motion", "Motion AI", motionPanel, "studio"], ["design", "استوديو التصاميم", designPanel, "studio"], ["voice", "استوديو الصوت", voicePanel, "studio"], ["library", "المكتبة", libraryPanel, "any"], ["materials", "المواد الجاهزة", materialsPanel, "any"], ["reports", "التقارير", reportsPanel, "owner"], ["prod", "إدارة الإنتاج", prodPanel, "owner"]];
   window.VexoraStudio = {
     tabs: function (ctx) {       // ctx: {tabs, view, api, access}
       var has = function (s) { return ctx.access.owner || (ctx.access.scopes || []).indexOf(s) >= 0; };
@@ -230,6 +332,7 @@
         var allowed = p[3] === "owner" ? ctx.access.owner : p[3] === "any" ? true : has(p[3]); if (!allowed) return;
         ctx.tabs.append(btn(p[1], function () { p[2](ctx.view, ctx); }));
       });
+      var ov = btn("نظرة عامة", function () { hubOverview(ctx.view, ctx); }); ctx.tabs.insertBefore(ov, ctx.tabs.firstChild);
     }, checkSiteUrl: checkSiteUrl, refLink: refLink
   };
 })();

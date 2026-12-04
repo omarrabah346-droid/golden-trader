@@ -180,16 +180,65 @@
     var cuesEl = E(0x1C53BB6B, cat(cues.map(function (c) { return E(0xBB, cat([E(0xB3, U(c.t)), E(0xB7, cat([E(0xF7, U(1)), E(0xF1, U(c.pos))]))])); })));
     return new Blob([hdr, E(0x18538067, cat([info, tr].concat(clusters).concat([cuesEl])))], { type: "video/webm" });
   }
+
+  /* ───────── مولّد MP4 (H.264 + AAC/Opus) ───────── */
+  function u32(n) { return new Uint8Array([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]); }
+  function u16(n) { return new Uint8Array([(n >> 8) & 255, n & 255]); }
+  function u8(n) { return new Uint8Array([n & 255]); }
+  function z(n) { return new Uint8Array(n); }
+  function bx(type, parts) { var body = cat(parts), h = new Uint8Array(8); new DataView(h.buffer).setUint32(0, body.length + 8); h.set(S(type), 4); return cat([h, body]); }
+  function fbx(type, ver, flags, parts) { return bx(type, [u8(ver), new Uint8Array([(flags >> 16) & 255, (flags >> 8) & 255, flags & 255])].concat(parts)); }
+  function rle(arr) { var o = [], i; for (i = 0; i < arr.length; i++) { if (o.length && o[o.length - 1][1] === arr[i]) o[o.length - 1][0]++; else o.push([1, arr[i]]); } return o; }
+  function buildMP4(vch, ach, W, H, durSec, vDesc, aKind, aDesc) {
+    var VT = 90000, AT = 48000, hasA = ach.length > 0 && aDesc;
+    var vdts = vch.map(function (c) { return Math.round(c.ts * VT / 1e6); }), vdur = vdts.map(function (t, i) { return i < vdts.length - 1 ? vdts[i + 1] - t : (i ? vdts[i] - vdts[i - 1] : 3000); });
+    var adts = ach.map(function (c) { return Math.round(c.ts * AT / 1e6); }), adur = adts.map(function (t, i) { return i < adts.length - 1 ? adts[i + 1] - t : (i ? adts[i] - adts[i - 1] : 1024); });
+    var smp = vch.map(function (c, i) { return { tr: 1, ts: c.ts, d: c.d, i: i }; }).concat(hasA ? ach.map(function (c, i) { return { tr: 2, ts: c.ts, d: c.d, i: i }; }) : []);
+    smp.sort(function (a, b) { return a.ts - b.ts || a.tr - b.tr; });
+    var ftyp = bx("ftyp", [S("isom"), u32(512), S("isom"), S("iso2"), S("avc1"), S("mp41")]);
+    function moov(base) {
+      var off = base, offs = { 1: [], 2: [] }; smp.forEach(function (x) { offs[x.tr][x.i] = off; off += x.d.length; });
+      function stbl(tr, entry, n, durs, sizes, sync) {
+        var parts = [fbx("stsd", 0, 0, [u32(1), entry]), fbx("stts", 0, 0, [u32(rle(durs).length)].concat(rle(durs).map(function (r) { return cat([u32(r[0]), u32(r[1])]); }))),
+          fbx("stsc", 0, 0, [u32(1), u32(1), u32(1), u32(1)]), fbx("stsz", 0, 0, [u32(0), u32(n)].concat(sizes.map(u32))), fbx("stco", 0, 0, [u32(n)].concat(offs[tr].map(u32)))];
+        if (sync) parts.splice(2, 0, fbx("stss", 0, 0, [u32(sync.length)].concat(sync.map(function (i) { return u32(i + 1); }))));
+        return bx("stbl", parts);
+      }
+      var avc1 = bx("avc1", [z(6), u16(1), z(16), u16(W), u16(H), u32(0x480000), u32(0x480000), u32(0), u16(1), z(32), u16(0x18), u16(0xFFFF), bx("avcC", [vDesc])]);
+      var vsync = []; vch.forEach(function (c, i) { if (c.key) vsync.push(i); });
+      var vdurT = Math.round(durSec * 1000), mdhdV = fbx("mdhd", 0, 0, [u32(0), u32(0), u32(VT), u32(vdts.length ? vdts[vdts.length - 1] + vdur[vdur.length - 1] : 0), u16(0x55C4), u16(0)]);
+      var vtrak = bx("trak", [fbx("tkhd", 0, 3, [u32(0), u32(0), u32(1), u32(0), u32(vdurT), z(8), u16(0), u16(0), u16(0), u16(0), u32(0x10000), z(12), u32(0x10000), z(12), u32(0x40000000), u32(W * 65536), u32(H * 65536)]),
+        bx("mdia", [mdhdV, fbx("hdlr", 0, 0, [u32(0), S("vide"), z(12), S("VideoHandler"), u8(0)]), bx("minf", [fbx("vmhd", 0, 1, [z(8)]), bx("dinf", [fbx("dref", 0, 0, [u32(1), fbx("url ", 0, 1, [])])]), stbl(1, avc1, vch.length, vdur, vch.map(function (c) { return c.d.length; }), vsync)])])]);
+      var traks = [vtrak];
+      if (hasA) {
+        var ent;
+        if (aKind === "aac") { var asc = aDesc, esds = fbx("esds", 0, 0, [u8(3), u8(23 + asc.length), u16(2), u8(0), u8(4), u8(15 + asc.length), u8(0x40), u8(0x15), z(3), u32(0), u32(0), u8(5), u8(asc.length), asc, u8(6), u8(1), u8(2)]);
+          ent = bx("mp4a", [z(6), u16(1), z(8), u16(2), u16(16), u16(0), u16(0), u32(AT * 65536), esds]); }
+        else { var oh = aDesc, dv = new DataView(oh.buffer, oh.byteOffset), dops = bx("dOps", [u8(0), u8(oh[9]), u16(dv.getUint16(10, true)), u32(dv.getUint32(12, true)), u16(dv.getInt16(16, true)), u8(oh[18])]);
+          ent = bx("Opus", [z(6), u16(1), z(8), u16(2), u16(16), u16(0), u16(0), u32(AT * 65536), dops]); }
+        var atot = adts[adts.length - 1] + adur[adur.length - 1];
+        traks.push(bx("trak", [fbx("tkhd", 0, 3, [u32(0), u32(0), u32(2), u32(0), u32(vdurT), z(8), u16(0), u16(0), u16(0x100), u16(0), u32(0x10000), z(12), u32(0x10000), z(12), u32(0x40000000), u32(0), u32(0)]),
+          bx("mdia", [fbx("mdhd", 0, 0, [u32(0), u32(0), u32(AT), u32(atot), u16(0x55C4), u16(0)]), fbx("hdlr", 0, 0, [u32(0), S("soun"), z(12), S("SoundHandler"), u8(0)]), bx("minf", [fbx("smhd", 0, 0, [z(4)]), bx("dinf", [fbx("dref", 0, 0, [u32(1), fbx("url ", 0, 1, [])])]), stbl(2, ent, ach.length, adur, ach.map(function (c) { return c.d.length; }), null)])])]));
+      }
+      var mvhd = fbx("mvhd", 0, 0, [u32(0), u32(0), u32(1000), u32(vdurT), u32(0x10000), u16(0x100), z(10), u32(0x10000), z(12), u32(0x10000), z(12), u32(0x40000000), z(24), u32(3)]);
+      return bx("moov", [mvhd].concat(traks));
+    }
+    var m0 = moov(0), base = ftyp.length + m0.length + 8, m1 = moov(base), mdatHead = new Uint8Array(8), total = 8; smp.forEach(function (x) { total += x.d.length; }); new DataView(mdatHead.buffer).setUint32(0, total); mdatHead.set(S("mdat"), 4);
+    return new Blob([ftyp, m1, mdatHead].concat(smp.map(function (x) { return x.d; })), { type: "video/mp4" });
+  }
   function accurateSupported(W, H) { return !!(window.VideoEncoder && window.AudioEncoder && window.VideoFrame && window.AudioData && window.OfflineAudioContext && window.TextEncoder); }
-  function encodeAccurate(proj, B, P, W, H, T, bitrate, onProg, isCancelled) {
-    var oc = document.createElement("canvas"); oc.width = W; oc.height = H; var og = oc.getContext("2d"), FPS = 30, N = Math.ceil(T * FPS), vch = [], ach = [], err = null, opusHead = null;
-    var venc = new VideoEncoder({ output: function (c) { var d = new Uint8Array(c.byteLength); c.copyTo(d); vch.push({ ts: c.timestamp, key: c.type === "key", d: d }); }, error: function (e) { err = e; } });
-    var aenc = new AudioEncoder({ output: function (c, m) { var d = new Uint8Array(c.byteLength); c.copyTo(d); ach.push({ ts: c.timestamp, d: d }); if (!opusHead && m && m.decoderConfig && m.decoderConfig.description) { var ds = m.decoderConfig.description; opusHead = new Uint8Array(ds.buffer || ds); } }, error: function (e) { err = e; } });
-    var codecs = ["vp09.00.40.08", "vp09.00.50.08", "vp09.00.10.08"], cfg;
-    function pick(i) { if (i >= codecs.length) return Promise.reject(new Error("no-vp9")); var c = { codec: codecs[i], width: W, height: H, bitrate: bitrate, framerate: FPS, latencyMode: "quality" }; return VideoEncoder.isConfigSupported(c).then(function (r) { return r.supported ? c : pick(i + 1); }); }
+  function encodeAccurate(proj, B, P, W, H, T, bitrate, onProg, isCancelled, fmt) {
+    var oc = document.createElement("canvas"); oc.width = W; oc.height = H; var og = oc.getContext("2d"), FPS = 30, N = Math.ceil(T * FPS), vch = [], ach = [], err = null, opusHead = null, vDesc = null, aKind = "opus", aAsc = null, mp4 = fmt === "mp4";
+    var venc = new VideoEncoder({ output: function (c, m) { var d = new Uint8Array(c.byteLength); c.copyTo(d); vch.push({ ts: c.timestamp, key: c.type === "key", d: d }); if (!vDesc && m && m.decoderConfig && m.decoderConfig.description) { var ds0 = m.decoderConfig.description; vDesc = new Uint8Array(ds0.buffer ? ds0.buffer.slice(ds0.byteOffset, ds0.byteOffset + ds0.byteLength) : ds0); } }, error: function (e) { err = e; } });
+    var aenc = new AudioEncoder({ output: function (c, m) { var d = new Uint8Array(c.byteLength); c.copyTo(d); ach.push({ ts: c.timestamp, d: d }); if (m && m.decoderConfig && m.decoderConfig.description) { var ds = m.decoderConfig.description, copy = new Uint8Array(ds.buffer ? ds.buffer.slice(ds.byteOffset, ds.byteOffset + ds.byteLength) : ds); if (aKind === "aac") { if (!aAsc) aAsc = copy; } else if (!opusHead) opusHead = copy; } }, error: function (e) { err = e; } });
+    var codecs = mp4 ? ["avc1.640028", "avc1.4d0028", "avc1.640032", "avc1.4d001f"] : ["vp09.00.40.08", "vp09.00.50.08", "vp09.00.10.08"], cfg;
+    function pick(i) { if (i >= codecs.length) return Promise.reject(new Error(mp4 ? "no-h264" : "no-vp9")); var c = { codec: codecs[i], width: W, height: H, bitrate: bitrate, framerate: FPS, latencyMode: mp4 ? "realtime" : "quality" }; if (mp4) c.avc = { format: "avc" }; return VideoEncoder.isConfigSupported(c).then(function (r) { return r.supported ? c : pick(i + 1); }); }
     var rendAudio = proj.scenes.length ? new OfflineAudioContext(2, Math.ceil(48000 * T), 48000) : null;
-    return pick(0).then(function (c) { cfg = c; venc.configure(cfg); return AudioEncoder.isConfigSupported({ codec: "opus", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 }); }).then(function (r) {
-      var hasAudio = !!r.supported; if (hasAudio) aenc.configure({ codec: "opus", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 });
+    return pick(0).then(function (c) { cfg = c; venc.configure(cfg); var aac = { codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000, aac: { format: "aac" } }, op = { codec: "opus", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 };
+      if (!mp4) return AudioEncoder.isConfigSupported(op).then(function (r) { return r.supported ? op : null; });
+      return AudioEncoder.isConfigSupported(aac).then(function (r) { if (r.supported) { aKind = "aac"; return aac; } return AudioEncoder.isConfigSupported(op).then(function (r2) { return r2.supported ? op : null; }); });
+    }).then(function (acfg) {
+      var hasAudio = !!acfg; if (hasAudio) aenc.configure(acfg);
       scheduleAudio(rendAudio, rendAudio.destination, proj, B, 0);
       return rendAudio.startRendering().then(function (buf) { return { buf: buf, hasAudio: hasAudio }; });
     }).then(function (ra) {
@@ -210,7 +259,7 @@
       }).then(function () {
         if (err) throw err; onProg(.97);
         if (ra.hasAudio && !opusHead) { opusHead = new Uint8Array(19); opusHead.set(S("OpusHead")); opusHead[8] = 1; opusHead[9] = 2; new DataView(opusHead.buffer).setUint16(10, 312, true); new DataView(opusHead.buffer).setUint32(12, 48000, true); }
-        var blob = buildWebM(vch, ra.hasAudio ? ach : [], W, H, T * 1000, opusHead); try { venc.close(); aenc.close(); } catch (e) { } return blob;
+        var blob; if (mp4) { if (!vDesc) throw new Error("no-avcC"); blob = buildMP4(vch, ra.hasAudio ? ach : [], W, H, T, vDesc, aKind, aKind === "aac" ? aAsc : opusHead); } else blob = buildWebM(vch, ra.hasAudio ? ach : [], W, H, T * 1000, opusHead); try { venc.close(); aenc.close(); } catch (e) { } return { blob: blob, ext: mp4 ? "mp4" : "webm", audio: ra.hasAudio ? (mp4 ? aKind : "opus") : "none" };
       });
     });
   }
@@ -225,11 +274,11 @@
     var proj = { fmt: "9:16", scenes: TEMPLATES.ad15[1](), c1: "#D4AF37", c2: "#08090D", music: "gen", musicVol: .6, voiceVol: 1, voiceAt: .3, sfx: true, captions: true, disclaimer: true, watermark: false }, B = { voice: null, music: null, noise: null }, P = { c1: proj.c1, c2: proj.c2, logo: null };
     var sc0 = el("section", "panel"); root.append(sc0);
     var tpl = sel(Object.keys(TEMPLATES).map(function (k) { return [k, TEMPLATES[k][0]]; }), "ad15"), fmt = sel(Object.keys(FORMATS).map(function (k) { return [k, k]; }), "9:16"), qual = sel([["720", "720p (أسرع)"], ["1080", "1080p (Full HD)"]], "1080"),
-      modeSel = sel([["accurate", "دقيق: 30 إطاراً كاملة (WebM) — أسرع وأضمن"], ["live", "مباشر: تسجيل بالزمن الحقيقي (MP4 إن توفر)"]], "accurate"), c1 = inp("color", "#D4AF37"), c2 = inp("color", "#08090D"), logoIn = inp("file"), voiceIn = inp("file"), musicIn = inp("file"), musicSel = sel([["none", "بدون موسيقى"], ["gen", "موسيقى مولّدة (بدون حقوق)"], ["upload", "ملف موسيقى أرفعه أنا"]], "gen"),
+      fmtSel = sel([["mp4", "MP4 (H.264) — أوسع توافق"], ["webm", "WebM (VP9)"]], "mp4"), modeSel = sel([["accurate", "دقيق: 30 إطاراً كاملة — أسرع وأضمن"], ["live", "مباشر: تسجيل بالزمن الحقيقي (MP4 إن توفر)"]], "accurate"), c1 = inp("color", "#D4AF37"), c2 = inp("color", "#08090D"), logoIn = inp("file"), voiceIn = inp("file"), musicIn = inp("file"), musicSel = sel([["none", "بدون موسيقى"], ["gen", "موسيقى مولّدة (بدون حقوق)"], ["upload", "ملف موسيقى أرفعه أنا"]], "gen"),
       mvol = inp("range", .6), vvol = inp("range", 1), vat = inp("number", .3);
     [mvol, vvol].forEach(function (r) { r.min = "0"; r.max = "1"; r.step = ".05"; }); vat.step = ".1"; vat.min = "0"; logoIn.accept = "image/*"; voiceIn.accept = "audio/*"; musicIn.accept = "audio/*";
     var chk = function (k, label) { var c = inp("checkbox"); c.checked = proj[k]; c.onchange = function () { proj[k] = c.checked; }; return row(label, c); };
-    var form = el("div", "k-form"); form.append(row("قالب جاهز", tpl), btn("تحميل القالب", function () { ask("سيستبدل القالب مشاهدك الحالية. متابعة؟", function () { proj.scenes = TEMPLATES[tpl.value][1](); drawList(); resetT(); }); }), row("الأبعاد", fmt), row("جودة التصدير", qual), row("طريقة التصدير", modeSel), row("لون التمييز", c1), row("لون الخلفية", c2), row("الشعار (PNG/JPG)", logoIn),
+    var form = el("div", "k-form"); form.append(row("قالب جاهز", tpl), btn("تحميل القالب", function () { ask("سيستبدل القالب مشاهدك الحالية. متابعة؟", function () { proj.scenes = TEMPLATES[tpl.value][1](); drawList(); resetT(); }); }), row("الأبعاد", fmt), row("جودة التصدير", qual), row("صيغة الملف", fmtSel), row("طريقة التصدير", modeSel), row("لون التمييز", c1), row("لون الخلفية", c2), row("الشعار (PNG/JPG)", logoIn),
       row("الموسيقى", musicSel), row("ملف الموسيقى", musicIn), row("صوت الموسيقى", mvol), row("ملف التعليق الصوتي", voiceIn), row("صوت التعليق", vvol), row("بداية التعليق (ث)", vat), chk("sfx", "مؤثر سحب عند كل انتقال"), chk("captions", "إظهار سطر الترجمة"), chk("disclaimer", "تنويه المخاطر أسفل الفيديو"), chk("watermark", "شعار صغير في الزاوية"));
     sc0.append(form);
     function ask(msg, fn) { var ov = el("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:99"; var b = el("div", "panel"); b.style.maxWidth = "420px"; b.append(el("p", "", msg)); var r = el("div"); r.style.cssText = "display:flex;gap:10px;margin-top:10px"; r.append(btn("نعم", function () { ov.remove(); fn(); }, "btn primary"), btn("إلغاء", function () { ov.remove(); })); b.append(r); ov.append(b); document.body.append(ov); }
@@ -293,11 +342,19 @@
       var d = FORMATS[proj.fmt], k = QUAL[qual.value] / Math.min(d[0], d[1]), W = Math.round(d[0] * k / 2) * 2, H = Math.round(d[1] * k / 2) * 2, oc = document.createElement("canvas"); oc.width = W; oc.height = H; var og = oc.getContext("2d");
       if (modeSel.value === "accurate" && accurateSupported(W, H)) {
         exporting = true; expBtn.disabled = true; out.replaceChildren(); prog.style.display = "block"; prog.value = 0; em.textContent = "جارٍ التصدير الدقيق (" + W + "×" + H + ")… يمكنك ترك النافذة.";
-        var cancelled = false, cb = btn("إلغاء", function () { cancelled = true; }); out.append(cb); var tS = performance.now();
-        encodeAccurate(proj, B, P, W, H, T, W * H > 1.2e6 ? 8e6 : 5e6, function (x) { prog.value = x * 100; }, function () { return cancelled; }).then(function (blob) {
-          prog.style.display = "none"; exporting = false; expBtn.disabled = false; out.replaceChildren(); em.textContent = "اكتمل التصدير الدقيق: " + (blob.size / 1e6).toFixed(1) + " MB (WebM · " + W + "×" + H + " · 30fps) خلال " + ((performance.now() - tS) / 1000).toFixed(0) + " ث. الملف على جهازك فقط ولم يُنشر.";
-          var v = document.createElement("video"); v.controls = true; v.src = URL.createObjectURL(blob); v.style.cssText = "max-width:100%;max-height:60vh;display:block;margin:10px auto"; out.append(v, btn("تنزيل الفيديو", function () { dl("vexora-video.webm", blob); }, "btn primary"), el("p", "label", "WebM يعمل في المتصفحات وتيليجرام ومعظم المحررات. للحصول على MP4 اختر «مباشر» في Chrome، أو حوّله لاحقاً بأي محوّل مجاني."));
-        }).catch(function (e) { prog.style.display = "none"; exporting = false; expBtn.disabled = false; out.replaceChildren(); em.textContent = (e && e.message === "cancel") ? "أُلغي التصدير." : "تعذر التصدير الدقيق على هذا المتصفح (" + (e && e.message || "خطأ") + "). جرّب «مباشر»."; });
+        var cancelled = false, cb = btn("إلغاء", function () { cancelled = true; }); out.append(cb); var tS = performance.now(), br = W * H > 1.2e6 ? 8e6 : 5e6;
+        function fin(r) {
+          prog.style.display = "none"; exporting = false; expBtn.disabled = false; out.replaceChildren(); var blob = r.blob, ext = r.ext;
+          em.textContent = "اكتمل التصدير: " + (blob.size / 1e6).toFixed(1) + " MB (" + ext.toUpperCase() + " · " + W + "×" + H + " · 30fps) خلال " + ((performance.now() - tS) / 1000).toFixed(0) + " ث. الملف على جهازك فقط ولم يُنشر.";
+          var v = document.createElement("video"); v.controls = true; v.src = URL.createObjectURL(blob); v.style.cssText = "max-width:100%;max-height:60vh;display:block;margin:10px auto"; out.append(v, btn("تنزيل الفيديو", function () { dl("vexora-video." + ext, blob); }, "btn primary"));
+          var nt = ext === "mp4" ? (r.audio === "aac" ? "MP4 (H.264 + AAC): أوسع توافق مع الهواتف والمنصات." : r.audio === "opus" ? "MP4 (H.264) لكن الصوت Opus لأن هذا المتصفح لا يرمّز AAC: يعمل في Chrome وFirefox وVLC وقد لا يعمل في آيفون وبعض المنصات. للتوافق الأوسع جرّب Chrome على ويندوز/ماك أو اختر WebM." : "MP4 (H.264) بدون صوت.") : "WebM يعمل في المتصفحات وتيليجرام ومعظم المحررات. للحصول على MP4 اختر صيغة MP4.";
+          out.append(el("p", "label", nt));
+        }
+        function fail(e, retried) { prog.style.display = "none"; exporting = false; expBtn.disabled = false; out.replaceChildren(); em.textContent = (e && e.message === "cancel") ? "أُلغي التصدير." : "تعذر التصدير الدقيق على هذا المتصفح (" + (e && e.message || "خطأ") + "). جرّب «مباشر»."; }
+        encodeAccurate(proj, B, P, W, H, T, br, function (x) { prog.value = x * 100; }, function () { return cancelled; }, fmtSel.value).then(fin).catch(function (e) {
+          if (fmtSel.value === "mp4" && e && /h264|avcC|Encoding|Codec|NotSupported/i.test(String(e.message || e.name))) { em.textContent = "هذا المتصفح لا يرمّز H.264 — جارٍ التصدير بصيغة WebM بدلاً منها…"; prog.value = 0; encodeAccurate(proj, B, P, W, H, T, br, function (x) { prog.value = x * 100; }, function () { return cancelled; }, "webm").then(fin).catch(fail); }
+          else fail(e);
+        });
         return;
       }
       var mimes = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"], mime = mimes.filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0]; if (!mime) { em.textContent = "لا يوجد ترميز مدعوم في هذا المتصفح."; return; }
@@ -318,5 +375,5 @@
     ex.append(r2); ex.append(el("p", "label", "الحدود الصادقة: الجودة أبسط من المحرك السينمائي على الخادم، وسرعة التصدير تعتمد على جهازك (التصدير الدقيق يحتاج Chrome/Edge حديثاً). لا يوجد تعليق صوتي آلي هنا: ارفع تسجيلك الخاص. الصور والمقاطع المرفوعة يجب أن تكون ملكك أو مسموحاً باستخدامها."));
     drawList(); size(); return root;
   }
-  window.VexoraEditor = { panel: panel, _scheduleAudio: scheduleAudio, _locate: locate, _drawFrame: drawFrame, _total: total, _mkScene: mkScene, _RISK: RISK };
+  window.VexoraEditor = { _buildMP4: buildMP4, panel: panel, _scheduleAudio: scheduleAudio, _locate: locate, _drawFrame: drawFrame, _total: total, _mkScene: mkScene, _RISK: RISK };
 })();

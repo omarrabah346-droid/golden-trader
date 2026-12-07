@@ -1,0 +1,12 @@
+# لا يُرفع إلى GitHub أبداً: نسخ قاعدة البيانات والمفاتيح والبيانات الخاصة
+*.dump
+*.sql.gz
+*.7z
+*.bak
+backup/
+backups/
+VEXORA-BACKUPS/
+.env
+.env.*
+*.pem
+*.key

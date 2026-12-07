@@ -50,6 +50,8 @@ function realApi(){
     async touch(pg){chk(await sb.rpc("touch_presence",{pg}))},
     async uploadReceipt(blob){const u=(await sb.auth.getUser()).data.user;const path=`${u.id}/${Date.now()}-${Math.random().toString(36).slice(2,10)}.jpg`;
       chk(await sb.storage.from("receipts").upload(path,blob,{contentType:blob.type||"image/jpeg",cacheControl:"3600"}));return sb.storage.from("receipts").getPublicUrl(path).data.publicUrl},
+    async signReceipts(urls){const m=u=>{const x=/\/receipts\/([^?#]+)/.exec(u||"");return x?decodeURIComponent(x[1]):null};const paths=[...new Set(urls.map(m).filter(Boolean))];const out={};if(!paths.length)return out;
+      const r=await sb.storage.from("receipts").createSignedUrls(paths,600);if(r.error||!r.data)return out;r.data.forEach(d=>{if(d.signedUrl&&!d.error)out[d.path]=d.signedUrl});return{map:out,key:m}},
     async sessions(){return chk(await sb.from("live_sessions").select("id,title,description,course_id,starts_at,minutes,audience").gte("starts_at",new Date(Date.now()-3*3600e3).toISOString()).order("starts_at"))},
     async rsvps(){return chk(await sb.from("session_rsvp").select("session_id"))},
     async rsvp(id,on){if(on)chk(await sb.from("session_rsvp").upsert({session_id:id}));else chk(await sb.from("session_rsvp").delete().eq("session_id",id))},
@@ -1009,7 +1011,7 @@ function adminTab(){
     return`<tr><td><div class="mcell">${r.avatar_url?`<img class="av" src="${esc(r.avatar_url)}" alt="">`:`<span class="av">${esc((r.full_name||"؟")[0])}</span>`}<div><b>${esc(r.full_name||"—")}</b><span>${esc(r.email||"")}</span>${r.telegram?`<a href="https://t.me/${esc(r.telegram.replace(/^@/,""))}" target="_blank" rel="noopener" class="num" style="font-size:12px">${esc(r.telegram)}</a>`:""}</div></div></td>
       <td><b>${KIND[r.kind]||esc(r.kind)}</b>${c?`<div class="muted">${esc(c.title)}</div>`:""}${r.kind==="indicator"?`<div class="muted">${esc(r.item||"")}</div><div class="ltr" style="font-size:12.5px">TradingView: <b>${esc(r.tv_user||"")}</b></div>`:""}<div class="muted" style="font-size:12px">${new Date(r.created_at).toLocaleString(window.LANG||"ar")}</div></td>
       <td class="num">${money(r.amount,r.currency)}</td>
-      <td style="font-size:13px;max-width:240px">${r.receipt_url?`<a href="${esc(r.receipt_url)}" target="_blank" rel="noopener"><img src="${esc(r.receipt_url)}" alt="صورة التحويل" style="max-width:120px;max-height:90px;border-radius:8px;display:block;margin-bottom:6px"></a>`:""}${r.verify_note?`<div class="chip ${/✓/.test(r.verify_note)?"up":"gold"}" style="margin-bottom:4px">${esc(r.verify_note)}</div><br>`:""}${r.pay_ref?`🧾 <a class="num" style="word-break:break-all" href="https://tronscan.org/#/transaction/${esc(r.pay_ref)}" target="_blank" rel="noopener">${esc(r.pay_ref.slice(0,18))}…</a><br>`:""}${r.preferred_time?`🕐 ${esc(r.preferred_time)}<br>`:""}${r.note?`📝 ${esc(r.note)}`:""}</td>
+      <td style="font-size:13px;max-width:240px">${r.receipt_url?`<a href="${esc(r.receipt_url)}" data-rcp="${esc(r.receipt_url)}" target="_blank" rel="noopener"><img src="${esc(r.receipt_url)}" data-rcp-img="${esc(r.receipt_url)}" alt="صورة التحويل" style="max-width:120px;max-height:90px;border-radius:8px;display:block;margin-bottom:6px"></a>`:""}${r.verify_note?`<div class="chip ${/✓/.test(r.verify_note)?"up":"gold"}" style="margin-bottom:4px">${esc(r.verify_note)}</div><br>`:""}${r.pay_ref?`🧾 <a class="num" style="word-break:break-all" href="https://tronscan.org/#/transaction/${esc(r.pay_ref)}" target="_blank" rel="noopener">${esc(r.pay_ref.slice(0,18))}…</a><br>`:""}${r.preferred_time?`🕐 ${esc(r.preferred_time)}<br>`:""}${r.note?`📝 ${esc(r.note)}`:""}</td>
       <td><span class="chip ${ST[r.status][1]}">${ST[r.status][0]}</span>${r.kind==="zoom"&&r.session_at?`<div class="muted" style="font-size:12px">${fmtDate(r.session_at)}</div>`:""}</td>
       <td>${r.status==="pending"?`<div class="acts2">
         ${r.kind==="zoom"?`<input type="datetime-local" id="at-${r.id}" title="موعد الجلسة"><input class="ltr" id="zu-${r.id}" placeholder="رابط الزوم https://zoom.us/j/…">`:""}
@@ -1017,7 +1019,9 @@ function adminTab(){
         <input id="rn-${r.id}" placeholder="سبب الرفض"><button class="btn sm" type="button" data-rej="${r.id}">رفض</button></div>`
         :r.status==="paid"&&r.kind==="zoom"?`<button class="btn sm" type="button" data-done="${r.id}">الجلسة انتهت</button>`:""}</td></tr>`}).join("")}</tbody></table></div>`
     :`<div class="empty">ما في طلبات هنا.</div>`;
+  signRcps($("aBody"));
 }
+async function signRcps(root){try{const els=[...root.querySelectorAll("[data-rcp]")];if(!els.length||!API.signReceipts)return;const r=await API.signReceipts(els.map(e=>e.dataset.rcp));if(!r||!r.map)return;els.forEach(a=>{const sg=r.map[r.key(a.dataset.rcp)];if(sg){a.href=sg;const i=a.querySelector("[data-rcp-img]");if(i)i.src=sg}})}catch(e){}}
 async function adminAccess(force){
   if(!ADM.mem||force){$("aBody").innerHTML='<p class="muted">جاري التحميل…</p>';try{ADM.mem=await API.aMembers()||[]}catch(e){$("aBody").innerHTML=`<p class="msg err">${esc(e.message)}</p>`;return}}
   const q=(ADM.q||"").trim().toLowerCase(),MST={new:["غير مكتمل",""],pending:["قيد المراجعة","gold"],approved:["مفعّل","up"],rejected:["مرفوض","down"]};

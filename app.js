@@ -39,7 +39,16 @@ const PIPS=(d)=>Math.round(Math.abs(d)/S.sym.pip);
 const cache={};
 let nextSlot=0;
 async function slot(){const now=Date.now(),at=Math.max(now,nextSlot);nextSlot=at+7600;if(at>now)await new Promise(r=>setTimeout(r,at-now))}
+let TD_PROXY=false;
+async function fetchTDProxy(sym,tf){
+  const tk=DB.token?await DB.token():"";if(!tk)throw new Error("سجّل الدخول");
+  const r=await fetch(CONFIG.SUPABASE_URL+"/functions/v1/td-proxy",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk,apikey:CONFIG.SUPABASE_ANON_KEY},body:JSON.stringify({symbol:sym.s,interval:TFS[tf].td})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.values)throw new Error(j.message||"خطأ من مزوّد البيانات");
+  return j.values.slice().reverse().map(v=>({time:Math.floor(Date.parse(v.datetime.length<=10?v.datetime+"T00:00:00Z":v.datetime.replace(" ","T")+"Z")/1000),open:+v.open,high:+v.high,low:+v.low,close:+v.close}));
+}
 async function fetchTD(sym,tf){
+  if(TD_PROXY&&!isAdminUser())return fetchTDProxy(sym,tf);
   await slot();
   const u=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym.s)}&interval=${TFS[tf].td}&outputsize=1000&timezone=UTC&apikey=${encodeURIComponent(S.key)}`;
   const r=await fetch(u);const j=await r.json();
@@ -70,7 +79,7 @@ async function getData(sym,tf,force){
     if(r&&r.data&&r.data.length>220){const cs=r.data.map(x=>({time:x[0],open:x[1],high:x[2],low:x[3],close:x[4]})),age=Date.now()-new Date(r.updated_at);
       if(age<Math.max(2*TFS[tf].s*1000,20*60e3)){data=cs;src="Twelve Data"}else stale=cs}}catch(e){}
   // 2) المفتاح مباشرة: للمدير دائماً، وللأعضاء بس إذا سيرفر التوصيات مطفي
-  if(!data&&S.key&&(isAdminUser()||!SERVER_SCAN)&&Date.now()>=TD_BLOCK){try{data=await fetchTD(sym,tf);src="Twelve Data"}catch(e){err=e.message;if(/API credits|run out of/i.test(err)){TD_BLOCK=nextUtcMidnight();err=creditMsg()}}}
+  if(!data&&(S.key||(TD_PROXY&&!isAdminUser()))&&(isAdminUser()||!SERVER_SCAN)&&Date.now()>=TD_BLOCK){try{data=await fetchTD(sym,tf);src="Twelve Data"}catch(e){err=e.message;if(/API credits|run out of/i.test(err)){TD_BLOCK=nextUtcMidnight();err=creditMsg()}}}
   else if(!data&&Date.now()<TD_BLOCK)err=creditMsg();
   if(!data&&stale){data=stale;src="Twelve Data"}
   if(!data){data=(c&&c.src==="sim")?c.data:simulate(sym,tf);src="sim"}
@@ -1365,6 +1374,7 @@ function supaBackend(){
   const chk=({data,error})=>{if(error)throw new Error(tr(error));return data};
   return{
     demo:false,
+    async token(){const {data}=await sb.auth.getSession();return data.session?data.session.access_token:""},
     async session(){const {data}=await sb.auth.getSession();return data.session?{id:data.session.user.id,email:data.session.user.email}:null},
     onAuth(cb){sb.auth.onAuthStateChange((ev,s)=>cb(s?{id:s.user.id,email:s.user.email}:null,ev))},
     async signUp(email,pw,name){const d=chk(await sb.auth.signUp({email,password:pw,options:{data:{full_name:name,ref:(()=>{try{return localStorage.getItem("albasha_ref")||""}catch(e){return""}})()},emailRedirectTo:here()}}));return{confirm:!d.session}},
@@ -1808,7 +1818,7 @@ function fillVip(){const el=$("vipCard");if(!el)return;
 async function enterApp(){
   $("gate").hidden=true;$("app").hidden=false;fillUser();fillLock();
   try{const c=await DB.getConfig();
-    if(c.twelve_key)S.key=c.twelve_key;else if(!isAdminUser()&&S.key){S.key="";save()}
+    TD_PROXY=c.td_proxy==="1";if(TD_PROXY&&!isAdminUser()){if(S.key){S.key="";save()}}else if(c.twelve_key)S.key=c.twelve_key;else if(!isAdminUser()&&S.key){S.key="";save()}
     SERVER_SCAN=c.server_scan==="1";if(c.td_block_until&&Date.parse(c.td_block_until)>Date.now())TD_BLOCK=Date.parse(c.td_block_until);
     if(isAdminUser()&&(c.tg_token||c.tg_chat)){SC.tg={token:c.tg_token||SC.tg.token,chat:c.tg_chat||SC.tg.chat,admin:c.tg_admin||SC.tg.admin||"",news:c.tg_news||SC.tg.news||""}}
     if(!isAdminUser())SC.auto=false;

@@ -85,4 +85,5 @@ sh=VxCard.mount($("share"),{campaign:"tool-sessions",path:"https://albashafx.com
  getData:function(){tick();var o=last.open;return{title:"جلسات التداول الآن بتوقيت "+last.tzn,big:last.t,bigLabel:o.length?"المفتوح: "+o.join(" + "):"الجلسات الرئيسية مغلقة",lines:S.map(function(s,i){return s.n+": "+fmt(last.ranges[i][0])+" إلى "+fmt(last.ranges[i][1])}),tone:o.length?"buy":"gold"}}});
 })();
 </script>
+<script src="../gabster-loader.js" defer></script>
 </body></html>

@@ -3,6 +3,16 @@
 -- ملاحظة: بعد التنفيذ تتوقف الروابط العامة القديمة عن العمل، والواجهة الجديدة (academy.js) تولّد رابطاً موقّعاً
 --         مدته 10 دقائق للأدمن فقط. روابط receipt_url المحفوظة في جدول purchases تبقى كما هي (نستخرج منها المسار).
 
+-- 0) تشخيص (للقراءة فقط): اعرض كل سياسات Storage التي تذكر receipts. أي سياسة سماح أوسع (مثلاً قراءة للجميع أو لأي مسجّل)
+--    تبقى فعّالة لأن السياسات تُجمع بـ OR، فاحذفها بعد تسجيلها:
+--      select policyname, cmd, roles, qual, with_check from pg_policies
+--      where schemaname='storage' and tablename='objects' and (coalesce(qual,'')||coalesce(with_check,'')) ilike '%receipts%';
+-- 1) تحقق من الروابط المحفوظة في الجدول (للقراءة فقط):
+--      select count(*) total,
+--             count(*) filter (where receipt_url like '%/storage/v1/object/public/receipts/%') as public_receipts_urls,
+--             count(*) filter (where receipt_url is not null and receipt_url not like '%/storage/v1/object/public/receipts/%') as other_urls
+--      from public.purchases;
+
 begin;
 update storage.buckets set public = false where id = 'receipts';
 

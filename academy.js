@@ -49,7 +49,7 @@ function realApi(){
     async buy(f){const r=await sb.from("purchases").insert(f);if(r.error&&/receipt_hash/.test(r.error.message)){delete f.receipt_hash;chk(await sb.from("purchases").insert(f))}else chk(r)},
     async touch(pg){chk(await sb.rpc("touch_presence",{pg}))},
     async uploadReceipt(blob){const u=(await sb.auth.getUser()).data.user;const path=`${u.id}/${Date.now()}-${Math.random().toString(36).slice(2,10)}.jpg`;
-      chk(await sb.storage.from("receipts").upload(path,blob,{contentType:blob.type||"image/jpeg",cacheControl:"3600"}));return sb.storage.from("receipts").getPublicUrl(path).data.publicUrl},
+      chk(await sb.storage.from("receipts").upload(path,blob,{contentType:blob.type||"image/jpeg",cacheControl:"0"}));return sb.storage.from("receipts").getPublicUrl(path).data.publicUrl},
     async signReceipts(urls){const m=u=>{const x=/\/receipts\/([^?#]+)/.exec(u||"");return x?decodeURIComponent(x[1]):null};const paths=[...new Set(urls.map(m).filter(Boolean))];const out={};if(!paths.length)return out;
       const r=await sb.storage.from("receipts").createSignedUrls(paths,600);if(r.error||!r.data)return out;r.data.forEach(d=>{if(d.signedUrl&&!d.error)out[d.path]=d.signedUrl});return{map:out,key:m}},
     async sessions(){return chk(await sb.from("live_sessions").select("id,title,description,course_id,starts_at,minutes,audience").gte("starts_at",new Date(Date.now()-3*3600e3).toISOString()).order("starts_at"))},

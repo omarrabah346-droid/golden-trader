@@ -23,6 +23,20 @@
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor); else document.body.insertBefore(box, document.body.firstChild);
     return box;
   }
+  /* فيديو الإعلان لا يُحمَّل ولا يُشغَّل إلا عند ظهوره على الشاشة، ويتوقف عند الخروج منها (يوفّر نقل البيانات).
+     وضع توفير البيانات أو تقليل الحركة: يبقى ساكناً بأزرار تحكم ولا يُحمَّل قبل ضغط المستخدم. */
+  function lazyVideo(v) {
+    if (!v) return;
+    var calm = (navigator.connection && navigator.connection.saveData) || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (calm || !("IntersectionObserver" in window)) { v.controls = true; v.src = v.getAttribute("data-src"); return; }
+    var vo = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && !document.hidden) { if (!v.src) v.src = v.getAttribute("data-src"); var p = v.play(); if (p && p.catch) p.catch(function () { }); }
+        else if (v.src) v.pause();
+      });
+    }, { threshold: 0.4 });
+    vo.observe(v);
+  }
   async function load() {
     var slot = slotFor(); if (!slot || !window.supabase) return;
     if (!sb) sb = window.supabase.createClient(CFG.URL, CFG.KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
@@ -30,10 +44,11 @@
     var ad = r.data && r.data[0];
     if (!ad) { if (box) box.innerHTML = ""; cur = null; return; }
     if (cur === ad.id) return; cur = ad.id;
-    var media = ad.media_type === "video" ? '<video src="' + esc(ad.media_url) + '" muted playsinline loop autoplay preload="metadata"></video>' : '<img src="' + esc(ad.media_url) + '" alt="' + esc(ad.alt_text || ad.title) + '" loading="lazy">';
+    var media = ad.media_type === "video" ? '<video data-src="' + esc(ad.media_url) + '" muted playsinline loop preload="none"></video>' : '<img src="' + esc(ad.media_url) + '" alt="' + esc(ad.alt_text || ad.title) + '" loading="lazy">';
     var inner = /^https:\/\//.test(ad.click_url || "") ? '<a href="' + esc(ad.click_url) + '" target="_blank" rel="noopener sponsored nofollow">' + media + "</a>" : '<div class="in">' + media + "</div>";
     var el = host(); el.innerHTML = '<div class="vxad ' + (ad.media_type === "logo" ? "logo" : "") + '"><span class="tag">إعلان · ' + esc(ad.sponsor) + "</span>" + inner + "</div>";
     var node = el.firstChild, a = node.querySelector("a"); if (a) a.addEventListener("click", function () { track(ad.id, "click"); });
+    lazyVideo(node.querySelector("video"));
     if (io) io.disconnect(); var t = 0;
     if ("IntersectionObserver" in window) { io = new IntersectionObserver(function (es) { es.forEach(function (e) { clearTimeout(t); if (e.isIntersecting) t = setTimeout(function () { track(ad.id, "view"); io.disconnect(); }, 1000); }); }, { threshold: 0.5 }); io.observe(node); } else setTimeout(function () { track(ad.id, "view"); }, 1500);
   }

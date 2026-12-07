@@ -93,7 +93,7 @@ function realApi(){
     async aDelSession(id){chk(await sb.from("live_sessions").delete().eq("id",id))},
     async aSetInfo(o){chk(await sb.from("site_info").upsert(Object.entries(o).map(([key,value])=>({key,value}))))},
     async aSetCourse(id,f){chk(await sb.from("courses").update(f).eq("id",id))},
-    async aUpload(blob,name){const path=`coach/${name}`;chk(await sb.storage.from("avatars").upload(path,blob,{upsert:true,contentType:"image/jpeg",cacheControl:"60"}));return sb.storage.from("avatars").getPublicUrl(path).data.publicUrl+"?v="+Date.now()},
+    async aUpload(blob,name){const path=`coach/${name}`;chk(await sb.storage.from("avatars").upload(path,blob,{upsert:true,contentType:"image/jpeg",cacheControl:"31536000"}));return sb.storage.from("avatars").getPublicUrl(path).data.publicUrl+"?v="+Date.now()},
   };
 }
 const API=window.__ACADEMY_MOCK||realApi();

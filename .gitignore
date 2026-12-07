@@ -3,8 +3,8 @@
 *.sql.gz
 *.7z
 *.bak
-backup/
-backups/
+/backup/
+/backups/
 VEXORA-BACKUPS/
 .env
 .env.*

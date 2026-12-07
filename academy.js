@@ -171,19 +171,21 @@ function coachLinks(small){
    +(S.info.coach_email?`<a class="${c}" href="mailto:${esc(S.info.coach_email)}">✉️ ${esc(S.info.coach_email)}</a>`:"");
 }
 function coachCards(){return coaches().map(c=>`<div class="vxc"><div class="ph" style="background-image:url('${esc(c.photo||"")}')" role="img" aria-label="${esc(c.name)}"></div><div class="bd"><b>${esc(c.name)}</b><small>${esc(c.title||"")}</small>${c.tg?`<a href="https://t.me/${esc(tgU(c.tg))}" target="_blank" rel="noopener">@${esc(tgU(c.tg))}</a>`:""}</div></div>`).join("")}
+const VXG={m:'<path d="M4 10v4a1 1 0 0 0 1 1h2l8 4V5L7 9H5a1 1 0 0 0-1 1zM18 9.5a4 4 0 0 1 0 5"/>',b:'<path d="M4 20V5l8-2v17M12 9l8 2v9M8 8h1M8 12h1M8 16h1M15 14h1M15 17h1"/>',s:'<path d="M12 4v16M7 20h10M5 8l7-2 7 2M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/>',i:'<path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20.5h17"/>',d:'<path d="M12 3.5 14.4 9.6 20.5 12l-6.1 2.4L12 20.5 9.6 14.4 3.5 12l6.1-2.4z"/>',c:'<path d="M12 4 2.5 9 12 14l9.5-5zM6 11.6v4.2c0 1.5 2.7 2.9 6 2.9s6-1.4 6-2.9v-4.2"/>',h:'<path d="M5 14v-2a7 7 0 0 1 14 0v2M4.5 14h3v5h-3zM16.5 14h3v5h-3zM19 19c0 1.6-2 2-4.5 2"/>',u:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/>',t:'<path d="M3.5 17.5 9 12l4 3.2L20.5 7M15.5 6.5h5v5"/>'};
+const vxI=k=>`<svg class="vxg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="url(#vhGs)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${VXG[k]}</svg>`;
 function vxCompany(){return`<section class="vx-sec" id="company"><div class="wrap vx-co"><div>
-  <span class="kicker">🏢 مع مَن تتعامل</span><h2 style="margin:10px 0 4px">شركة مسجّلة رسمياً، مو قناة مجهولة خلف يوزر</h2>
-  <div class="vx-kv"><div><small>🏢 الكيان القانوني</small><b>فيكسورا للتجارة العامة - ذ.م.م</b></div><div><small>⚖️ الشكل القانوني</small><b>شركة ذات مسؤولية محدودة (ذ.م.م)</b></div>
-  <div class="w"><small>🏛 مسجّلة في</small><b>أبوظبي، الإمارات العربية المتحدة — دائرة التنمية الاقتصادية، سلطة أبوظبي للتسجيل (ADRA)</b></div></div>
-  <div class="vx-rules">❖ عنوان دفع واحد فقط، الظاهر داخل المنصة. ما راح يطلب منك أي كوتش تحويل فلوس لأي جهة ثانية.<br>❖ كل طلب إله رقم، وكل اعتماد مسجّل.<br>❖ الكوتشات معروفين بالاسم، والتواصل وياهم كتابةً من داخل المنصة.</div>
+  <span class="kicker">${vxI("b")} مع مَن تتعامل</span><h2 style="margin:10px 0 4px">شركة مسجّلة رسمياً، مو قناة مجهولة خلف يوزر</h2>
+  <div class="vx-kv"><div><small>${vxI("b")} الكيان القانوني</small><b>فيكسورا للتجارة العامة - ذ.م.م</b></div><div><small>${vxI("s")} الشكل القانوني</small><b>شركة ذات مسؤولية محدودة (ذ.م.م)</b></div>
+  <div class="w"><small>${vxI("i")} مسجّلة في</small><b>أبوظبي، الإمارات العربية المتحدة — دائرة التنمية الاقتصادية، سلطة أبوظبي للتسجيل (ADRA)</b></div></div>
+  <div class="vx-rules">${vxI("d")} عنوان دفع واحد فقط، الظاهر داخل المنصة. ما راح يطلب منك أي كوتش تحويل فلوس لأي جهة ثانية.<br>${vxI("d")} كل طلب إله رقم، وكل اعتماد مسجّل.<br>${vxI("d")} الكوتشات معروفين بالاسم، والتواصل وياهم كتابةً من داخل المنصة.</div>
   <p class="vx-claim">نحن نعلّم التداول. لا ندير أموالك، ولا نستلم ودائع، ولا نعد بأرباح — ومن يفعل ذلك ليس نحن.</p></div>
   <figure class="vx-photo" style="margin:0"><img src="${esc(S.info.vx_team_photo||"team.jpg")}" alt="كوتش إيفان وكوتش عمر" loading="lazy"><figcaption>كوتش إيفان وكوتش عمر · مؤتمر EVOLVE الأوروبي، براغ</figcaption></figure></div></section>`}
-function vxCertsHTML(){const L=vxCerts();if(!L.length)return"";return`<section class="vx-sec" id="certificates"><div class="wrap"><span class="kicker">🎓 اعتمادات دولية</span><h2 style="margin:10px 0 4px">شهادات الكوتشات الدولية</h2>
-  <div class="vx-certs">${L.map(c=>`<div class="vx-cert"><span class="fl">${esc(c.flag||"🎓")}</span><div><b>${esc(c.name||c.country||"")}</b>${c.name&&c.country?`<span>${esc(c.country)}</span>`:""}</div></div>`).join("")}</div></div></section>`}
-function vxIndsHTML(){const L=vxInds();if(!L.length)return"";return`<section class="vx-sec" id="indicators"><div class="wrap"><span class="kicker">📈 مؤشرات حصرية</span><h2 style="margin:10px 0 4px">مؤشرات فيكسورا</h2>
-  <div class="vx-inds">${L.map(c=>`<div class="vx-ind"><b>📈 ${esc(c.name||"")}</b>${c.platform?`<span class="chip gold" style="margin-bottom:8px">${esc(c.platform)}</span>`:""}${c.image&&!c.video?`<img class="v2-indimg" src="${esc(c.image)}" alt="${esc(c.name||"")}" loading="lazy">`:""}<p>${esc(c.desc||"")}</p>${v2IndVid(c)}${v2IndBtn(c)}</div>`).join("")}</div></div></section>`}
-function vxSupportHTML(){const L=vxContacts();if(!L.length)return"";return`<section class="vx-sec" id="support"><div class="wrap"><span class="kicker">🎧 الدعم والتواصل</span><h2 style="margin:10px 0 4px">تواصل ويانا مباشرة</h2>
-  <div class="vx-sup">${L.map(c=>`<a href="https://t.me/${esc(tgU(c.user))}" target="_blank" rel="noopener"><span class="ic${c.type==="coach"?" c":""}" style="${c.photo||VXP[tgU(c.user).toLowerCase()]?`background:#222 url('${esc(c.photo||VXP[tgU(c.user).toLowerCase()])}') center/cover;border-radius:50%;border:2px solid #d4af37`:""}">${c.photo||VXP[tgU(c.user).toLowerCase()]?"":c.type==="coach"?"👤":"📢"}</span><span><b>${esc(c.name||"")}</b><span>@${esc(tgU(c.user))}</span></span></a>`).join("")}</div></div></section>`}
+function vxCertsHTML(){const L=vxCerts();if(!L.length)return"";return`<section class="vx-sec" id="certificates"><div class="wrap"><span class="kicker">${vxI("c")} اعتمادات دولية</span><h2 style="margin:10px 0 4px">شهادات الكوتشات الدولية</h2>
+  <div class="vx-certs">${L.map(c=>`<div class="vx-cert"><span class="fl">${esc(c.flag||"")||vxI("c")}</span><div><b>${esc(c.name||c.country||"")}</b>${c.name&&c.country?`<span>${esc(c.country)}</span>`:""}</div></div>`).join("")}</div></div></section>`}
+function vxIndsHTML(){const L=vxInds();if(!L.length)return"";return`<section class="vx-sec" id="indicators"><div class="wrap"><span class="kicker">${vxI("t")} مؤشرات حصرية</span><h2 style="margin:10px 0 4px">مؤشرات فيكسورا</h2>
+  <div class="vx-inds">${L.map(c=>`<div class="vx-ind"><b>${vxI("t")} ${esc(c.name||"")}</b>${c.platform?`<span class="chip gold" style="margin-bottom:8px">${esc(c.platform)}</span>`:""}${c.image&&!c.video?`<img class="v2-indimg" src="${esc(c.image)}" alt="${esc(c.name||"")}" loading="lazy">`:""}<p>${esc(c.desc||"")}</p>${v2IndVid(c)}${v2IndBtn(c)}</div>`).join("")}</div></div></section>`}
+function vxSupportHTML(){const L=vxContacts();if(!L.length)return"";return`<section class="vx-sec" id="support"><div class="wrap"><span class="kicker">${vxI("h")} الدعم والتواصل</span><h2 style="margin:10px 0 4px">تواصل ويانا مباشرة</h2>
+  <div class="vx-sup">${L.map(c=>`<a href="https://t.me/${esc(tgU(c.user))}" target="_blank" rel="noopener"><span class="ic${c.type==="coach"?" c":""}" style="${c.photo||VXP[tgU(c.user).toLowerCase()]?`background:#222 url('${esc(c.photo||VXP[tgU(c.user).toLowerCase()])}') center/cover;border-radius:50%;border:2px solid #d4af37`:""}">${c.photo||VXP[tgU(c.user).toLowerCase()]?"":c.type==="coach"?vxI("u"):vxI("m")}</span><span><b>${esc(c.name||"")}</b><span>@${esc(tgU(c.user))}</span></span></a>`).join("")}</div></div></section>`}
 function setNav(k){document.querySelectorAll("[data-nav]").forEach(a=>a.toggleAttribute("aria-current",a.dataset.nav===k));if(document.querySelector(`[data-nav="${k}"]`))document.querySelector(`[data-nav="${k}"]`).setAttribute("aria-current","page")}
 
 /* ================= home ================= */
@@ -279,6 +281,7 @@ async function realNums(){const el=$("realNums");if(!el||!API.publicStats)return
 function home(){
   setNav("home");setTimeout(()=>V4A.hero(),0);
   const nL=S.lessons.length,next=S.sessions.find(s=>new Date(s.starts_at).getTime()>Date.now());
+  if(window.VXHOME){$("view").innerHTML=`<div class="wrap" id="v4AHero" hidden style="padding-top:14px"></div>`+VXHOME.html({reg:(S.user&&isMember()?"":`<a class="vh-btn reg" href="${CONFIG.SITE}#signup"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.4"/><path d="M3 20c.5-3.6 3-5.6 6.5-5.6M17 9v6M14 12h6"/></svg>سجّل الآن</a>`),watch:VXI.btn("join",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg>شاهد كيف تعمل',"vh-btn ghost"),join:(S.user&&isMember()?`<a href="#courses">ابدأ التعلّم</a><a href="app.html">التوصيات</a>`:`<a href="#join">شلون تنضم</a><a href="${CONFIG.IB}" target="_blank" rel="noopener">افتح حساب INFINOX</a>`)})+VXHOME.team(coachCards())+`${vxCompany()}${vxCertsHTML()}${vxSupportHTML()}`;VXHOME.init({base:[[S.courses.length,"دورات احترافية"],[nL,"درس تعليمي"]],pub:()=>API.publicStats?API.publicStats():null});return}
   $("view").innerHTML=`<div class="wrap" id="v4AHero" hidden style="padding-top:14px"></div>
   <section class="hero"><div class="wrap">
     <div>
@@ -307,7 +310,7 @@ function home(){
       <a class="tile" href="#courses"><span class="ti">🎓</span><b>شهادة إتمام موثّقة لكل دورة</b><span>باسمك، برقم و QR للتحقق، وتوصلك على الإيميل</span><i>شوف الشهادة ←</i></a>
       <a class="tile" href="app.html"><span class="ti">${IC3.candles}</span><b>منصة التوصيات</b><span>صفقات الذهب والفوركس والكريبتو بالتحليل الفني والكلاسيكي والموجي والزمني والرقمي</span><i>افتح المنصة ←</i></a>
     </div>
-  </div></section>${vxCompany()}${vxCertsHTML()}${vxIndsHTML()}${vxSupportHTML()}`;
+  </div></section>${vxCompany()}${vxCertsHTML()}${vxSupportHTML()}`;
   setTimeout(realNums,0);
 }
 function coursesPage(){

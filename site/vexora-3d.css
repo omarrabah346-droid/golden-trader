@@ -124,6 +124,21 @@ body.vx3d #app :is(.btn.primary,.btn.gold,button.primary):active{transform:trans
 body.vx3d #app .btn:not(.primary):not(.gold){background:linear-gradient(180deg,#1b1812,#100e0a)!important;border:1px solid rgba(233,191,79,.3)!important;box-shadow:0 1px 0 rgba(255,244,205,.06) inset,0 6px 12px rgba(0,0,0,.4)!important;transition:transform .2s var(--v3-ease),border-color .2s}
 body.vx3d #app .btn:not(.primary):not(.gold):hover{transform:translateY(-1px);border-color:rgba(233,191,79,.6)!important}
 
+
+/* ---------- academy / shared components (index.html internal views) ---------- */
+body.vx3d :is(.panel,.tile,.v2a-card,.blk,.paywall,.res){
+  background:var(--v3-card)!important;border:1px solid var(--v3-edge)!important;border-radius:18px!important;box-shadow:var(--v3-depth)!important;
+}
+body.vx3d :is(.tile,.v2a-card){transition:transform .28s var(--v3-ease),box-shadow .28s,border-color .28s}
+body.vx3d :is(.tile,.v2a-card):hover{transform:translateY(-4px);border-color:rgba(233,191,79,.55)!important;box-shadow:0 1px 0 rgba(255,244,205,.1) inset,0 22px 40px rgba(0,0,0,.55),0 0 22px rgba(233,191,79,.12)!important}
+body.vx3d .btn.gold{background:linear-gradient(180deg,#f8e19a 0%,#dcb34f 50%,#a97f1e 100%)!important;color:#1b1406!important;border:1px solid #fff0bd!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(90,60,6,.45) inset,0 10px 20px rgba(0,0,0,.45)!important;transition:transform .2s var(--v3-ease),filter .2s}
+body.vx3d .btn.gold:hover{transform:translateY(-2px);filter:brightness(1.06)}
+body.vx3d .chip.gold{background:linear-gradient(180deg,rgba(246,220,140,.22),rgba(201,154,46,.12))!important;border:1px solid rgba(233,191,79,.5)!important;box-shadow:0 1px 0 rgba(255,244,205,.18) inset}
+/* progress bars: bevelled gold */
+body.vx3d :is(.bar,.prog) > :is(i,b,span){background:linear-gradient(180deg,#fff0bd,#e2b955 45%,#a97f1e)!important;box-shadow:0 0 10px rgba(233,191,79,.4),0 1px 0 rgba(255,255,255,.5) inset!important}
+/* empty states */
+body.vx3d .empty{border:1px dashed rgba(233,191,79,.28);border-radius:18px;background:radial-gradient(80% 120% at 50% 0%,rgba(233,191,79,.07),transparent 70%);padding:28px 16px}
+
 /* ---------- inputs / tables / tabs ---------- */
 body.vx3d #app :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){box-shadow:0 2px 6px rgba(0,0,0,.55) inset!important;border-radius:12px!important}
 body.vx3d #app :is(input,select,textarea):focus{box-shadow:0 2px 6px rgba(0,0,0,.55) inset,0 0 0 3px rgba(233,191,79,.18)!important}

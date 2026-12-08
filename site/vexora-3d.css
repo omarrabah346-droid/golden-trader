@@ -16,10 +16,10 @@ body.vx3d::before,body.vx3d::after{
   z-index:-1;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat;
 }
 body.vx3d::before{background-image:url(img/vx3d-globe.webp);opacity:.95}
-/* الشموع: ساطعة خارج عمود المحتوى، ومخفّفة (≈34%) خلف النصوص والتبويبات */
+/* الشموع: ساطعة خارج عمود المحتوى، ومخفّفة (≈20%) خلف النصوص والتبويبات */
 body.vx3d::after{
   background-image:url(img/vx3d-candles.webp);opacity:1;
-  --m:linear-gradient(90deg,#000 0,#000 calc(178px - var(--g-left)),rgba(0,0,0,.34) calc(230px - var(--g-left)),rgba(0,0,0,.34) 100%);
+  --m:linear-gradient(90deg,#000 0,#000 calc(178px - var(--g-left)),rgba(0,0,0,.2) calc(230px - var(--g-left)),rgba(0,0,0,.2) 100%);
   -webkit-mask-image:var(--m);mask-image:var(--m);
 }
 /* موبايل: كرة بعرض ~1.5 الشاشة، مركزها وسط الشاشة وقمتها تحت الشريط العلوي لتظهر الانحناءة من أول فتح */

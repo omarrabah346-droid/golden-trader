@@ -15,7 +15,8 @@
   var DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
     '<linearGradient id="v3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".3" stop-color="#ecc968"/><stop offset=".65" stop-color="#b98b22"/><stop offset="1" stop-color="#6e4d0b"/></linearGradient>' +
     '<linearGradient id="v3gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e2b955"/></linearGradient>' +
-    '<filter id="v3sh" x="-25%" y="-25%" width="160%" height="170%"><feDropShadow dx="0" dy="2.4" stdDeviation="1.6" flood-color="#000" flood-opacity=".75"/><feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="#e9bf4f" flood-opacity=".28"/></filter>' +
+    '<filter id="v3sh" x="-25%" y="-25%" width="160%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant="1.15" specularExponent="22" lighting-color="#fff4cf" result="sp"><fePointLight x="10" y="-6" z="60"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="spc"/><feComposite in="SourceGraphic" in2="spc" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="lit"/><feDropShadow in="lit" dx="0" dy="2.6" stdDeviation="1.8" flood-color="#000" flood-opacity=".8"/></filter>' +
+    '<filter id="v3gw" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter>' +
     '</defs></svg>';
   function defs() {
     if (document.getElementById("vx3dDefs")) return;

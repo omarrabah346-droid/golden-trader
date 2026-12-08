@@ -1,96 +1,35 @@
-/* VEXORA 3D · خلفيات الصفحات الداخلية + القائمة الجانبية فقط (بصري). كل شيء داخل body.vx3d
-   فلا تتأثر الصفحة الرئيسية ولا بقية الواجهة (بطاقات/أزرار/شريط علوي/محتوى). */
-
-/* ---------- 1) خلفية الصفحات الداخلية: فحمي مضيء + كرة أرضية ثلاثية الأبعاد بشموع (صورة WebP) ---------- */
+/* VEXORA 3D · خلفية الصفحات الداخلية فقط (بصري). كل شيء داخل body.vx3d؛ الرئيسية والقائمة الجانبية بلا تغيير.
+   طبقتان: الكرة (::before) والشموع (::after) بنفس الإحداثيات، والشموع تُخفَّف موضعياً خلف المحتوى. */
 html:has(body.vx3d){
   background:
-    radial-gradient(75% 55% at 18% 8%,rgba(255,224,150,.10),transparent 65%),
-    radial-gradient(60% 50% at 88% 100%,rgba(233,191,79,.09),transparent 70%),
-    linear-gradient(180deg,#27241e 0%,#1d1b17 55%,#171511 100%)!important;
+    radial-gradient(70% 55% at 16% 10%,rgba(255,214,140,.16),transparent 65%),
+    radial-gradient(60% 50% at 90% 100%,rgba(233,170,70,.10),transparent 70%),
+    linear-gradient(180deg,#35302a 0%,#282420 55%,#201d18 100%)!important;
   background-attachment:fixed!important;
 }
 html body.vx3d{background:transparent!important}
-body.vx3d::before{
-  content:"";position:fixed;left:0;top:0;width:min(70vw,980px);height:100vh;z-index:-1;pointer-events:none;
-  background:url(img/vx3d-globe.webp) -3vw -2vh/auto 112% no-repeat;opacity:.9;mix-blend-mode:screen;filter:brightness(1.25) saturate(1.1);
+
+/* ديسكتوب: مربع الكرة بارتفاع الشاشة، ملتصق باليسار ويخرج قليلاً عن الحافة */
+body.vx3d{--g-size:104vh;--g-left:-6vh;--g-top:-2vh}
+body.vx3d::before,body.vx3d::after{
+  content:"";position:fixed;left:var(--g-left);top:var(--g-top);width:var(--g-size);height:var(--g-size);
+  z-index:-1;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat;
 }
-body.vx3d::after{content:none}
-@media (max-width:900px){body.vx3d::before{width:100vw;-webkit-mask-image:none;mask-image:none;opacity:.7;background-position:-8vw top;background-size:auto 100%}}
-
-/* لوحات المحتوى نصف شفافة كي تظهر الكرة خلفها (لون فقط، لا تغيير في الأبعاد أو المحتوى) */
-body.vx3d #app :is(.panel,.card,.v2-card,.vxs-card,.hx),body.vx3d :is(.panel,.tile,.v2a-card,.blk){background:linear-gradient(180deg,rgba(36,32,25,.58),rgba(22,19,15,.66))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-
-/* ---------- 2) القائمة الجانبية (على غرار الصورة المرجعية) ---------- */
-body.vx3d{--v3-ease:cubic-bezier(.22,.8,.24,1)}
-body.vx3d #gside{
-  background:
-    radial-gradient(130% 28% at 50% 0%,rgba(255,224,150,.16),transparent 70%),
-    radial-gradient(90% 25% at 100% 100%,rgba(233,191,79,.14),transparent 70%),
-    linear-gradient(180deg,#2a261f 0%,#1e1c17 50%,#171511 100%)!important;
-  border-inline-start:1px solid rgba(233,191,79,.4)!important;
-  box-shadow:-22px 0 50px rgba(0,0,0,.55),inset 1px 0 0 rgba(255,240,189,.08)!important;
-  scrollbar-width:thin;scrollbar-color:#8a6512 transparent;padding-bottom:96px!important;
+body.vx3d::before{background-image:url(img/vx3d-globe.webp);opacity:.95}
+/* الشموع: ساطعة خارج عمود المحتوى، ومخفّفة (≈34%) خلف النصوص والتبويبات */
+body.vx3d::after{
+  background-image:url(img/vx3d-candles.webp);opacity:1;
+  --m:linear-gradient(90deg,#000 0,#000 calc(178px - var(--g-left)),rgba(0,0,0,.34) calc(230px - var(--g-left)),rgba(0,0,0,.34) 100%);
+  -webkit-mask-image:var(--m);mask-image:var(--m);
 }
-body.vx3d #gside::-webkit-scrollbar{width:7px}
-body.vx3d #gside::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#d8b45a,#7a5810);border-radius:8px;border:2px solid #1e1c17}
-body.vx3d #gside::-webkit-scrollbar-track{background:transparent}
-
-body.vx3d #gside .gbrand{position:relative;padding:20px 18px 18px;margin-bottom:6px;border-bottom:0!important}
-body.vx3d #gside .gbrand::after{content:"";position:absolute;inset-inline:16px;bottom:0;height:1.5px;background:linear-gradient(90deg,transparent,#e9bf4f 25%,#fff0bd 50%,#e9bf4f 75%,transparent);box-shadow:0 0 12px rgba(233,191,79,.55)}
-body.vx3d #gside .gcrown{filter:drop-shadow(0 4px 8px rgba(0,0,0,.7)) drop-shadow(0 0 12px rgba(233,191,79,.45))}
-body.vx3d #gside .gbrand b{background:linear-gradient(180deg,#fff6d6,#ecc968 55%,#a97f1e);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:24px}
-body.vx3d #gside .gbrand small{letter-spacing:.4em;color:#d9c48c}
-body.vx3d #gside .gsec{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.12em;color:#f3d676;padding:10px 18px 4px}
-body.vx3d #gside .gsec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(233,191,79,.6),transparent)}
-
-/* صفوف الأقسام: مسطّحة وكبيرة مع أيقونة ذهبية مجسّمة، والنشط بتعبئة ذهبية */
-body.vx3d #gside .vxg{margin:2px 10px}
-body.vx3d #gside .vxg-h,body.vx3d #gside .gi[data-g="h:"]{
-  position:relative;border-radius:16px;padding:8px 14px;min-height:62px;
-  background:transparent;border:1px solid transparent;box-shadow:none;
-  transition:background .3s var(--v3-ease),border-color .3s,box-shadow .3s var(--v3-ease),transform .3s var(--v3-ease);
-}
-body.vx3d #gside .gi[data-g="h:"]{display:flex;align-items:center;gap:12px;margin:2px 10px}
-body.vx3d #gside .vxg-h:hover,body.vx3d #gside .gi[data-g="h:"]:hover{background:linear-gradient(90deg,rgba(233,191,79,.14),rgba(233,191,79,.03));border-color:rgba(233,191,79,.32);transform:translateX(-4px)}
-html[dir=ltr] body.vx3d #gside .vxg-h:hover,html[dir=ltr] body.vx3d #gside .gi[data-g="h:"]:hover{transform:translateX(4px)}
-body.vx3d #gside .vxg-h:focus-visible{outline:2px solid #e9bf4f;outline-offset:2px}
-body.vx3d #gside .vxg-h .vxt,body.vx3d #gside .gi[data-g="h:"] .gl{font-size:20px;font-weight:800;color:#f6f0e0}
-/* مؤشر معيّن ◆ بدل السهم */
-body.vx3d #gside .vxg-h .vxc{width:8px;height:8px;border:0!important;border-radius:1px;background:#e9bf4f;opacity:.85;transform:rotate(45deg)!important;margin-inline-end:4px;box-shadow:0 0 6px rgba(233,191,79,.7);transition:transform .35s var(--v3-ease),opacity .3s}
-body.vx3d #gside .vxg.open>.vxg-h .vxc{transform:rotate(45deg) scale(1.4)!important;opacity:1;background:#fff0bd}
-/* القسم النشط: تعبئة ذهبية معدنية + حدّ مضيء */
-body.vx3d #gside .vxg.open>.vxg-h,body.vx3d #gside .gi[data-g="h:"].on{
-  background:linear-gradient(180deg,#b88a24 0%,#8a6410 55%,#6b4c0e 100%);
-  border-color:#ffe9a0;
-  box-shadow:0 1px 0 rgba(255,250,225,.6) inset,0 -2px 0 rgba(60,40,4,.55) inset,0 0 0 1px rgba(255,240,189,.2),0 0 26px rgba(233,191,79,.5),0 12px 24px rgba(0,0,0,.45);
-}
-body.vx3d #gside .vxg.open>.vxg-h .vxt,body.vx3d #gside .gi[data-g="h:"].on .gl{color:#fffaf0;text-shadow:0 1px 2px rgba(60,40,4,.7)}
-body.vx3d #gside .vxg-h .vxgl,body.vx3d #gside .gi[data-g="h:"] .vxgl{width:50px;height:50px;filter:none;transition:transform .35s var(--v3-ease)}
-body.vx3d #gside .vxg-h:hover .vxgl,body.vx3d #gside .gi[data-g="h:"]:hover .vxgl{transform:scale(1.1) rotate(-4deg)}
-body.vx3d #gside .gic.vxgl>svg{width:50px!important;height:50px!important;min-width:50px!important;max-width:none!important;display:block}
-body.vx3d #gside .gi[data-g="h:"] .gic.vxgl{width:50px;height:50px;display:block}
-
-/* فتح/إغلاق انسيابي للأقسام الفرعية */
-body.vx3d:not(.v2-side-mini) #gside .vxg-b{
-  display:block!important;max-height:0;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-8px);margin:0;
-  transition:max-height .45s var(--v3-ease),opacity .3s ease,transform .4s var(--v3-ease),visibility 0s linear .45s,margin .3s;
-}
-body.vx3d:not(.v2-side-mini) #gside .vxg.open>.vxg-b{max-height:900px;opacity:1;visibility:visible;transform:none;margin:6px 0 8px;margin-inline-start:34px;transition-delay:0s}
-body.vx3d #gside .vxg-b{border-inline-start:2px solid rgba(233,191,79,.38);padding-inline-start:10px}
-body.vx3d #gside .vxg-b .gi{border-radius:12px;font-size:16px;font-weight:600;padding:9px 14px;margin:2px 0;position:relative;color:#eee6d2;transition:background .25s,transform .25s var(--v3-ease),color .25s,box-shadow .25s}
-body.vx3d #gside .vxg-b .gi::after{content:"";position:absolute;inset-block-start:50%;inset-inline-end:-16px;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#0f7a52;border:1px solid #6fe3a8;box-shadow:0 0 6px rgba(63,191,127,.6)}
-body.vx3d #gside .vxg-b .gi:hover{background:linear-gradient(90deg,rgba(233,191,79,.18),rgba(233,191,79,.03));transform:translateX(-4px);color:#fff0bd}
-html[dir=ltr] body.vx3d #gside .vxg-b .gi:hover{transform:translateX(4px)}
-body.vx3d #gside .vxg-b .gi.on{background:linear-gradient(180deg,#b88a24,#6b4c0e);color:#fffaf0!important;font-weight:800;box-shadow:0 1px 0 rgba(255,250,225,.5) inset,0 0 18px rgba(233,191,79,.4)}
-body.vx3d #gside .vxg-b .gi.on::after{background:#3fe0a0;border-color:#d8ffef;box-shadow:0 0 10px #3fe0a0}
-
-/* شريط الجوال السفلي */
+/* موبايل: كرة بعرض ~1.5 الشاشة، مركزها وسط الشاشة وقمتها تحت الشريط العلوي لتظهر الانحناءة من أول فتح */
 @media (max-width:900px){
-  body.vx3d #vxbar button.on .vxgl{filter:drop-shadow(0 0 10px rgba(233,191,79,.7));transform:translateY(-2px)}
-  body.vx3d #vxbar button .vxgl{transition:transform .25s var(--v3-ease)}
+  body.vx3d{--g-size:150vw;--g-left:-25vw;--g-top:12vh}
+  body.vx3d::before{opacity:.9}
+  body.vx3d::after{opacity:.30;-webkit-mask-image:none;mask-image:none}
 }
+/* شاشات عريضة جداً: لا نكبّر الكرة فوق حد معقول */
+@media (min-width:2200px){body.vx3d{--g-size:min(104vh,1250px)}}
 
-/* أمان الحركة */
-html.vx3d-paused body.vx3d *{animation-play-state:paused!important}
-@media (prefers-reduced-motion:reduce){body.vx3d #gside *{transition-duration:.01ms!important}}
-@media (hover:none){body.vx3d #gside .vxg-h:hover{transform:none}}
+/* لوحات المحتوى نصف شفافة كي تظهر الكرة خلفها (لون فقط) */
+body.vx3d #app :is(.panel,.card,.v2-card,.vxs-card,.hx),body.vx3d :is(.panel,.tile,.v2a-card,.blk){background:linear-gradient(180deg,rgba(36,32,25,.60),rgba(22,19,15,.68))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

@@ -1,163 +1,77 @@
-/* VEXORA 3D · Premium visual layer. Visual only. Everything is scoped to body.vx3d (internal pages),
-   so the public home page can never be affected. Loaded last. */
+/* VEXORA 3D · خلفيات الصفحات الداخلية + القائمة الجانبية فقط (بصري). كل شيء داخل body.vx3d
+   فلا تتأثر الصفحة الرئيسية ولا بقية الواجهة (بطاقات/أزرار/شريط علوي/محتوى). */
 
-/* ---------- tokens ---------- */
-body.vx3d{
-  --v3-gold:#e9bf4f;--v3-gold-2:#fff0bd;--v3-gold-3:#9a6f12;
-  --v3-ease:cubic-bezier(.22,.8,.24,1);
-  --v3-card:linear-gradient(180deg,#1a1712 0%,#12100c 55%,#0d0c09 100%);
-  --v3-edge:rgba(233,191,79,.26);
-  --v3-depth:0 1px 0 rgba(255,244,205,.07) inset,0 -1px 0 rgba(0,0,0,.6) inset,0 14px 30px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.5);
+/* ---------- 1) خلفية الصفحات الداخلية ---------- */
+html body.vx3d{background:#070605 url(img/vx3d-bg.svg) center/cover no-repeat fixed!important}
+body.vx3d::after{ /* إضاءة سينمائية ناعمة فوق الخلفية، خلف المحتوى */
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(70% 45% at 50% -8%,rgba(255,226,140,.07),transparent 70%),radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.4));
 }
+@media (max-width:900px){html body.vx3d{background-position:30% center!important}}
 
-/* ---------- sidebar ---------- */
+/* ---------- 2) القائمة الجانبية ---------- */
+body.vx3d{--v3-ease:cubic-bezier(.22,.8,.24,1);--v3-gold:#e9bf4f}
 body.vx3d #gside{
-  background:
-    radial-gradient(120% 40% at 50% 0%,rgba(233,191,79,.13),transparent 60%),
-    radial-gradient(90% 30% at 50% 100%,rgba(233,191,79,.08),transparent 70%),
-    linear-gradient(180deg,#100e0a,#090807)!important;
-  border-inline-start:1px solid var(--v3-edge)!important;
-  box-shadow:-24px 0 60px rgba(0,0,0,.65),inset 1px 0 0 rgba(255,240,189,.06)!important;
-  scrollbar-width:thin;scrollbar-color:#8a6512 transparent;
+  background:#090807 url(img/vx3d-side.svg) center bottom/cover no-repeat!important;
+  border-inline-start:1px solid rgba(233,191,79,.35)!important;
+  box-shadow:-24px 0 60px rgba(0,0,0,.7),inset 1px 0 0 rgba(255,240,189,.06)!important;
+  scrollbar-width:thin;scrollbar-color:#8a6512 transparent;padding-bottom:96px!important;
 }
 body.vx3d #gside::-webkit-scrollbar{width:7px}
 body.vx3d #gside::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#d8b45a,#7a5810);border-radius:8px;border:2px solid #0d0b08}
 body.vx3d #gside::-webkit-scrollbar-track{background:transparent}
 
-body.vx3d #gside .gbrand{position:relative;padding:18px 16px 16px;margin-bottom:6px;border-bottom:0!important}
-body.vx3d #gside .gbrand::after{content:"";position:absolute;inset-inline:14px;bottom:0;height:1.5px;background:linear-gradient(90deg,transparent,#e9bf4f 30%,#fff0bd 50%,#e9bf4f 70%,transparent);opacity:.75;box-shadow:0 0 12px rgba(233,191,79,.5)}
+body.vx3d #gside .gbrand{position:relative;padding:18px 16px 16px;margin-bottom:8px;border-bottom:0!important}
+body.vx3d #gside .gbrand::after{content:"";position:absolute;inset-inline:14px;bottom:0;height:1.5px;background:linear-gradient(90deg,transparent,#e9bf4f 30%,#fff0bd 50%,#e9bf4f 70%,transparent);opacity:.8;box-shadow:0 0 12px rgba(233,191,79,.5)}
 body.vx3d #gside .gcrown{filter:drop-shadow(0 4px 8px rgba(0,0,0,.7)) drop-shadow(0 0 10px rgba(233,191,79,.4))}
-body.vx3d #gside .gbrand b{background:linear-gradient(180deg,#fff0bd,#e2b955 60%,#a97f1e);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px;letter-spacing:.2px}
+body.vx3d #gside .gbrand b{background:linear-gradient(180deg,#fff0bd,#e2b955 60%,#a97f1e);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px}
 body.vx3d #gside .gbrand small{letter-spacing:.35em;color:#c9b07a}
-body.vx3d #gside .gsec{font-size:12px;letter-spacing:.14em;color:#c9a54a;opacity:.9}
+body.vx3d #gside .gsec{font-size:12px;letter-spacing:.14em;color:#e9bf4f;opacity:.95}
 
-/* group rows: 3D pills */
-body.vx3d #gside .vxg{perspective:700px;margin:5px 8px}
-body.vx3d #gside .vxg-h{
-  position:relative;border-radius:16px;padding:7px 10px;
-  background:linear-gradient(180deg,#1d1a14,#12100c);
-  border:1px solid rgba(233,191,79,.14);
-  box-shadow:var(--v3-depth);
-  transition:transform .28s var(--v3-ease),box-shadow .28s var(--v3-ease),border-color .28s,background .28s;
-  transform-style:preserve-3d;
+body.vx3d #gside .gi[data-g="h:"]{padding:8px 12px;margin:4px 10px;border-radius:16px}
+body.vx3d #gside .gi[data-g="h:"] .gl{font-size:19px;font-weight:800}
+/* صفوف الأقسام: شفافة مع أيقونة ذهبية 3D، والنشط بحدّ وإضاءة ذهبية ناعمة */
+body.vx3d #gside .vxg{margin:4px 10px}
+body.vx3d #gside .vxg-h,body.vx3d #gside .gi.gm{
+  position:relative;border-radius:16px;padding:8px 12px;background:transparent;border:1px solid transparent;
+  transition:background .3s var(--v3-ease),border-color .3s,box-shadow .3s var(--v3-ease),transform .3s var(--v3-ease);
 }
-body.vx3d #gside .vxg-h:hover{transform:translateY(-2px) rotateX(5deg);border-color:rgba(233,191,79,.5);box-shadow:0 1px 0 rgba(255,244,205,.12) inset,0 16px 28px rgba(0,0,0,.55),0 0 18px rgba(233,191,79,.14)}
-body.vx3d #gside .vxg-h:active{transform:translateY(0) scale(.99)}
+body.vx3d #gside .vxg-h:hover,body.vx3d #gside .gi.gm:hover{background:rgba(233,191,79,.07);border-color:rgba(233,191,79,.28);transform:translateX(-3px)}
+html[dir=ltr] body.vx3d #gside .vxg-h:hover,html[dir=ltr] body.vx3d #gside .gi.gm:hover{transform:translateX(3px)}
 body.vx3d #gside .vxg-h:focus-visible{outline:2px solid #e9bf4f;outline-offset:2px}
-body.vx3d #gside .vxg.open>.vxg-h{
-  background:linear-gradient(180deg,#f6dc8c 0%,#d9b04a 48%,#a97f1e 100%);
-  color:#1b1406;border-color:#fff0bd;
-  box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(90,60,6,.5) inset,0 12px 26px rgba(0,0,0,.5),0 0 22px rgba(233,191,79,.35);
+body.vx3d #gside .vxg.open>.vxg-h,body.vx3d #gside .gi.gm.on{
+  background:linear-gradient(90deg,rgba(233,191,79,.14),rgba(233,191,79,.04));color:#f3d675;
+  border-color:rgba(233,191,79,.85);
+  box-shadow:0 0 0 1px rgba(255,240,189,.12) inset,0 0 22px rgba(233,191,79,.28),0 8px 22px rgba(0,0,0,.45);
 }
-body.vx3d #gside .vxg.open>.vxg-h .vxc{border-color:#1b1406}
-body.vx3d #gside .vxg-h .vxgl{width:46px;height:46px;transition:transform .35s var(--v3-ease)}
-body.vx3d #gside .vxg-h:hover .vxgl{transform:translateZ(14px) scale(1.07) rotate(-3deg)}
-body.vx3d #gside .vxg.open>.vxg-h .vxgl{filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
-body.vx3d #gside .vxg-h .vxt{font-size:18px;font-weight:800}
+body.vx3d #gside .vxg.open>.vxg-h .vxc{border-color:#f3d675}
+body.vx3d #gside .vxg-h .vxgl,body.vx3d #gside .gi.gm .vxgl{width:46px;height:46px;filter:none;transition:transform .35s var(--v3-ease),filter .3s}
+body.vx3d #gside .vxg-h:hover .vxgl,body.vx3d #gside .gi.gm:hover .vxgl{transform:scale(1.1) rotate(-4deg)}
+body.vx3d #gside .vxg.open>.vxg-h .vxgl{filter:drop-shadow(0 0 8px rgba(233,191,79,.6))}
+body.vx3d #gside .vxg-h .vxt{font-size:19px;font-weight:800}
 
-/* smooth open/close (pure CSS; replaces display:none toggle) */
+body.vx3d #gside .gic.vxgl>svg{width:46px!important;height:46px!important;min-width:46px!important;max-width:none!important;display:block}
+body.vx3d #gside .gi.gm .gic.vxgl{width:46px;height:46px;display:block}
+/* فتح/إغلاق انسيابي للأقسام الفرعية */
 body.vx3d:not(.v2-side-mini) #gside .vxg-b{
-  display:block!important;max-height:0;overflow:hidden;opacity:0;visibility:hidden;
-  margin-top:0;margin-bottom:0;
-  transition:max-height .38s var(--v3-ease),opacity .26s ease,visibility 0s linear .38s,margin .3s;
+  display:block!important;max-height:0;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-6px);margin-top:0;margin-bottom:0;
+  transition:max-height .42s var(--v3-ease),opacity .28s ease,transform .38s var(--v3-ease),visibility 0s linear .42s,margin .3s;
 }
-body.vx3d:not(.v2-side-mini) #gside .vxg.open>.vxg-b{max-height:900px;opacity:1;visibility:visible;margin:6px 0 8px;margin-inline-start:30px;transition-delay:0s}
-
-/* sub items */
+body.vx3d:not(.v2-side-mini) #gside .vxg.open>.vxg-b{max-height:900px;opacity:1;visibility:visible;transform:none;margin:6px 0 8px;margin-inline-start:30px;transition-delay:0s}
 body.vx3d #gside .vxg-b{border-inline-start:1.5px solid rgba(233,191,79,.3);padding-inline-start:8px}
-body.vx3d #gside .vxg-b .gi{
-  border-radius:12px;font-size:15.5px;font-weight:600;padding:9px 12px;margin:2px 0;position:relative;
-  transition:background .22s,transform .22s var(--v3-ease),color .22s;
-}
-body.vx3d #gside .vxg-b .gi:hover{background:linear-gradient(90deg,rgba(233,191,79,.14),rgba(233,191,79,.03));transform:translateX(-4px);color:#fff0bd}
+body.vx3d #gside .vxg-b .gi{border-radius:12px;font-size:15.5px;font-weight:600;padding:9px 12px;margin:2px 0;position:relative;transition:background .25s,transform .25s var(--v3-ease),color .25s,box-shadow .25s}
+body.vx3d #gside .vxg-b .gi:hover{background:linear-gradient(90deg,rgba(233,191,79,.14),rgba(233,191,79,.02));transform:translateX(-4px);color:#fff0bd}
 html[dir=ltr] body.vx3d #gside .vxg-b .gi:hover{transform:translateX(4px)}
-body.vx3d #gside .vxg-b .gi.on{
-  background:linear-gradient(180deg,#f6dc8c,#c99a2e);color:#1b1406!important;font-weight:800;
-  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 8px 16px rgba(0,0,0,.4),0 0 14px rgba(233,191,79,.3);
-}
+body.vx3d #gside .vxg-b .gi.on{background:linear-gradient(90deg,rgba(233,191,79,.2),rgba(233,191,79,.05));color:#ffe9a8!important;font-weight:800;box-shadow:0 0 0 1px rgba(233,191,79,.55) inset,0 0 16px rgba(233,191,79,.22)}
 body.vx3d #gside .vxg-b .gi.on::before{content:"";position:absolute;inset-block:8px;inset-inline-end:-10px;width:3px;border-radius:3px;background:#fff0bd;box-shadow:0 0 8px #e9bf4f}
-body.vx3d #gside .vxai{box-shadow:0 0 10px rgba(80,210,255,.4),0 1px 0 rgba(255,255,255,.4) inset}
 
-/* leave room for Gabster AI (bottom corner) */
-body.vx3d #gside{padding-bottom:96px!important}
-
-/* ---------- top bar ---------- */
-body.vx3d #app > header.top,body.vx3d > header.top{
-  background:linear-gradient(180deg,#14110c,#0b0a08)!important;
-  border-bottom:1px solid rgba(233,191,79,.28)!important;
-  box-shadow:0 10px 30px rgba(0,0,0,.5),0 1px 0 rgba(255,240,189,.05) inset!important;
-}
-body.vx3d .vxs-main a,body.vx3d .vxs-main button{transition:background .22s,transform .22s var(--v3-ease),box-shadow .22s}
-body.vx3d .vxs-main a:hover,body.vx3d .vxs-main button:hover{transform:translateY(-1px);background:rgba(233,191,79,.12)}
-body.vx3d .vxs-main a.on{background:linear-gradient(180deg,#f6dc8c,#c99a2e)!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 6px 14px rgba(0,0,0,.45),0 0 14px rgba(233,191,79,.3)}
-
-/* ---------- page headers with 3D scenes ---------- */
-body.vx3d .vxs-has-art{min-height:160px;padding-inline-end:290px!important}
-body.vx3d .vxs-art{width:270px;inset-inline-end:10px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
-body.vx3d .vxs-art svg{overflow:visible}
-body.vx3d .vxs-art svg>*:not(defs){animation:v3float 7s ease-in-out infinite;transform-box:fill-box}
-body.vx3d .vxs-art svg>*:nth-child(2n){animation-duration:9s;animation-delay:-2s}
-@keyframes v3float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+/* شريط الجوال السفلي: نفس الأيقونات الذهبية */
 @media (max-width:900px){
-  body.vx3d .vxs-has-art{padding-inline-end:16px!important;min-height:0}
-  body.vx3d .vxs-has-art > .vxs-art{width:min(220px,70%);margin:10px auto 0!important;position:static!important;transform:none!important;inset:auto!important}
-}
-
-/* ---------- cards / panels depth ---------- */
-body.vx3d #app :is(.panel,.card,.v2-card,.vxs-card),
-body.vx3d :is(.vxs-card){
-  background:var(--v3-card)!important;border:1px solid var(--v3-edge)!important;border-radius:18px!important;box-shadow:var(--v3-depth)!important;
-}
-body.vx3d #app :is(.panel,.card,.v2-card):hover{border-color:rgba(233,191,79,.4)!important}
-/* stat tiles */
-body.vx3d #app :is(.kpi,.stat,.vx-kpi,.tile){transition:transform .25s var(--v3-ease),box-shadow .25s}
-body.vx3d #app :is(.kpi,.stat,.vx-kpi,.tile):hover{transform:translateY(-3px)}
-
-/* ---------- buttons ---------- */
-body.vx3d #app :is(.btn.primary,.btn.gold,button.primary),body.vx3d :is(.btn.primary,.btn.gold){
-  background:linear-gradient(180deg,#f8e19a 0%,#dcb34f 50%,#a97f1e 100%)!important;color:#1b1406!important;border:1px solid #fff0bd!important;
-  box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(90,60,6,.45) inset,0 10px 20px rgba(0,0,0,.45),0 0 16px rgba(233,191,79,.22)!important;
-  text-shadow:0 1px 0 rgba(255,255,255,.35);transition:transform .2s var(--v3-ease),box-shadow .2s,filter .2s;
-}
-body.vx3d #app :is(.btn.primary,.btn.gold,button.primary):hover{transform:translateY(-2px);filter:brightness(1.06)}
-body.vx3d #app :is(.btn.primary,.btn.gold,button.primary):active{transform:translateY(1px)}
-body.vx3d #app .btn:not(.primary):not(.gold){background:linear-gradient(180deg,#1b1812,#100e0a)!important;border:1px solid rgba(233,191,79,.3)!important;box-shadow:0 1px 0 rgba(255,244,205,.06) inset,0 6px 12px rgba(0,0,0,.4)!important;transition:transform .2s var(--v3-ease),border-color .2s}
-body.vx3d #app .btn:not(.primary):not(.gold):hover{transform:translateY(-1px);border-color:rgba(233,191,79,.6)!important}
-
-
-/* ---------- academy / shared components (index.html internal views) ---------- */
-body.vx3d :is(.panel,.tile,.v2a-card,.blk,.paywall,.res){
-  background:var(--v3-card)!important;border:1px solid var(--v3-edge)!important;border-radius:18px!important;box-shadow:var(--v3-depth)!important;
-}
-body.vx3d :is(.tile,.v2a-card){transition:transform .28s var(--v3-ease),box-shadow .28s,border-color .28s}
-body.vx3d :is(.tile,.v2a-card):hover{transform:translateY(-4px);border-color:rgba(233,191,79,.55)!important;box-shadow:0 1px 0 rgba(255,244,205,.1) inset,0 22px 40px rgba(0,0,0,.55),0 0 22px rgba(233,191,79,.12)!important}
-body.vx3d .btn.gold{background:linear-gradient(180deg,#f8e19a 0%,#dcb34f 50%,#a97f1e 100%)!important;color:#1b1406!important;border:1px solid #fff0bd!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(90,60,6,.45) inset,0 10px 20px rgba(0,0,0,.45)!important;transition:transform .2s var(--v3-ease),filter .2s}
-body.vx3d .btn.gold:hover{transform:translateY(-2px);filter:brightness(1.06)}
-body.vx3d .chip.gold{background:linear-gradient(180deg,rgba(246,220,140,.22),rgba(201,154,46,.12))!important;border:1px solid rgba(233,191,79,.5)!important;box-shadow:0 1px 0 rgba(255,244,205,.18) inset}
-/* progress bars: bevelled gold */
-body.vx3d :is(.bar,.prog) > :is(i,b,span){background:linear-gradient(180deg,#fff0bd,#e2b955 45%,#a97f1e)!important;box-shadow:0 0 10px rgba(233,191,79,.4),0 1px 0 rgba(255,255,255,.5) inset!important}
-/* empty states */
-body.vx3d .empty{border:1px dashed rgba(233,191,79,.28);border-radius:18px;background:radial-gradient(80% 120% at 50% 0%,rgba(233,191,79,.07),transparent 70%);padding:28px 16px}
-
-/* ---------- inputs / tables / tabs ---------- */
-body.vx3d #app :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){box-shadow:0 2px 6px rgba(0,0,0,.55) inset!important;border-radius:12px!important}
-body.vx3d #app :is(input,select,textarea):focus{box-shadow:0 2px 6px rgba(0,0,0,.55) inset,0 0 0 3px rgba(233,191,79,.18)!important}
-body.vx3d #app table tbody tr{transition:background .18s}
-body.vx3d #app table tbody tr:hover{background:rgba(233,191,79,.05)}
-body.vx3d #app :is(.tabs,.seg,.chips) :is(button,a){transition:transform .2s var(--v3-ease),background .2s}
-
-/* ---------- mobile bottom bar ---------- */
-@media (max-width:900px){
-  body.vx3d #vxbar{background:linear-gradient(180deg,rgba(24,21,15,.97),rgba(10,9,7,.98))!important;border:1px solid rgba(233,191,79,.45)!important;box-shadow:0 -6px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,240,189,.05) inset!important}
-  body.vx3d #vxbar button.on .vxgl{filter:drop-shadow(0 0 10px rgba(233,191,79,.7))}
+  body.vx3d #vxbar button.on .vxgl{filter:drop-shadow(0 0 10px rgba(233,191,79,.7));transform:translateY(-2px)}
   body.vx3d #vxbar button .vxgl{transition:transform .25s var(--v3-ease)}
-  body.vx3d #vxbar button.on .vxgl{transform:translateY(-3px) scale(1.06)}
-  body.vx3d #vxsheet .p{background:linear-gradient(180deg,#17140f,#0b0a08)!important;box-shadow:0 -20px 60px rgba(0,0,0,.7)}
 }
 
-/* ---------- motion safety ---------- */
+/* أمان الحركة */
 html.vx3d-paused body.vx3d *{animation-play-state:paused!important}
-@media (prefers-reduced-motion:reduce){
-  body.vx3d *,body.vx3d *::before,body.vx3d *::after{animation:none!important;transition-duration:.01ms!important}
-}
-@media (hover:none){body.vx3d #gside .vxg-h:hover,body.vx3d #app :is(.kpi,.stat,.vx-kpi,.tile):hover{transform:none}}
+@media (prefers-reduced-motion:reduce){body.vx3d #gside *{transition-duration:.01ms!important}}
+@media (hover:none){body.vx3d #gside .vxg-h:hover{transform:none}}

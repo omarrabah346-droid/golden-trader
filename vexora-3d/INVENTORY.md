@@ -12,3 +12,9 @@ courses, certs, live, plans, tools, indicators, lab, mentor, coach, join, admin 
 
 ## صفحات مستقلة — ⬜
 arena, partners, business, growth, challenge, clips, quiz, verify, u, go, tools/*, learn/*
+
+
+## تحديث 13:50 — خلفية الكرة + قائمة جانبية جديدة
+- الخلفية: site/img/vx3d-globe.webp (67KB، RGBA) مشتقة من صورة المرجع المرفقة؛ أُزيلت الموجات والصور القديمة.
+- القائمة: أيقونات SVG 3D جديدة، صفوف مسطحة، قسم نشط ذهبي، ◆ بدل السهم.
+- مختبر: 26 مسار×6 مقاسات بلا تجاوز/أخطاء، 11 صفحة مستقلة (partners.html تجاوز قديم على الجوال)، الرئيسية مطابقة بكسلياً، صفحات الأكاديمية الديناميكية (courses/tools/plans/lab) تحميل بلا أخطاء ببيانات فارغة فقط.

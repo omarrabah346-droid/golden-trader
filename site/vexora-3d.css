@@ -40,3 +40,52 @@ body.vx3d #app :is(.panel,.card,.v2-card,.vxs-card,.hx),body.vx3d :is(.panel,.ti
 
 /* موبايل/تابلت: قراءة النص أولاً — البطاقات شبه معتمة والكرة تظهر في الهيدر والفراغات */
 @media (max-width:1100px){body.vx3d #app :is(.panel,.card,.v2-card,.vxs-card,.hx),body.vx3d :is(.panel,.tile,.v2a-card,.blk){background:linear-gradient(180deg,rgba(30,26,21,.93),rgba(19,16,12,.95))!important}}
+
+/* ======== القائمة الجانبية: شكل مرجعي (CSS فقط — الروابط وفتح/طيّ الأقسام كما هي) ======== */
+body.vx3d #gside{
+  background:linear-gradient(180deg,#14110c 0%,#0d0b08 45%,#0a0806 100%)!important;
+  border-inline-start:1px solid rgba(233,191,79,.28)!important;
+  box-shadow:-18px 0 44px rgba(0,0,0,.55)!important;
+  scrollbar-width:thin;scrollbar-color:#6b4f12 transparent;
+}
+body.vx3d #gside::-webkit-scrollbar{width:6px}
+body.vx3d #gside::-webkit-scrollbar-thumb{background:#6b4f12;border-radius:6px}
+body.vx3d #gside .gbrand{position:relative;border-bottom:0!important;padding-bottom:16px}
+body.vx3d #gside .gbrand::after{content:"";position:absolute;inset-inline:14px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(233,191,79,.55),transparent)}
+body.vx3d #gside .gsec{display:flex;align-items:center;gap:10px;color:#e9bf4f;font-size:14px;font-weight:700;letter-spacing:.04em;padding:12px 18px 4px}
+body.vx3d #gside .gsec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(233,191,79,.45),transparent)}
+
+/* صفوف رئيسية: مسطحة بخط فاصل رفيع، والمفتوح/النشط بلون ذهبي ترابي ناعم */
+body.vx3d #gside .vxg{margin:0 10px;border-bottom:1px solid rgba(233,191,79,.14)}
+body.vx3d #gside .vxg:last-of-type{border-bottom:0}
+body.vx3d #gside .vxg-h{min-height:68px;padding:8px 12px;border-radius:14px;border:1px solid transparent;background:transparent;color:#f7f1e3;font-size:21px;font-weight:800;transition:background .2s,border-color .2s}
+body.vx3d #gside .vxg-h:hover{background:rgba(233,191,79,.07)}
+body.vx3d #gside .vxg.open>.vxg-h{background:rgba(233,191,79,.13);border-color:rgba(233,191,79,.38);color:#f7d77a}
+body.vx3d #gside .vxg-h:focus-visible{outline:2px solid #e9bf4f;outline-offset:2px}
+body.vx3d #gside .vxg-h .vxc{width:10px;height:10px;border-color:#d8c690;border-width:2px;margin-inline-end:8px}
+body.vx3d #gside .vxg.open>.vxg-h .vxc{border-color:#f7d77a}
+/* زر الرئيسية */
+body.vx3d #gside .gi[data-g="h:"]{margin:6px 10px;border-radius:14px;min-height:56px;color:#f7f1e3;font-size:19px;font-weight:700;border:1px solid transparent}
+body.vx3d #gside .gi[data-g="h:"].on{background:rgba(233,191,79,.14);border-color:rgba(233,191,79,.4);color:#f7d77a}
+
+/* بلاطة الأيقونة: داكنة بإطار ذهبي رفيع وخط ذهبي رفيع (كالمرجع) */
+body.vx3d #gside .vxgl{filter:none;width:52px;height:52px}
+body.vx3d #gside .vxgl svg>path{display:none}
+body.vx3d #gside .vxgl svg>rect:nth-of-type(1){fill:#16120b}
+body.vx3d #gside .vxgl svg>rect:nth-of-type(2){fill:rgba(233,191,79,.05);stroke:#d9aa3c;stroke-width:1.6}
+body.vx3d #gside .vxgl svg>g{stroke:#f0cf72;stroke-width:2.1}
+body.vx3d #gside .vxg.open>.vxg-h .vxgl svg>rect:nth-of-type(2){stroke:#f7d77a;fill:rgba(233,191,79,.14)}
+
+/* العناصر الفرعية */
+body.vx3d #gside .vxg-b{margin-inline-start:34px;border-inline-start:1.5px solid rgba(233,191,79,.3)}
+body.vx3d #gside .vxg-b .gi{border-radius:12px;color:#efe8d6;font-size:17px;font-weight:600}
+body.vx3d #gside .vxg-b .gi:hover{background:rgba(233,191,79,.1);color:#fff0bd}
+body.vx3d #gside .vxg-b .gi.on{background:rgba(233,191,79,.17);color:#f7d77a;font-weight:800}
+body.vx3d #gside .gi[data-g="h:"]{display:flex!important;align-items:center;gap:12px;background:transparent!important;box-shadow:none!important}
+body.vx3d #gside .gi[data-g="h:"].on{background:rgba(233,191,79,.14)!important;border-color:rgba(233,191,79,.4)!important;color:#f7d77a!important}
+body.vx3d #gside .gi[data-g="h:"] .gic.vxgl{width:52px!important;height:52px!important;flex:none;display:block}
+body.vx3d #gside .gi[data-g="h:"] .gic.vxgl>svg{width:52px!important;height:52px!important;min-width:52px!important;max-width:none!important;display:block}
+body.vx3d #gside .gi[data-g="h:"]{height:auto!important;min-height:68px!important;padding:8px 12px!important;margin:6px 10px!important;flex-direction:row;overflow:visible}
+body.vx3d #gside .gi[data-g="h:"] .gl{flex:1}
+body.vx3d #gside .gi[data-g="h:"] .gic.vxgl>svg{margin:0!important;position:static!important;top:auto!important;inset:auto!important;transform:none!important;translate:none!important;vertical-align:top}
+body.vx3d #gside .gi[data-g="h:"] .gic.vxgl{padding:0!important;margin:0!important;box-sizing:content-box}

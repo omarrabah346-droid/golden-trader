@@ -100,7 +100,7 @@ body.vx3d .vxs-art svg>*:nth-child(2n){animation-duration:9s;animation-delay:-2s
 @keyframes v3float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 @media (max-width:900px){
   body.vx3d .vxs-has-art{padding-inline-end:16px!important;min-height:0}
-  body.vx3d .vxs-art{width:220px;margin:8px auto 0;position:static;transform:none}
+  body.vx3d .vxs-has-art > .vxs-art{width:min(220px,70%);margin:10px auto 0!important;position:static!important;transform:none!important;inset:auto!important}
 }
 
 /* ---------- cards / panels depth ---------- */

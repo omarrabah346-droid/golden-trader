@@ -239,6 +239,45 @@
     }, 500);
   }
 
+
+  /* صفحة طلب IB: لعضو بريما نبدّل اسم INFINOX باسم بريما داخل الصفحة فقط.
+     يعتمد على my_ib().broker. عضو INFINOX وكل الإداريين ما يتغيّر عندهم شي. */
+  var ibInfo = null, ibBusy = false, ibTimer = null;
+  function ibSwap() {
+    var root = document.getElementById("v5PartBody");
+    if (!root || !ibInfo || !ibInfo.broker_name) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+    while ((n = w.nextNode())) {
+      var p = n.parentNode && n.parentNode.nodeName;
+      if (p === "SCRIPT" || p === "STYLE" || p === "TEXTAREA" || p === "INPUT" || p === "OPTION") continue;
+      if (/INFINOX|Infinox/.test(n.nodeValue)) list.push(n);
+    }
+    list.forEach(function (t) { t.nodeValue = t.nodeValue.replace(/INFINOX|Infinox/g, ibInfo.broker_name); });
+  }
+  function ibCheck() {
+    var root = document.getElementById("v5PartBody");
+    if (!root || !sb()) return;
+    if (ibInfo) { ibSwap(); return; }
+    if (ibBusy) return; ibBusy = true;
+    sb().rpc("my_ib").then(function (r) {
+      ibBusy = false;
+      var d = r && !r.error ? r.data : null;
+      if (d && d.broker && String(d.broker).toUpperCase() !== "INFINOX" && d.broker_name) { ibInfo = { broker_name: String(d.broker_name) }; ibSwap(); }
+      else ibInfo = { broker_name: "" };
+    }, function () { ibBusy = false; });
+  }
+  function ibStart() {
+    var tries = 0, iv = setInterval(function () {
+      tries++;
+      if (sb() && document.body) {
+        clearInterval(iv);
+        new MutationObserver(function () { clearTimeout(ibTimer); ibTimer = setTimeout(ibCheck, 250); })
+          .observe(document.body, { childList: true, subtree: true });
+        try { sb().auth.onAuthStateChange(function () { ibInfo = null; }); } catch (e) {}
+      } else if (tries > 60) clearInterval(iv);
+    }, 500);
+  }
+
   function schedule() { clearTimeout(timer); timer = setTimeout(function () { refresh(); }, 400); }
 
   function start() {
@@ -252,6 +291,6 @@
       } else if (tries > 60) { clearInterval(iv); }
     }, 500);
   }
-  function boot() { start(); obStart(); lockStart(); }
+  function boot() { start(); obStart(); lockStart(); ibStart(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

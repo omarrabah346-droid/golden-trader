@@ -13,7 +13,6 @@
   var CFG = {
     pixelId: "170923909761104", // رقم البيكسل (عام، مو سر): VEXORA | Omar Rabah Pixel
     version: 1,
-    variant: 1,             // شكل البنر: 1 Obsidian Glass | 2 Dock | 3 Champagne
     maxAgeDays: 365,
     // قائمة الأحداث المسموح إرسالها من المتصفح. true = مسموح.
     EVENTS: { PageView: true, ViewContent: true, Lead: false, CompleteRegistration: false, InitiateCheckout: false, Purchase: false },
@@ -119,7 +118,7 @@
     var s = document.createElement("style"); s.id = "vxc-css";
     s.textContent = [
       '#vxc,#vxc *{box-sizing:border-box}',
-      '#vxc{position:fixed;z-index:2147483000;inset-inline:0;bottom:max(12px,env(safe-area-inset-bottom));margin-inline:auto;width:min(560px,calc(100vw - 24px));color:#f5f5f5;font:14px/1.65 Tajawal,Cairo,"IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-radius:22px;background:linear-gradient(150deg,rgba(32,33,40,.82),rgba(9,10,13,.92));-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%);border:1px solid rgba(255,255,255,.07);box-shadow:0 24px 64px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);animation:vxcIn .28s cubic-bezier(.2,.8,.2,1) both}',
+      '#vxc{position:fixed;z-index:2147483000;left:0;right:0;inset-inline:0;bottom:max(12px,env(safe-area-inset-bottom));margin-inline:auto;width:min(560px,calc(100vw - 24px));color:#f5f5f5;font:14px/1.65 Tajawal,Cairo,"IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-radius:22px;background:linear-gradient(150deg,rgba(32,33,40,.82),rgba(9,10,13,.92));-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%);border:1px solid rgba(255,255,255,.07);box-shadow:0 24px 64px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);animation:vxcIn .28s cubic-bezier(.2,.8,.2,1) both}',
       '@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#vxc{background:linear-gradient(150deg,#1d1e25,#0b0c0f)}}',
       '@keyframes vxcIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}',
       '#vxc .vxc-in{position:relative;display:grid;grid-template-areas:"hd" "d" "pn" "b" "lk";gap:0;padding:18px 20px 14px}',
@@ -153,15 +152,11 @@
       '#vxc .vxc-sw input:checked::before{inset-inline-start:21px;background:#fff}',
       '#vxc .vxc-sw input:disabled{opacity:.7;cursor:not-allowed}',
       '#vxc .vxc-save{width:100%;margin-top:2px}',
+      '@media(min-width:700px){#vxc .vxc-pn.o .vxc-pi{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}#vxc .vxc-pi .vxc-r{margin:0}#vxc .vxc-pi .vxc-save{grid-column:1/-1;margin-top:0}}',
       '@media(max-width:600px){#vxc.vxc-x .vxc-d{display:none}#vxc.vxc-x .vxc-hd{margin-bottom:8px}}',
       /* موبايل */
       '@media(max-width:600px){#vxc{width:calc(100vw - 16px);bottom:max(8px,env(safe-area-inset-bottom));border-radius:20px}#vxc .vxc-in{padding:13px 14px 10px}#vxc h2{font-size:15.5px}#vxc .vxc-sh svg{width:34px;height:37px}#vxc .vxc-lg{width:26px;height:26px}#vxc .vxc-d{margin:7px 0 10px;font-size:12.5px;line-height:1.6}#vxc .b{gap:8px}#vxc .b button,#vxc .vxc-save{min-height:42px;padding:6px 8px;font-size:13px}#vxc .lk{margin-top:4px}#vxc .vxc-r{padding:9px 12px;margin-bottom:6px}}',
-      /* الشكل 2: Dock */
-      '#vxc.vxc-v2{background:linear-gradient(180deg,rgba(26,27,33,.74),rgba(8,9,12,.90));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border-color:rgba(255,255,255,.06)}',
-      '#vxc.vxc-v2::before{content:"";position:absolute;inset-inline:12%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(231,198,90,.8),transparent)}',
-      '@media(min-width:861px){#vxc.vxc-v2{width:min(940px,calc(100vw - 48px));border-radius:24px}#vxc.vxc-v2 .vxc-in{grid-template-columns:minmax(230px,auto) 1fr auto;grid-template-areas:"hd d b" "hd lk b" "pn pn pn";column-gap:26px;align-items:center;padding:16px 22px}#vxc.vxc-v2 .vxc-d{margin:0}#vxc.vxc-v2 .lk{margin:2px 0 0;justify-content:flex-start;gap:18px}#vxc.vxc-v2 .b{grid-template-columns:repeat(2,150px)}#vxc.vxc-v2 .vxc-pn.o .vxc-pi{padding:14px 0 2px}}',
-      '@media(max-width:600px){#vxc.vxc-v2{inset-inline:0;width:100%;bottom:0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}#vxc.vxc-v2 .vxc-in::after{content:"";position:absolute;top:5px;inset-inline:0;margin-inline:auto;width:34px;height:4px;border-radius:4px;background:rgba(255,255,255,.2)}#vxc.vxc-v2 .vxc-in{padding-top:18px}}',
-      /* الشكل 3: Champagne */
+      /* التصميم المعتمد: Champagne */
       '#vxc.vxc-v3{background:radial-gradient(120% 95% at 0% 0%,rgba(212,175,55,.17),transparent 58%),linear-gradient(155deg,rgba(34,35,42,.84),rgba(8,9,12,.93));border-color:rgba(255,255,255,.06)}',
       '#vxc.vxc-v3::before{content:"";position:absolute;top:16px;bottom:16px;inset-inline-start:0;width:3px;border-radius:3px;background:linear-gradient(180deg,#FFF1B8,#D4AF37 46%,#8A6512);box-shadow:0 0 16px rgba(212,175,55,.5)}',
       '#vxc.vxc-v3 h2{background:linear-gradient(90deg,#fff 20%,#F2DB8A);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}',
@@ -193,8 +188,8 @@
   function open(custom) {
     if (!document.body) return;
     css(); if (box) box.remove(); if (fab) { fab.remove(); fab = null; }
-    var l = lang(), L = T[l], rtl = isRTL(l), v = CFG.variant === 2 || CFG.variant === 3 ? CFG.variant : 1;
-    box = document.createElement("div"); box.id = "vxc"; box.className = "vxc-v" + v;
+    var l = lang(), L = T[l], rtl = isRTL(l);
+    box = document.createElement("div"); box.id = "vxc"; box.className = "vxc-v3"; // التصميم المعتمد: Champagne
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "false"); box.setAttribute("aria-labelledby", "vxc-t"); box.setAttribute("aria-describedby", "vxc-d"); box.dir = rtl ? "rtl" : "ltr";
     var cur = state(), mk = cur ? cur.marketing : false;
     box.innerHTML = '<div class="vxc-in">' +

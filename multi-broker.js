@@ -180,6 +180,65 @@
     }, 500);
   }
 
+
+  /* ===== شاشة «المنصة مقفلة» وشاشة «قيد المراجعة» ===== */
+  var lockList = null, lockBusy = false;
+  function names(list) { return list.map(function (b) { return b.name; }).join(" أو "); }
+  function lockAdapt() {
+    var card = document.getElementById("lockCard");
+    if (!card || card.hidden || !lockList || lockList.length < 2) return;
+    var ic = card.querySelector(".lk-ic");
+    if (!ic || ic.dataset.mbDone) return;
+    ic.dataset.mbDone = "1";
+    var nm = names(lockList), pending = !!card.querySelector("#lkRefresh");
+    var p1 = card.querySelector("p");
+    if (!pending) {
+      if (p1) p1.textContent = "التوصيات والصفقات والتحليل وقناة تيليجرام حصرية لعملاء وكالة فيكسورا على " + nm.replace(" أو ", " و") + ". افتح حسابك من رابطنا وتنفتح لك كلها.";
+      var li = card.querySelector("ol li span");
+      if (li) { li.replaceChildren(); li.appendChild(el("b", null, "افتح حساباً مع " + nm)); li.appendChild(document.createTextNode(" من رابطنا")); }
+      var offer = card.querySelector(".offer");
+      if (offer && !card.querySelector("#mbOfferNote")) offer.insertAdjacentElement("afterend", el("p", { id: "mbOfferNote", class: "label", style: "font-size:12.5px;margin:6px 0" }, "المميزات أعلاه خاصة بـ INFINOX."));
+      var cta = card.querySelector(".lk-cta");
+      if (cta) lockList.forEach(function (b) {
+        if (b.code === "infinox") return;
+        var u = safeUrl(b.referral_url); if (!u) return;
+        var first = cta.querySelector("a.btn.primary");
+        var a = el("a", { class: "btn", href: u, target: "_blank", rel: "noopener" }, "افتح حسابك مع " + b.name);
+        if (first) first.insertAdjacentElement("afterend", a); else cta.insertBefore(a, cta.firstChild);
+      });
+    } else {
+      var c = sb(); if (!c) return;
+      c.rpc("my_broker_accounts").then(function (r) {
+        var accs = r && !r.error && Array.isArray(r.data) ? r.data.filter(function (a) { return a.broker !== "infinox"; }) : [];
+        if (!accs.length) return;
+        var a = accs[accs.length - 1];
+        if (p1) p1.textContent = "وصلنا رقم حسابك، ونتأكد إنه مسجّل تحت وكالتنا بـ " + a.broker_name + ". أول ما يتفعّل تنفتح لك المنصة كاملة وقناة التوصيات.";
+        var vs = card.querySelectorAll(".kvs .v");
+        if (vs.length > 1) vs[1].textContent = a.account;
+      });
+    }
+  }
+  function lockStart() {
+    var tries = 0, iv = setInterval(function () {
+      tries++;
+      var card = document.getElementById("lockCard");
+      if (sb() && card) {
+        clearInterval(iv);
+        var load = function () {
+          if (lockBusy) return; lockBusy = true;
+          sb().rpc("broker_list_public").then(function (r) {
+            lockBusy = false;
+            lockList = r && !r.error && Array.isArray(r.data) ? r.data : [];
+            lockAdapt();
+          }, function () { lockBusy = false; });
+        };
+        new MutationObserver(function () { if (lockList) lockAdapt(); else load(); }).observe(card, { childList: true });
+        try { sb().auth.onAuthStateChange(function () { setTimeout(load, 300); }); } catch (e) {}
+        load();
+      } else if (tries > 60) clearInterval(iv);
+    }, 500);
+  }
+
   function schedule() { clearTimeout(timer); timer = setTimeout(function () { refresh(); }, 400); }
 
   function start() {
@@ -193,6 +252,6 @@
       } else if (tries > 60) { clearInterval(iv); }
     }, 500);
   }
-  function boot() { start(); obStart(); }
+  function boot() { start(); obStart(); lockStart(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

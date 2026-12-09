@@ -13,6 +13,7 @@
   var CFG = {
     pixelId: "170923909761104", // رقم البيكسل (عام، مو سر): VEXORA | Omar Rabah Pixel
     version: 1,
+    variant: 1,             // شكل البنر: 1 Obsidian Glass | 2 Dock | 3 Champagne
     maxAgeDays: 365,
     // قائمة الأحداث المسموح إرسالها من المتصفح. true = مسموح.
     EVENTS: { PageView: true, ViewContent: true, Lead: false, CompleteRegistration: false, InitiateCheckout: false, Purchase: false },
@@ -25,14 +26,14 @@
 
   /* ---------- لغات ---------- */
   var T = {
-    ar: { t: "خصوصيتك تهمنا", d: "نستخدم ملفات ضرورية لتشغيل الموقع. وبموافقتك نستخدم أيضاً ملفات تسويقية (Meta) لقياس فعالية إعلاناتنا. رفضك ما يمنعك من استخدام المنصة.", a: "قبول الكل", r: "رفض غير الضروري", c: "تخصيص", s: "حفظ اختياري", n: "ضرورية (تشغيل الموقع، اللغة، تسجيل الدخول) — دائماً مفعّلة", m: "تسويقية (Meta Pixel): قياس نتائج الإعلانات على فيسبوك وإنستغرام", p: "سياسة الخصوصية", f: "إعدادات الكوكيز" },
-    en: { t: "Your privacy matters", d: "We use essential files to run the site. With your consent we also use marketing files (Meta) to measure our ads. Declining never blocks you from using the platform.", a: "Accept all", r: "Reject non-essential", c: "Customize", s: "Save choices", n: "Essential (site operation, language, sign-in) — always on", m: "Marketing (Meta Pixel): measure ad results on Facebook and Instagram", p: "Privacy policy", f: "Cookie settings" },
-    fr: { t: "Votre vie privée compte", d: "Nous utilisons des fichiers essentiels au fonctionnement du site. Avec votre accord, nous utilisons aussi des traceurs marketing (Meta) pour mesurer nos publicités. Refuser ne vous empêche jamais d'utiliser la plateforme.", a: "Tout accepter", r: "Refuser le non essentiel", c: "Personnaliser", s: "Enregistrer", n: "Essentiels (fonctionnement, langue, connexion) — toujours actifs", m: "Marketing (Meta Pixel) : mesurer les résultats des publicités Facebook et Instagram", p: "Politique de confidentialité", f: "Paramètres des cookies" },
-    de: { t: "Ihre Privatsphäre zählt", d: "Wir nutzen notwendige Dateien für den Betrieb der Seite. Mit Ihrer Einwilligung nutzen wir auch Marketing-Dateien (Meta), um unsere Werbung zu messen. Eine Ablehnung hindert Sie nie an der Nutzung der Plattform.", a: "Alle akzeptieren", r: "Nicht notwendige ablehnen", c: "Anpassen", s: "Auswahl speichern", n: "Notwendig (Betrieb, Sprache, Anmeldung) — immer aktiv", m: "Marketing (Meta Pixel): Werbeergebnisse auf Facebook und Instagram messen", p: "Datenschutzerklärung", f: "Cookie-Einstellungen" },
-    uz: { t: "Maxfiyligingiz biz uchun muhim", d: "Sayt ishlashi uchun zarur fayllardan foydalanamiz. Roziligingiz bilan reklamamiz samaradorligini o'lchash uchun marketing fayllaridan (Meta) ham foydalanamiz. Rad etsangiz ham platformadan foydalanishingiz mumkin.", a: "Hammasini qabul qilish", r: "Zarur bo'lmaganlarni rad etish", c: "Sozlash", s: "Tanlovni saqlash", n: "Zarur (sayt ishlashi, til, kirish) — doim yoqilgan", m: "Marketing (Meta Pixel): Facebook va Instagram reklamalari natijalarini o'lchash", p: "Maxfiylik siyosati", f: "Cookie sozlamalari" },
-    tr: { t: "Gizliliğiniz bizim için önemli", d: "Sitenin çalışması için gerekli dosyaları kullanırız. Onayınızla reklamlarımızın etkisini ölçmek için pazarlama dosyaları (Meta) da kullanırız. Reddetmeniz platformu kullanmanıza engel olmaz.", a: "Tümünü kabul et", r: "Gerekli olmayanları reddet", c: "Özelleştir", s: "Seçimi kaydet", n: "Gerekli (site işleyişi, dil, giriş) — her zaman açık", m: "Pazarlama (Meta Pixel): Facebook ve Instagram reklam sonuçlarını ölçme", p: "Gizlilik politikası", f: "Çerez ayarları" },
-    kmr: { t: "Nehêniya te girîng e", d: "Em pelên pêwîst bikar tînin da ku malper bixebite. Bi razîbûna te, em pelên bazarkirinê (Meta) jî bikar tînin da ku bandora reklamên xwe bipîvin. Redkirina te nahêle ku tu platformê bikar neynî.", a: "Hemûyan qebûl bike", r: "Yên ne pêwîst red bike", c: "Taybet bike", s: "Hilbijartinê tomar bike", n: "Pêwîst (xebata malperê, ziman, têketin) — her tim çalak", m: "Bazarkirin (Meta Pixel): pîvandina encamên reklamên Facebook û Instagramê", p: "Siyaseta nehêniyê", f: "Mîhengên cookie" },
-    ckb: { t: "تایبەتمەندیت گرنگە", d: "فایلە پێویستەکان بەکاردەهێنین بۆ کارکردنی ماڵپەڕەکە. بە ڕەزامەندیت، فایلەکانی بازاڕگەری (Meta)یش بەکاردەهێنین بۆ پێوانی کاریگەری ڕیکلامەکانمان. ڕەتکردنەوەت ڕێگر نییە لە بەکارهێنانی پلاتفۆرمەکە.", a: "هەموو قبوڵ بکە", r: "ڕەتکردنەوەی ناپێویستەکان", c: "دەستکاریکردن", s: "پاشەکەوتکردنی هەڵبژاردن", n: "پێویست (کارکردنی ماڵپەڕ، زمان، چوونەژوورەوە) — هەمیشە چالاکە", m: "بازاڕگەری (Meta Pixel): پێوانی ئەنجامی ڕیکلامەکانی فەیسبووک و ئینستاگرام", p: "سیاسەتی تایبەتمەندی", f: "ڕێکخستنی کوکی" }
+    ar: { t: "خصوصيتك أولويتنا", nh: "ضرورية", nd: "تشغيل الموقع واللغة وتسجيل الدخول. مفعّلة دائماً.", mh: "تسويقية (Meta)", md: "قياس نتائج إعلاناتنا على فيسبوك وإنستغرام.", d: "نستخدم ملفات ضرورية لتشغيل الموقع. وبموافقتك نستخدم أيضاً ملفات تسويقية (Meta) لقياس فعالية إعلاناتنا. رفضك ما يمنعك من استخدام المنصة.", a: "قبول الكل", r: "رفض غير الضروري", c: "تخصيص", s: "حفظ اختياري", n: "ضرورية (تشغيل الموقع، اللغة، تسجيل الدخول) — دائماً مفعّلة", m: "تسويقية (Meta Pixel): قياس نتائج الإعلانات على فيسبوك وإنستغرام", p: "سياسة الخصوصية", f: "إعدادات الكوكيز" },
+    en: { t: "Your privacy is our priority", nh: "Essential", nd: "Site operation, language and sign-in. Always on.", mh: "Marketing (Meta)", md: "Measure our Facebook and Instagram ad results.", d: "We use essential files to run the site. With your consent we also use marketing files (Meta) to measure our ads. Declining never blocks you from using the platform.", a: "Accept all", r: "Reject non-essential", c: "Customize", s: "Save choices", n: "Essential (site operation, language, sign-in) — always on", m: "Marketing (Meta Pixel): measure ad results on Facebook and Instagram", p: "Privacy policy", f: "Cookie settings" },
+    fr: { t: "Votre vie privée est notre priorité", nh: "Essentiels", nd: "Fonctionnement du site, langue et connexion. Toujours actifs.", mh: "Marketing (Meta)", md: "Mesurer les résultats de nos publicités Facebook et Instagram.", d: "Nous utilisons des fichiers essentiels au fonctionnement du site. Avec votre accord, nous utilisons aussi des traceurs marketing (Meta) pour mesurer nos publicités. Refuser ne vous empêche jamais d'utiliser la plateforme.", a: "Tout accepter", r: "Refuser le non essentiel", c: "Personnaliser", s: "Enregistrer", n: "Essentiels (fonctionnement, langue, connexion) — toujours actifs", m: "Marketing (Meta Pixel) : mesurer les résultats des publicités Facebook et Instagram", p: "Politique de confidentialité", f: "Paramètres des cookies" },
+    de: { t: "Ihre Privatsphäre ist unsere Priorität", nh: "Notwendig", nd: "Betrieb der Seite, Sprache und Anmeldung. Immer aktiv.", mh: "Marketing (Meta)", md: "Ergebnisse unserer Facebook- und Instagram-Werbung messen.", d: "Wir nutzen notwendige Dateien für den Betrieb der Seite. Mit Ihrer Einwilligung nutzen wir auch Marketing-Dateien (Meta), um unsere Werbung zu messen. Eine Ablehnung hindert Sie nie an der Nutzung der Plattform.", a: "Alle akzeptieren", r: "Nicht notwendige ablehnen", c: "Anpassen", s: "Auswahl speichern", n: "Notwendig (Betrieb, Sprache, Anmeldung) — immer aktiv", m: "Marketing (Meta Pixel): Werbeergebnisse auf Facebook und Instagram messen", p: "Datenschutzerklärung", f: "Cookie-Einstellungen" },
+    uz: { t: "Maxfiyligingiz — bizning ustuvorligimiz", nh: "Zarur", nd: "Sayt ishlashi, til va kirish. Doim yoqilgan.", mh: "Marketing (Meta)", md: "Facebook va Instagram reklamalari natijalarini o'lchash.", d: "Sayt ishlashi uchun zarur fayllardan foydalanamiz. Roziligingiz bilan reklamamiz samaradorligini o'lchash uchun marketing fayllaridan (Meta) ham foydalanamiz. Rad etsangiz ham platformadan foydalanishingiz mumkin.", a: "Hammasini qabul qilish", r: "Zarur bo'lmaganlarni rad etish", c: "Sozlash", s: "Tanlovni saqlash", n: "Zarur (sayt ishlashi, til, kirish) — doim yoqilgan", m: "Marketing (Meta Pixel): Facebook va Instagram reklamalari natijalarini o'lchash", p: "Maxfiylik siyosati", f: "Cookie sozlamalari" },
+    tr: { t: "Gizliliğiniz önceliğimiz", nh: "Gerekli", nd: "Site işleyişi, dil ve giriş. Her zaman açık.", mh: "Pazarlama (Meta)", md: "Facebook ve Instagram reklam sonuçlarını ölçme.", d: "Sitenin çalışması için gerekli dosyaları kullanırız. Onayınızla reklamlarımızın etkisini ölçmek için pazarlama dosyaları (Meta) da kullanırız. Reddetmeniz platformu kullanmanıza engel olmaz.", a: "Tümünü kabul et", r: "Gerekli olmayanları reddet", c: "Özelleştir", s: "Seçimi kaydet", n: "Gerekli (site işleyişi, dil, giriş) — her zaman açık", m: "Pazarlama (Meta Pixel): Facebook ve Instagram reklam sonuçlarını ölçme", p: "Gizlilik politikası", f: "Çerez ayarları" },
+    kmr: { t: "Nehêniya te pêşengiya me ye", nh: "Pêwîst", nd: "Xebata malperê, ziman û têketin. Her tim çalak.", mh: "Bazarkirin (Meta)", md: "Pîvandina encamên reklamên Facebook û Instagramê.", d: "Em pelên pêwîst bikar tînin da ku malper bixebite. Bi razîbûna te, em pelên bazarkirinê (Meta) jî bikar tînin da ku bandora reklamên xwe bipîvin. Redkirina te nahêle ku tu platformê bikar neynî.", a: "Hemûyan qebûl bike", r: "Yên ne pêwîst red bike", c: "Taybet bike", s: "Hilbijartinê tomar bike", n: "Pêwîst (xebata malperê, ziman, têketin) — her tim çalak", m: "Bazarkirin (Meta Pixel): pîvandina encamên reklamên Facebook û Instagramê", p: "Siyaseta nehêniyê", f: "Mîhengên cookie" },
+    ckb: { t: "تایبەتمەندیت ئەولەویەتی ئێمەیە", nh: "پێویست", nd: "کارکردنی ماڵپەڕ، زمان و چوونەژوورەوە. هەمیشە چالاکە.", mh: "بازاڕگەری (Meta)", md: "پێوانی ئەنجامی ڕیکلامەکانی فەیسبووک و ئینستاگرام.", d: "فایلە پێویستەکان بەکاردەهێنین بۆ کارکردنی ماڵپەڕەکە. بە ڕەزامەندیت، فایلەکانی بازاڕگەری (Meta)یش بەکاردەهێنین بۆ پێوانی کاریگەری ڕیکلامەکانمان. ڕەتکردنەوەت ڕێگر نییە لە بەکارهێنانی پلاتفۆرمەکە.", a: "هەموو قبوڵ بکە", r: "ڕەتکردنەوەی ناپێویستەکان", c: "دەستکاریکردن", s: "پاشەکەوتکردنی هەڵبژاردن", n: "پێویست (کارکردنی ماڵپەڕ، زمان، چوونەژوورەوە) — هەمیشە چالاکە", m: "بازاڕگەری (Meta Pixel): پێوانی ئەنجامی ڕیکلامەکانی فەیسبووک و ئینستاگرام", p: "سیاسەتی تایبەتمەندی", f: "ڕێکخستنی کوکی" }
   };
   function lang() {
     var l = "";
@@ -111,23 +112,74 @@
 
   /* ---------- الواجهة ---------- */
   var box = null, fab = null, listeners = [];
+  var SHIELD = '<svg viewBox="0 0 48 52" width="42" height="46" aria-hidden="true" focusable="false"><defs><linearGradient id="vxs1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".42" stop-color="#E2BC47"/><stop offset="1" stop-color="#8A6512"/></linearGradient><linearGradient id="vxs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2712"/><stop offset="1" stop-color="#0C0A05"/></linearGradient><linearGradient id="vxs3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M24 4.6 41 11.1v13.5c0 11.2-7.2 19.4-17 22.6C14.2 44 7 35.800 7 24.600V11.100z" fill="#5C4208"/><path d="M24 2 41 8.5v13.5c0 11.2-7.2 19.4-17 22.6C14.2 41.400 7 33.200 7 22V8.500z" fill="url(#vxs1)"/><path d="M24 6.300 37.400 11.300v10.700c0 8.600-5.600 15.100-13.400 18-7.800-2.900-13.400-9.400-13.400-18V11.300z" fill="url(#vxs2)"/><path d="M24 2 41 8.500v5.900C33.200 11.800 27.600 9.500 24 5.500 20.400 9.500 14.800 11.800 7 14.400V8.500z" fill="url(#vxs3)" opacity=".75"/><path d="m16.800 22.200 5 5 9.600-10.400" fill="none" stroke="url(#vxs1)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SLIDERS = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" focusable="false"><path d="M3 6h8M15 6h2M3 14h2M9 14h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><circle cx="13" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7" cy="14" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
   function css() {
     if (document.getElementById("vxc-css")) return;
     var s = document.createElement("style"); s.id = "vxc-css";
-    s.textContent = "#vxc{position:fixed;inset:auto 12px 12px 12px;z-index:2147483000;max-width:560px;margin-inline:auto;background:#0e0f14;color:#f5f5f5;border:1px solid rgba(212,175,55,.55);border-radius:16px;padding:16px 18px;font:14px/1.7 Tajawal,Cairo,system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)}" +
-      "#vxc h2{margin:0 0 6px;font-size:16px;color:#D4AF37}#vxc p{margin:0 0 12px;color:#e6e6e6}#vxc a{color:#D4AF37}" +
-      "#vxc .b{display:flex;gap:8px;flex-wrap:wrap}#vxc button{flex:1 1 140px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid #D4AF37;background:#17181f;color:#f5f5f5;font:700 14px inherit;font-family:inherit;cursor:pointer}" +
-      "#vxc button:hover{background:#D4AF37;color:#08090D}#vxc button:focus-visible{outline:2px solid #D4AF37;outline-offset:2px}" +
-      "#vxc label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;color:#e6e6e6}#vxc input{margin-top:5px;width:18px;height:18px;accent-color:#D4AF37}" +
-      "@media(max-width:600px){#vxc{inset:auto 8px 8px 8px;padding:11px 13px;font-size:13px;line-height:1.5}#vxc h2{font-size:14.5px;margin-bottom:3px}#vxc p{margin-bottom:7px}#vxc .b{gap:6px}#vxc button{min-height:40px;padding:5px 10px;font-size:13px;flex:1 1 118px}#vxc label{margin:5px 0}#vxc p:last-child{margin-top:6px!important;margin-bottom:0;font-size:12px!important}}" +
-      "#vxcf{position:fixed;inset-block-end:12px;inset-inline-start:12px;z-index:2147482999;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(212,175,55,.5);background:#0e0f14;color:#D4AF37;font:12px Tajawal,Cairo,system-ui,sans-serif;cursor:pointer;opacity:.85}#vxcf:hover{opacity:1}";
+    s.textContent = [
+      '#vxc,#vxc *{box-sizing:border-box}',
+      '#vxc{position:fixed;z-index:2147483000;inset-inline:0;bottom:max(12px,env(safe-area-inset-bottom));margin-inline:auto;width:min(560px,calc(100vw - 24px));color:#f5f5f5;font:14px/1.65 Tajawal,Cairo,"IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-radius:22px;background:linear-gradient(150deg,rgba(32,33,40,.82),rgba(9,10,13,.92));-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%);border:1px solid rgba(255,255,255,.07);box-shadow:0 24px 64px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);animation:vxcIn .28s cubic-bezier(.2,.8,.2,1) both}',
+      '@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#vxc{background:linear-gradient(150deg,#1d1e25,#0b0c0f)}}',
+      '@keyframes vxcIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}',
+      '#vxc .vxc-in{position:relative;display:grid;grid-template-areas:"hd" "d" "pn" "b" "lk";gap:0;padding:18px 20px 14px}',
+      '#vxc .vxc-hd{grid-area:hd;display:flex;align-items:center;gap:12px}',
+      '#vxc .vxc-sh{flex:none;display:grid;place-items:center;filter:drop-shadow(0 5px 10px rgba(212,175,55,.38))}',
+      '#vxc .vxc-tt{flex:1;min-width:0}',
+      '#vxc h2{margin:0;font-size:17px;line-height:1.35;font-weight:800;color:#fff}',
+      '#vxc .vxc-ey{display:block;margin-top:1px;font-size:11px;letter-spacing:.08em;color:#bfa458;text-align:start;unicode-bidi:isolate}',
+      '#vxc .vxc-lg{flex:none;width:30px;height:30px;border-radius:9px;opacity:.95}',
+      '#vxc .vxc-d{grid-area:d;margin:10px 0 12px;font-size:13.5px;line-height:1.7;color:#c6c8d0}',
+      '#vxc .b{grid-area:b;display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+      '#vxc .b button,#vxc .vxc-save{min-height:46px;padding:8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));color:#f5f5f5;font:700 14px/1.3 inherit;font-family:inherit;cursor:pointer;transition:border-color .16s,box-shadow .16s,background .16s}',
+      '#vxc .b button:hover,#vxc .vxc-save:hover{border-color:rgba(226,188,71,.7);box-shadow:0 0 0 3px rgba(226,188,71,.12)}',
+      '#vxc button:focus-visible,#vxc a:focus-visible,#vxc input:focus-visible{outline:2px solid #E7C65A;outline-offset:2px}',
+      '#vxc .lk{grid-area:lk;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}',
+      '#vxc .lk .link,#vxc .lk a{display:inline-flex;align-items:center;gap:6px;padding:6px 2px;background:none;border:0;color:#D9BD5E;font:600 12.5px/1.3 inherit;font-family:inherit;cursor:pointer;text-decoration:none}',
+      '#vxc .lk a{text-decoration:underline;text-underline-offset:3px;color:#b9bcc6;font-weight:500}',
+      '#vxc .lk .link:hover,#vxc .lk a:hover{color:#F2D974}',
+      '#vxc .vxc-pn{grid-area:pn;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .26s ease,opacity .2s ease}',
+      '#vxc .vxc-pn.o{grid-template-rows:1fr;opacity:1}',
+      '#vxc .vxc-pi{overflow:hidden;min-height:0}',
+      '#vxc .vxc-pn.o .vxc-pi{padding-bottom:12px}',
+      '#vxc .vxc-r{display:flex;align-items:center;gap:14px;padding:11px 14px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06)}',
+      '#vxc .vxc-r>div{flex:1;min-width:0}',
+      '#vxc .vxc-r strong{display:block;font-size:14px;color:#fff}',
+      '#vxc .vxc-r small{display:block;font-size:12.5px;line-height:1.5;color:#a9acb7}',
+      '#vxc .vxc-sw{position:relative;flex:none;width:46px;height:28px}',
+      '#vxc .vxc-sw input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:999px;background:#2a2c35!important;border:1px solid rgba(255,255,255,.16);border-color:rgba(255,255,255,.18)!important;cursor:pointer;transition:background .2s,border-color .2s}',
+      '#vxc .vxc-sw input::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#e9e9ee;box-shadow:0 2px 6px rgba(0,0,0,.5);transition:inset-inline-start .2s ease,background .2s}',
+      '#vxc .vxc-sw input:checked{background:linear-gradient(180deg,#EBCB62,#B88A1E)!important;border-color:#E7C65A!important}',
+      '#vxc .vxc-sw input:checked::before{inset-inline-start:21px;background:#fff}',
+      '#vxc .vxc-sw input:disabled{opacity:.7;cursor:not-allowed}',
+      '#vxc .vxc-save{width:100%;margin-top:2px}',
+      '@media(max-width:600px){#vxc.vxc-x .vxc-d{display:none}#vxc.vxc-x .vxc-hd{margin-bottom:8px}}',
+      /* موبايل */
+      '@media(max-width:600px){#vxc{width:calc(100vw - 16px);bottom:max(8px,env(safe-area-inset-bottom));border-radius:20px}#vxc .vxc-in{padding:13px 14px 10px}#vxc h2{font-size:15.5px}#vxc .vxc-sh svg{width:34px;height:37px}#vxc .vxc-lg{width:26px;height:26px}#vxc .vxc-d{margin:7px 0 10px;font-size:12.5px;line-height:1.6}#vxc .b{gap:8px}#vxc .b button,#vxc .vxc-save{min-height:42px;padding:6px 8px;font-size:13px}#vxc .lk{margin-top:4px}#vxc .vxc-r{padding:9px 12px;margin-bottom:6px}}',
+      /* الشكل 2: Dock */
+      '#vxc.vxc-v2{background:linear-gradient(180deg,rgba(26,27,33,.74),rgba(8,9,12,.90));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border-color:rgba(255,255,255,.06)}',
+      '#vxc.vxc-v2::before{content:"";position:absolute;inset-inline:12%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(231,198,90,.8),transparent)}',
+      '@media(min-width:861px){#vxc.vxc-v2{width:min(940px,calc(100vw - 48px));border-radius:24px}#vxc.vxc-v2 .vxc-in{grid-template-columns:minmax(230px,auto) 1fr auto;grid-template-areas:"hd d b" "hd lk b" "pn pn pn";column-gap:26px;align-items:center;padding:16px 22px}#vxc.vxc-v2 .vxc-d{margin:0}#vxc.vxc-v2 .lk{margin:2px 0 0;justify-content:flex-start;gap:18px}#vxc.vxc-v2 .b{grid-template-columns:repeat(2,150px)}#vxc.vxc-v2 .vxc-pn.o .vxc-pi{padding:14px 0 2px}}',
+      '@media(max-width:600px){#vxc.vxc-v2{inset-inline:0;width:100%;bottom:0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}#vxc.vxc-v2 .vxc-in::after{content:"";position:absolute;top:5px;inset-inline:0;margin-inline:auto;width:34px;height:4px;border-radius:4px;background:rgba(255,255,255,.2)}#vxc.vxc-v2 .vxc-in{padding-top:18px}}',
+      /* الشكل 3: Champagne */
+      '#vxc.vxc-v3{background:radial-gradient(120% 95% at 0% 0%,rgba(212,175,55,.17),transparent 58%),linear-gradient(155deg,rgba(34,35,42,.84),rgba(8,9,12,.93));border-color:rgba(255,255,255,.06)}',
+      '#vxc.vxc-v3::before{content:"";position:absolute;top:16px;bottom:16px;inset-inline-start:0;width:3px;border-radius:3px;background:linear-gradient(180deg,#FFF1B8,#D4AF37 46%,#8A6512);box-shadow:0 0 16px rgba(212,175,55,.5)}',
+      '#vxc.vxc-v3 h2{background:linear-gradient(90deg,#fff 20%,#F2DB8A);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}',
+      /* زر الإعدادات */
+      '#vxcf{position:fixed;z-index:2147482999;inset-block-end:12px;inset-inline-start:12px;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(16,17,22,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#D9BD5E;font:600 12px/1 Tajawal,Cairo,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}#vxcf:hover{border-color:rgba(226,188,71,.6)}#vxcf:focus-visible{outline:2px solid #E7C65A;outline-offset:2px}#vxcf svg{width:16px;height:17px}',
+      '@media(prefers-reduced-motion:reduce){#vxc,#vxc *{animation:none!important;transition:none!important}}'
+    ].join("\n");
     document.head.appendChild(s);
   }
   function close() { if (box) { box.remove(); box = null; } showFab(); }
   function showFab() {
     if (fab || !document.body) return;
+    css();
     var L = T[lang()];
-    fab = document.createElement("button"); fab.id = "vxcf"; fab.type = "button"; fab.textContent = "🍪 " + L.f;
+    fab = document.createElement("button"); fab.id = "vxcf"; fab.type = "button";
+    fab.innerHTML = SHIELD.replace(/id="vxs(\d)"/g, 'id="vxf$1"').replace(/url\(#vxs(\d)\)/g, "url(#vxf$1)").replace('width="42" height="46"', 'width="16" height="17"');
+    var sp = document.createElement("span"); sp.textContent = L.f; fab.appendChild(sp);
+    fab.setAttribute("aria-label", L.f);
     fab.onclick = function () { open(true); };
     document.body.appendChild(fab);
   }
@@ -141,20 +193,35 @@
   function open(custom) {
     if (!document.body) return;
     css(); if (box) box.remove(); if (fab) { fab.remove(); fab = null; }
-    var l = lang(), L = T[l], rtl = isRTL(l);
-    box = document.createElement("div"); box.id = "vxc"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "false"); box.setAttribute("aria-label", L.t); box.dir = rtl ? "rtl" : "ltr";
+    var l = lang(), L = T[l], rtl = isRTL(l), v = CFG.variant === 2 || CFG.variant === 3 ? CFG.variant : 1;
+    box = document.createElement("div"); box.id = "vxc"; box.className = "vxc-v" + v;
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "false"); box.setAttribute("aria-labelledby", "vxc-t"); box.setAttribute("aria-describedby", "vxc-d"); box.dir = rtl ? "rtl" : "ltr";
     var cur = state(), mk = cur ? cur.marketing : false;
-    box.innerHTML = '<h2></h2><p></p><div class="opts" hidden><label><input type="checkbox" checked disabled><span class="n"></span></label><label><input type="checkbox" id="vxcm"><span class="m"></span></label></div><div class="b"></div><p style="margin:10px 0 0;font-size:12.5px"><a href="/privacy.html"></a></p>';
-    box.querySelector("h2").textContent = L.t; box.querySelector("p").textContent = L.d;
-    box.querySelector(".n").textContent = L.n; box.querySelector(".m").textContent = L.m;
-    box.querySelector("a").textContent = L.p; box.querySelector("#vxcm").checked = mk;
-    var b = box.querySelector(".b"), opts = box.querySelector(".opts");
+    box.innerHTML = '<div class="vxc-in">' +
+      '<div class="vxc-hd"><span class="vxc-sh">' + SHIELD + '</span><div class="vxc-tt"><h2 id="vxc-t"></h2><span class="vxc-ey">VEXORA · Privacy Center</span></div><img class="vxc-lg" src="/logo-mark.png" alt="VEXORA" width="30" height="30" decoding="async"></div>' +
+      '<p class="vxc-d" id="vxc-d"></p>' +
+      '<div class="vxc-pn" id="vxcpn"><div class="vxc-pi">' +
+        '<div class="vxc-r"><div><strong class="nh"></strong><small class="nd"></small></div><span class="vxc-sw"><input type="checkbox" role="switch" checked disabled id="vxcn"></span></div>' +
+        '<div class="vxc-r"><div><strong class="mh"></strong><small class="md"></small></div><span class="vxc-sw"><input type="checkbox" role="switch" id="vxcm"></span></div>' +
+        '<button type="button" class="vxc-save" id="vxcs"></button>' +
+      '</div></div>' +
+      '<div class="b"></div>' +
+      '<div class="lk"><button type="button" class="link" id="vxcc" aria-expanded="false" aria-controls="vxcpn">' + SLIDERS + '<span></span></button><a href="/privacy.html"></a></div></div>';
+    function q(sel) { return box.querySelector(sel); }
+    q("h2").textContent = L.t; q(".vxc-d").textContent = L.d;
+    q(".nh").textContent = L.nh; q(".nd").textContent = L.nd; q(".mh").textContent = L.mh; q(".md").textContent = L.md;
+    q("#vxcn").setAttribute("aria-label", L.n); q("#vxcm").setAttribute("aria-label", L.m); q("#vxcm").checked = mk;
+    q("#vxcc span").textContent = L.c; q(".lk a").textContent = L.p; q("#vxcs").textContent = L.s;
+    var b = q(".b");
     function btn(txt, fn) { var x = document.createElement("button"); x.type = "button"; x.textContent = txt; x.onclick = fn; b.appendChild(x); return x; }
-    // زر الرفض بنفس وزن زر القبول (متطلب الخصوصية الأوروبية)
+    // القبول والرفض: نفس الحجم والشكل والأهمية (متطلب الخصوصية الأوروبية)
     btn(L.a, function () { apply(true); });
     btn(L.r, function () { apply(false); });
-    var cb = btn(L.c, function () { opts.hidden = false; cb.remove(); btn(L.s, function () { apply(box.querySelector("#vxcm").checked); }); });
-    if (custom) cb.click();
+    var pn = q("#vxcpn"), cb = q("#vxcc");
+    function toggle(force) { var o = typeof force === "boolean" ? force : !pn.classList.contains("o"); pn.classList.toggle("o", o); box.classList.toggle("vxc-x", o); cb.setAttribute("aria-expanded", o ? "true" : "false"); }
+    cb.onclick = function () { toggle(); };
+    q("#vxcs").onclick = function () { apply(q("#vxcm").checked); };
+    if (custom) toggle(true);
     document.body.appendChild(box);
   }
 

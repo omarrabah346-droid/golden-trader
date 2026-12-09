@@ -11,7 +11,7 @@
   if (window.VexoraConsent) return;
 
   var CFG = {
-    pixelId: "",            // رقم البيكسل (عام، مو سر). يبقى فاضي لحد ما يعطيني المالك الرقم.
+    pixelId: "170923909761104", // رقم البيكسل (عام، مو سر): VEXORA | Omar Rabah Pixel
     version: 1,
     maxAgeDays: 365,
     // قائمة الأحداث المسموح إرسالها من المتصفح. true = مسموح.
@@ -28,14 +28,21 @@
     ar: { t: "خصوصيتك تهمنا", d: "نستخدم ملفات ضرورية لتشغيل الموقع. وبموافقتك نستخدم أيضاً ملفات تسويقية (Meta) لقياس فعالية إعلاناتنا. رفضك ما يمنعك من استخدام المنصة.", a: "قبول الكل", r: "رفض غير الضروري", c: "تخصيص", s: "حفظ اختياري", n: "ضرورية (تشغيل الموقع، اللغة، تسجيل الدخول) — دائماً مفعّلة", m: "تسويقية (Meta Pixel): قياس نتائج الإعلانات على فيسبوك وإنستغرام", p: "سياسة الخصوصية", f: "إعدادات الكوكيز" },
     en: { t: "Your privacy matters", d: "We use essential files to run the site. With your consent we also use marketing files (Meta) to measure our ads. Declining never blocks you from using the platform.", a: "Accept all", r: "Reject non-essential", c: "Customize", s: "Save choices", n: "Essential (site operation, language, sign-in) — always on", m: "Marketing (Meta Pixel): measure ad results on Facebook and Instagram", p: "Privacy policy", f: "Cookie settings" },
     fr: { t: "Votre vie privée compte", d: "Nous utilisons des fichiers essentiels au fonctionnement du site. Avec votre accord, nous utilisons aussi des traceurs marketing (Meta) pour mesurer nos publicités. Refuser ne vous empêche jamais d'utiliser la plateforme.", a: "Tout accepter", r: "Refuser le non essentiel", c: "Personnaliser", s: "Enregistrer", n: "Essentiels (fonctionnement, langue, connexion) — toujours actifs", m: "Marketing (Meta Pixel) : mesurer les résultats des publicités Facebook et Instagram", p: "Politique de confidentialité", f: "Paramètres des cookies" },
-    de: { t: "Ihre Privatsphäre zählt", d: "Wir nutzen notwendige Dateien für den Betrieb der Seite. Mit Ihrer Einwilligung nutzen wir auch Marketing-Dateien (Meta), um unsere Werbung zu messen. Eine Ablehnung hindert Sie nie an der Nutzung der Plattform.", a: "Alle akzeptieren", r: "Nicht notwendige ablehnen", c: "Anpassen", s: "Auswahl speichern", n: "Notwendig (Betrieb, Sprache, Anmeldung) — immer aktiv", m: "Marketing (Meta Pixel): Werbeergebnisse auf Facebook und Instagram messen", p: "Datenschutzerklärung", f: "Cookie-Einstellungen" }
+    de: { t: "Ihre Privatsphäre zählt", d: "Wir nutzen notwendige Dateien für den Betrieb der Seite. Mit Ihrer Einwilligung nutzen wir auch Marketing-Dateien (Meta), um unsere Werbung zu messen. Eine Ablehnung hindert Sie nie an der Nutzung der Plattform.", a: "Alle akzeptieren", r: "Nicht notwendige ablehnen", c: "Anpassen", s: "Auswahl speichern", n: "Notwendig (Betrieb, Sprache, Anmeldung) — immer aktiv", m: "Marketing (Meta Pixel): Werbeergebnisse auf Facebook und Instagram messen", p: "Datenschutzerklärung", f: "Cookie-Einstellungen" },
+    uz: { t: "Maxfiyligingiz biz uchun muhim", d: "Sayt ishlashi uchun zarur fayllardan foydalanamiz. Roziligingiz bilan reklamamiz samaradorligini o'lchash uchun marketing fayllaridan (Meta) ham foydalanamiz. Rad etsangiz ham platformadan foydalanishingiz mumkin.", a: "Hammasini qabul qilish", r: "Zarur bo'lmaganlarni rad etish", c: "Sozlash", s: "Tanlovni saqlash", n: "Zarur (sayt ishlashi, til, kirish) — doim yoqilgan", m: "Marketing (Meta Pixel): Facebook va Instagram reklamalari natijalarini o'lchash", p: "Maxfiylik siyosati", f: "Cookie sozlamalari" },
+    tr: { t: "Gizliliğiniz bizim için önemli", d: "Sitenin çalışması için gerekli dosyaları kullanırız. Onayınızla reklamlarımızın etkisini ölçmek için pazarlama dosyaları (Meta) da kullanırız. Reddetmeniz platformu kullanmanıza engel olmaz.", a: "Tümünü kabul et", r: "Gerekli olmayanları reddet", c: "Özelleştir", s: "Seçimi kaydet", n: "Gerekli (site işleyişi, dil, giriş) — her zaman açık", m: "Pazarlama (Meta Pixel): Facebook ve Instagram reklam sonuçlarını ölçme", p: "Gizlilik politikası", f: "Çerez ayarları" },
+    kmr: { t: "Nehêniya te girîng e", d: "Em pelên pêwîst bikar tînin da ku malper bixebite. Bi razîbûna te, em pelên bazarkirinê (Meta) jî bikar tînin da ku bandora reklamên xwe bipîvin. Redkirina te nahêle ku tu platformê bikar neynî.", a: "Hemûyan qebûl bike", r: "Yên ne pêwîst red bike", c: "Taybet bike", s: "Hilbijartinê tomar bike", n: "Pêwîst (xebata malperê, ziman, têketin) — her tim çalak", m: "Bazarkirin (Meta Pixel): pîvandina encamên reklamên Facebook û Instagramê", p: "Siyaseta nehêniyê", f: "Mîhengên cookie" },
+    ckb: { t: "تایبەتمەندیت گرنگە", d: "فایلە پێویستەکان بەکاردەهێنین بۆ کارکردنی ماڵپەڕەکە. بە ڕەزامەندیت، فایلەکانی بازاڕگەری (Meta)یش بەکاردەهێنین بۆ پێوانی کاریگەری ڕیکلامەکانمان. ڕەتکردنەوەت ڕێگر نییە لە بەکارهێنانی پلاتفۆرمەکە.", a: "هەموو قبوڵ بکە", r: "ڕەتکردنەوەی ناپێویستەکان", c: "دەستکاریکردن", s: "پاشەکەوتکردنی هەڵبژاردن", n: "پێویست (کارکردنی ماڵپەڕ، زمان، چوونەژوورەوە) — هەمیشە چالاکە", m: "بازاڕگەری (Meta Pixel): پێوانی ئەنجامی ڕیکلامەکانی فەیسبووک و ئینستاگرام", p: "سیاسەتی تایبەتمەندی", f: "ڕێکخستنی کوکی" }
   };
   function lang() {
     var l = "";
     try { l = window.LANG || localStorage.getItem("albasha_lang") || document.documentElement.lang || "ar"; } catch (e) { l = "ar"; }
-    l = String(l).slice(0, 2).toLowerCase();
-    return T[l] ? l : (l === "ck" ? "ar" : "en");
+    l = String(l).toLowerCase();
+    if (T[l]) return l;
+    l = l.slice(0, 2);
+    return T[l] ? l : "en";
   }
+  function isRTL(l) { return l === "ar" || l === "ckb"; }
 
   /* ---------- حفظ الاختيار ---------- */
   function read() {
@@ -127,7 +134,7 @@
   function open(custom) {
     if (!document.body) return;
     css(); if (box) box.remove(); if (fab) { fab.remove(); fab = null; }
-    var l = lang(), L = T[l], rtl = l === "ar";
+    var l = lang(), L = T[l], rtl = isRTL(l);
     box = document.createElement("div"); box.id = "vxc"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "false"); box.setAttribute("aria-label", L.t); box.dir = rtl ? "rtl" : "ltr";
     var cur = state(), mk = cur ? cur.marketing : false;
     box.innerHTML = '<h2></h2><p></p><div class="opts" hidden><label><input type="checkbox" checked disabled><span class="n"></span></label><label><input type="checkbox" id="vxcm"><span class="m"></span></label></div><div class="b"></div><p style="margin:10px 0 0;font-size:12.5px"><a href="/privacy.html"></a></p>';

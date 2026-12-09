@@ -17,7 +17,7 @@
     // قائمة الأحداث المسموح إرسالها من المتصفح. true = مسموح.
     EVENTS: { PageView: true, ViewContent: true, Lead: false, CompleteRegistration: false, InitiateCheckout: false, Purchase: false },
     // الصفحات العامة الوحيدة المسموح للبيكسل يشتغل عليها
-    PAGES: [/^\/(index\.html)?$/, /^\/learn-trading\.html$/, /^\/learn\//, /^\/free-tools\.html$/, /^\/quiz\.html$/, /^\/challenge\.html$/, /^\/clips\.html$/, /^\/go\//],
+    PAGES: [/^\/(index\.html)?$/, /^\/learn-trading\.html$/, /^\/learn\/([a-z0-9-]+\.html)?$/, /^\/free-tools\.html$/, /^\/quiz\.html$/, /^\/challenge\.html$/, /^\/clips\.html$/, /^\/go\/(index\.html)?$/],
     // معاملات الأحداث المسموحة (غير هذي تنحذف قبل الإرسال)
     PARAMS: ["content_name", "content_category"]
   };
@@ -74,18 +74,35 @@
      بدلاً عن ذلك: ما نحمّل البيكسل أصلاً إلا إذا كان العنوان نظيفاً (بلا hash، وباراميتراته من القائمة البيضاء فقط)،
      ونوقف تتبّع تغيّر العنوان (disablePushState)، ونخفي query الـreferrer لحظة الإرسال فقط. */
   var SAFE_Q = /^(fbclid|utm_source|utm_medium|utm_campaign|utm_content|utm_term|lang)$/i;
+  /* القيم نفسها تنفحص (مو بس أسماء المعاملات): ما نسمح ببريد/هاتف/نص حر داخل utm وfbclid وlang */
+  function valOK(k, v) {
+    try { v = decodeURIComponent(String(v).replace(/\+/g, " ")); } catch (e) { return false; }
+    k = k.toLowerCase();
+    if (k === "fbclid") return /^[A-Za-z0-9_\-]{8,300}$/.test(v);
+    if (k === "lang") return /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/i.test(v);
+    return v.length <= 60 && /^[\p{L}\p{N} _.\-+:|\/]*$/u.test(v) && !/\d{6,}/.test(v) && !/\d{9,}/.test(v.replace(/(\d)[ .\-+](?=\d)/g, "$1")) &&
+      !/(gmail|yahoo|hotmail|outlook|icloud|proton|\bat\b.*\bdot\b|https?)/i.test(v);
+  }
   function urlClean() {
     try {
       if (location.hash && location.hash !== "#") return false;
-      var ks = new URLSearchParams(location.search).keys(), k;
-      while (!(k = ks.next()).done) if (!SAFE_Q.test(k.value)) return false;
-      return true;
+      var sp = new URLSearchParams(location.search), ents = sp.entries(), e;
+      while (!(e = ents.next()).done) if (!SAFE_Q.test(e.value[0]) || !valOK(e.value[0], e.value[1])) return false;
+      return /^\/[a-z0-9\-\/.]*$/i.test(location.pathname);
     } catch (e) { return false; }
+  }
+  /* الـreferrer: خارجي = النطاق فقط، داخلي = المسار فقط إذا كان صفحة عامة معروفة */
+  function refSafe() {
+    try {
+      var ru = new URL(document.referrer);
+      if (ru.origin !== location.origin) return ru.origin + "/";
+      return CFG.PAGES.some(function (r) { return r.test(ru.pathname); }) ? ru.origin + ru.pathname : ru.origin + "/";
+    } catch (e) { return ""; }
   }
   var rs = { n: 0, on: 0 };
   function refOn() {
     if (rs.n++) return;
-    try { var cr = ""; try { var ru = new URL(document.referrer); cr = ru.origin + ru.pathname; } catch (e2) {} Object.defineProperty(document, "referrer", { configurable: true, get: function () { return cr; } }); rs.on = 1; } catch (e) {}
+    try { var cr = refSafe(); Object.defineProperty(document, "referrer", { configurable: true, get: function () { return cr; } }); rs.on = 1; } catch (e) {}
   }
   function refOff() { if (!rs.n || --rs.n) return; try { if (rs.on) { delete document.referrer; rs.on = 0; } } catch (e) {} }
   function refUntilSent() {
@@ -97,6 +114,10 @@
   var loaded = false, fired = {};
   function loadPixel() {
     if (loaded || !CFG.pixelId || !/^\d{8,20}$/.test(CFG.pixelId) || !pageOK() || !granted()) return;
+    // fail-closed: إذا ما قدرنا نضمن سلامة الـreferrer (نخفيه لحظة الإرسال)، ما نحمّل البيكسل أصلاً
+    refOn();
+    try { if (!rs.on && refSafe() !== (document.referrer || "")) { refOff(); return; } } catch (e) { refOff(); return; }
+    refOff();
     loaded = true;
     (function (f, b, e, v, n, t, s) {
       if (f.fbq) return;

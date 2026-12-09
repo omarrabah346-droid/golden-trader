@@ -11,7 +11,7 @@
   if (window.VexoraConsent) return;
 
   var CFG = {
-    pixelId: "", /* KILL-SWITCH 2026-12-09: paused (id 170923909761104) until URL scrubbing verified */ // رقم البيكسل (عام، مو سر): VEXORA | Omar Rabah Pixel
+    pixelId: "170923909761104", // رقم البيكسل (عام، مو سر): VEXORA | Omar Rabah Pixel
     version: 1,
     maxAgeDays: 365,
     // قائمة الأحداث المسموح إرسالها من المتصفح. true = مسموح.
@@ -63,12 +63,36 @@
   function granted() { var s = state(); return !!(s && s.marketing); }
 
   /* ---------- Meta Pixel (بعد الموافقة فقط) ---------- */
-  function pageOK() { return CFG.PAGES.some(function (r) { return r.test(location.pathname); }) && urlSafe(); }
+  function pageOK() { return CFG.PAGES.some(function (r) { return r.test(location.pathname); }) && urlSafe() && urlClean(); }
   // روابط الدخول/استرجاع كلمة السر تحمل رموز بالعنوان: ما نحمّل البيكسل ولا نرسل شي من هيج صفحة
   function urlSafe() {
     var bad = /(access_token|refresh_token|id_token|provider_token|token_type|[?&#]code=|type=(recovery|signup|invite|magiclink|email_change)|error_description)/i, ref = "";
     try { ref = document.referrer || ""; } catch (e) {}
     return !bad.test(location.search + location.hash) && !bad.test(ref);
+  }
+  /* حماية الروابط: Meta تقرأ عنوان الصفحة (dl) والـreferrer (rl) تلقائياً. لا نعدّل العنوان أبداً (يطلق PageView إضافي).
+     بدلاً عن ذلك: ما نحمّل البيكسل أصلاً إلا إذا كان العنوان نظيفاً (بلا hash، وباراميتراته من القائمة البيضاء فقط)،
+     ونوقف تتبّع تغيّر العنوان (disablePushState)، ونخفي query الـreferrer لحظة الإرسال فقط. */
+  var SAFE_Q = /^(fbclid|utm_source|utm_medium|utm_campaign|utm_content|utm_term|lang)$/i;
+  function urlClean() {
+    try {
+      if (location.hash && location.hash !== "#") return false;
+      var ks = new URLSearchParams(location.search).keys(), k;
+      while (!(k = ks.next()).done) if (!SAFE_Q.test(k.value)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  var rs = { n: 0, on: 0 };
+  function refOn() {
+    if (rs.n++) return;
+    try { var cr = ""; try { var ru = new URL(document.referrer); cr = ru.origin + ru.pathname; } catch (e2) {} Object.defineProperty(document, "referrer", { configurable: true, get: function () { return cr; } }); rs.on = 1; } catch (e) {}
+  }
+  function refOff() { if (!rs.n || --rs.n) return; try { if (rs.on) { delete document.referrer; rs.on = 0; } } catch (e) {} }
+  function refUntilSent() {
+    refOn(); var done = false, po = null;
+    function fin() { if (done) return; done = true; try { po && po.disconnect(); } catch (e) {} refOff(); }
+    try { po = new PerformanceObserver(function (l) { l.getEntries().forEach(function (en) { if (/facebook\.com\/tr/.test(en.name)) setTimeout(fin, 50); }); }); po.observe({ type: "resource" }); } catch (e) {}
+    setTimeout(fin, 6000);
   }
   var loaded = false, fired = {};
   function loadPixel() {
@@ -81,6 +105,8 @@
       t = b.createElement(e); t.async = true; t.src = v;
       s = b.getElementsByTagName(e)[0]; if (s && s.parentNode) s.parentNode.insertBefore(t, s); else (b.head || b.documentElement).appendChild(t);
     })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+    refUntilSent();
+    try { window.fbq.disablePushState = true; if (window._fbq) window._fbq.disablePushState = true; } catch (e) {}
     window.fbq("consent", "grant");
     window.fbq("set", "autoConfig", false, CFG.pixelId); // يقفل Automatic Advanced Matching + الأحداث التلقائية (نماذج/أزرار)
     window.fbq("init", CFG.pixelId);
@@ -93,10 +119,10 @@
     return o;
   }
   function track(name, params, eventId) {
-    if (!loaded || !granted() || CFG.EVENTS[name] !== true || typeof window.fbq !== "function" || !urlSafe()) return false;
+    if (!loaded || !granted() || CFG.EVENTS[name] !== true || typeof window.fbq !== "function" || !urlSafe() || !urlClean()) return false;
     var id = eventId || uuid(), dk = name + ":" + id + ":" + location.pathname;
     if (fired[dk]) return false; fired[dk] = 1;
-    window.fbq("track", name, clean(params), { eventID: id });
+    refOn(); try { window.fbq("track", name, clean(params), { eventID: id }); } finally { setTimeout(refOff, 300); }
     return id;
   }
   function revoke() {
@@ -177,6 +203,23 @@
     fab.setAttribute("aria-label", L.f);
     fab.onclick = function () { open(true); };
     document.body.appendChild(fab);
+    placeFab(); setTimeout(placeFab, 1200);
+    if (!placeFab.w) { placeFab.w = 1; window.addEventListener("resize", function () { clearTimeout(placeFab.t); placeFab.t = setTimeout(placeFab, 150); }); }
+  }
+  /* يتجنب تداخل الزر مع القائمة الجانبية (كمبيوتر) والشريط السفلي (موبايل) وزر مساعد Gabster (يمين) */
+  function placeFab() {
+    if (!fab) return;
+    try {
+      var st = fab.style, vis = function (e) { if (!e) return null; var c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden") return null; var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 ? r : null; };
+      st.insetInlineStart = "auto"; st.right = "auto"; st.left = "12px"; st.bottom = "12px";
+      var as = vis(document.querySelector("aside.gside"));
+      if (as && as.left < 100 && as.bottom > window.innerHeight - 60) st.left = Math.round(as.right + 12) + "px";
+      var navs = document.querySelectorAll("nav"), i, r2;
+      for (i = 0; i < navs.length; i++) {
+        r2 = vis(navs[i]);
+        if (r2 && getComputedStyle(navs[i]).position === "fixed" && r2.bottom > window.innerHeight - 20 && r2.top > window.innerHeight / 2) { st.bottom = Math.round(window.innerHeight - r2.top + 8) + "px"; break; }
+      }
+    } catch (e) {}
   }
   function apply(marketing) {
     var was = granted(); write(marketing);
@@ -223,7 +266,7 @@
   function init() {
     // بدون رقم بيكسل ماكو شي نطلب الموافقة عليه: لا بنر ولا زر (الصفحة تبقى مثل ما هي)
     if (!CFG.pixelId) return;
-    if (state()) { showFab(); loadPixel(); } else { open(false); }
+    if (state()) { showFab(); if (document.readyState === "complete") loadPixel(); else window.addEventListener("load", function () { loadPixel(); }); } else { open(false); }
   }
 
   window.VexoraConsent = { get: state, open: function () { open(true); }, onChange: function (fn) { listeners.push(fn); }, _cfg: CFG };

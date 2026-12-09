@@ -1306,3 +1306,5 @@ body .lockc{position:fixed!important;left:50%!important}
 .tv-shield{position:absolute;inset:0;z-index:5;background:transparent;touch-action:pan-y}
 .tv-lock{position:absolute;z-index:6;bottom:12px;inset-inline-start:12px;padding:8px 14px;border-radius:10px;border:1px solid #8a6a12;background:rgba(20,16,6,.92);color:#f5d76e;font:600 13px/1 inherit;cursor:pointer}
 .tv-lock.on{background:#d4af37;color:#1a1405}
+
+.p-ct a.bk-tg,.p-ct a.bk-wa{color:#fff;font-weight:700;border:1px solid rgba(255,255,255,.18);display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}.p-ct a.bk-tg{background:linear-gradient(180deg,#2aa3e0,#1b7fb8)}.p-ct a.bk-wa{background:linear-gradient(180deg,#2fd06b,#1c9d4d)}

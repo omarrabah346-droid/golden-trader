@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>إدارة البروكرات · VEXORA</title>
+<style>
+:root{--bg:#08090D;--card:#17181d;--gold:#D4AF37;--tx:#F5F5F5;--mut:#aaa;--ok:#4cc38a;--bad:#e5645b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 Tajawal,Cairo,system-ui,sans-serif;padding:18px;max-width:980px;margin-inline:auto}
+h1{color:var(--gold);font-size:20px}h2{font-size:16px;margin:0 0 8px}.card{background:var(--card);border:1px solid rgba(212,175,55,.3);border-radius:14px;padding:14px;margin:12px 0}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}label.f{display:flex;gap:8px;align-items:center;background:#101114;border-radius:10px;padding:6px 10px;font-size:13.5px}
+button{background:var(--gold);color:#111;border:0;border-radius:10px;padding:7px 14px;font:700 13px inherit;cursor:pointer}button.s{background:#2a2b31;color:var(--tx)}button:disabled{opacity:.5}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid #26272c;text-align:right}.ltr{direction:ltr;unicode-bidi:plaintext}
+.m{color:var(--mut);font-size:13px}.warn{border-color:var(--bad);color:#ffd2ce}#msg{min-height:20px}
+</style></head><body>
+<h1>إدارة البروكرات</h1>
+<p class="m">صفحة للإدارة فقط. أي تغيير هنا يظهر للأعضاء حسب «المفتاح العام» (multi_broker_enabled) بجدول config. لا تفتح بروكراً قبل التحقق القانوني والفني.</p>
+<div id="msg" class="m"></div><div id="root"></div>
+<script src="vx-supabase.js"></script>
+<script>
+(function(){
+  var SB=window.supabase.createClient("https://rczvkpzxkwxzoivyiblo.supabase.co","sb_publishable_S4Huon2QXOIltvxoFIDdXQ_h79LR245");
+  var root=document.getElementById("root"),msg=document.getElementById("msg");
+  var LABELS=[["license_verified","تم التحقق القانوني والفني"],["is_enabled","مفعّل"],["is_visible","ظاهر للأعضاء"],["referrals_enabled","الإحالات"],["rewards_enabled","المكافآت"],["ib_enabled","طلب IB"],["copier_enabled","الناسخ"],["auto_approve","تفعيل تلقائي"]];
+  var ST={pending:"قيد المراجعة",auto:"تفعّل تلقائياً، تحقق منه",verified:"مؤكَّد",rejected:"مرفوض"};
+  function el(t,a,x){var e=document.createElement(t);if(a)Object.keys(a).forEach(function(k){e.setAttribute(k,a[k])});if(x!=null)e.textContent=x;return e}
+  function say(t,bad){msg.textContent=t||"";msg.style.color=bad?"#e5645b":"#4cc38a"}
+  function err(e){var m=String(e&&e.message||e);if(/FORBIDDEN|admin|للإدارة/i.test(m))return"هذه الصفحة للإدارة فقط";var i=m.indexOf(":");return /NOT_VERIFIED/.test(m)&&i>-1?m.slice(i+1).trim():"خطأ: "+m.slice(0,120)}
+  function load(){
+    SB.auth.getSession().then(function(s){
+      if(!s.data.session){root.replaceChildren(el("div",{class:"card warn"},"سجّل دخولك من المنصة (albashafx.com/app.html) ثم ارجع لهذه الصفحة."));return}
+      return SB.rpc("admin_brokers").then(function(r){
+        if(r.error){root.replaceChildren(el("div",{class:"card warn"},err(r.error)));return}
+        root.replaceChildren();
+        r.data.forEach(function(b){root.appendChild(card(b))});
+      });
+    });
+  }
+  function card(b){
+    var c=el("div",{class:"card"});
+    c.appendChild(el("h2",null,b.name+" ("+b.code+") — حسابات: "+b.accounts+" · مؤكّدة: "+b.verified));
+    var fl=el("div",{class:"flags"}),boxes={};
+    LABELS.forEach(function(l){var lab=el("label",{class:"f"}),cb=el("input",{type:"checkbox"});cb.checked=!!b[l[0]];boxes[l[0]]=cb;lab.appendChild(cb);lab.appendChild(el("span",null,l[1]));fl.appendChild(lab)});
+    c.appendChild(fl);
+    var save=el("button",null,"حفظ الإعدادات");save.style.marginTop="10px";
+    save.onclick=function(){
+      var p={};LABELS.forEach(function(l){p[l[0]]=boxes[l[0]].checked});
+      if(!confirm("تأكيد تغيير إعدادات "+b.name+"؟"))return;
+      save.disabled=true;
+      SB.rpc("admin_broker_flags",{p_code:b.code,p:p}).then(function(r){save.disabled=false;if(r.error){say(err(r.error),1);return}say("انحفظ ✓");load()});
+    };
+    c.appendChild(save);
+    var lst=el("button",{class:"s"},"عرض حسابات الأعضاء");lst.style.margin="10px 8px 0 0";
+    var tb=el("div");lst.onclick=function(){
+      SB.rpc("admin_broker_accounts",{p_code:b.code}).then(function(r){
+        if(r.error){say(err(r.error),1);return}
+        tb.replaceChildren();
+        if(!r.data.length){tb.appendChild(el("p",{class:"m"},"لا توجد حسابات."));return}
+        var t=el("table"),h=el("tr");["الاسم","تيليجرام","الحساب","السيرفر","الحالة","إجراء"].forEach(function(x){h.appendChild(el("th",null,x))});t.appendChild(h);
+        r.data.forEach(function(a){
+          var tr=el("tr");[a.name,a.telegram,a.account,a.server].forEach(function(x,i){var td0=el("td",i>=2?{class:"ltr"}:null);if(i===1&&/^@[A-Za-z0-9_]{5,32}$/.test(x||"")){var lk=el("a",{href:"https://t.me/"+x.slice(1),target:"_blank",rel:"noopener",style:"color:#D4AF37"},x);td0.appendChild(lk)}else td0.textContent=x||"—";tr.appendChild(td0)});
+          tr.appendChild(el("td",null,ST[a.status]||a.status));
+          var td=el("td");
+          [["verified","تأكيد"],["rejected","رفض وإيقاف"]].forEach(function(o){var bt=el("button",{class:"s"},o[1]);bt.style.marginInlineEnd="6px";
+            bt.onclick=function(){if(o[0]==="rejected"&&!confirm("رفض وإيقاف العضو؟ إذا ما عنده حساب مؤكد ثاني ينوقف دخوله للمنصة."))return;SB.rpc("admin_broker_account_decide",{p_id:a.id,p_status:o[0],p_note:""}).then(function(x){if(x.error){say(err(x.error),1);return}say("تم ✓");lst.onclick()})};td.appendChild(bt)});
+          tr.appendChild(td);t.appendChild(tr)});
+        tb.appendChild(t);
+      });
+    };
+    c.appendChild(lst);c.appendChild(tb);
+    return c;
+  }
+  load();
+})();
+</script></body></html>

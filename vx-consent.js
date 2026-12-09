@@ -63,7 +63,9 @@
   function granted() { var s = state(); return !!(s && s.marketing); }
 
   /* ---------- Meta Pixel (بعد الموافقة فقط) ---------- */
-  function pageOK() { return CFG.PAGES.some(function (r) { return r.test(location.pathname); }); }
+  function pageOK() { return CFG.PAGES.some(function (r) { return r.test(location.pathname); }) && urlSafe(); }
+  // روابط الدخول/استرجاع كلمة السر تحمل رموز بالعنوان: ما نحمّل البيكسل ولا نرسل شي من هيج صفحة
+  function urlSafe() { return !/(access_token|refresh_token|id_token|provider_token|token_type|[?&#]code=|type=(recovery|signup|invite|magiclink|email_change)|error_description)/i.test(location.search + location.hash); }
   var loaded = false, fired = {};
   function loadPixel() {
     if (loaded || !CFG.pixelId || !/^\d{8,20}$/.test(CFG.pixelId) || !pageOK() || !granted()) return;
@@ -87,7 +89,7 @@
     return o;
   }
   function track(name, params, eventId) {
-    if (!loaded || !granted() || CFG.EVENTS[name] !== true || typeof window.fbq !== "function") return false;
+    if (!loaded || !granted() || CFG.EVENTS[name] !== true || typeof window.fbq !== "function" || !urlSafe()) return false;
     var id = eventId || uuid(), dk = name + ":" + id + ":" + location.pathname;
     if (fired[dk]) return false; fired[dk] = 1;
     window.fbq("track", name, clean(params), { eventID: id });
@@ -111,7 +113,7 @@
     s.textContent = "#vxc{position:fixed;inset:auto 12px 12px 12px;z-index:2147483000;max-width:560px;margin-inline:auto;background:#0e0f14;color:#f5f5f5;border:1px solid rgba(212,175,55,.55);border-radius:16px;padding:16px 18px;font:14px/1.7 Tajawal,Cairo,system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)}" +
       "#vxc h2{margin:0 0 6px;font-size:16px;color:#D4AF37}#vxc p{margin:0 0 12px;color:#e6e6e6}#vxc a{color:#D4AF37}" +
       "#vxc .b{display:flex;gap:8px;flex-wrap:wrap}#vxc button{flex:1 1 140px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid #D4AF37;background:#17181f;color:#f5f5f5;font:700 14px inherit;font-family:inherit;cursor:pointer}" +
-      "#vxc button:hover,#vxc button:focus-visible{background:#D4AF37;color:#08090D;outline:none}" +
+      "#vxc button:hover{background:#D4AF37;color:#08090D}#vxc button:focus-visible{outline:2px solid #D4AF37;outline-offset:2px}" +
       "#vxc label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;color:#e6e6e6}#vxc input{margin-top:5px;width:18px;height:18px;accent-color:#D4AF37}" +
       "#vxcf{position:fixed;inset-block-end:12px;inset-inline-start:12px;z-index:2147482999;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(212,175,55,.5);background:#0e0f14;color:#D4AF37;font:12px Tajawal,Cairo,system-ui,sans-serif;cursor:pointer;opacity:.85}#vxcf:hover{opacity:1}";
     document.head.appendChild(s);
@@ -149,7 +151,6 @@
     var cb = btn(L.c, function () { opts.hidden = false; cb.remove(); btn(L.s, function () { apply(box.querySelector("#vxcm").checked); }); });
     if (custom) cb.click();
     document.body.appendChild(box);
-    cb.focus && !custom && box.querySelector("button").focus();
   }
 
   function init() {

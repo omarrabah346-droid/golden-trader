@@ -65,7 +65,11 @@
   /* ---------- Meta Pixel (بعد الموافقة فقط) ---------- */
   function pageOK() { return CFG.PAGES.some(function (r) { return r.test(location.pathname); }) && urlSafe(); }
   // روابط الدخول/استرجاع كلمة السر تحمل رموز بالعنوان: ما نحمّل البيكسل ولا نرسل شي من هيج صفحة
-  function urlSafe() { return !/(access_token|refresh_token|id_token|provider_token|token_type|[?&#]code=|type=(recovery|signup|invite|magiclink|email_change)|error_description)/i.test(location.search + location.hash); }
+  function urlSafe() {
+    var bad = /(access_token|refresh_token|id_token|provider_token|token_type|[?&#]code=|type=(recovery|signup|invite|magiclink|email_change)|error_description)/i, ref = "";
+    try { ref = document.referrer || ""; } catch (e) {}
+    return !bad.test(location.search + location.hash) && !bad.test(ref);
+  }
   var loaded = false, fired = {};
   function loadPixel() {
     if (loaded || !CFG.pixelId || !/^\d{8,20}$/.test(CFG.pixelId) || !pageOK() || !granted()) return;
@@ -115,6 +119,7 @@
       "#vxc .b{display:flex;gap:8px;flex-wrap:wrap}#vxc button{flex:1 1 140px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid #D4AF37;background:#17181f;color:#f5f5f5;font:700 14px inherit;font-family:inherit;cursor:pointer}" +
       "#vxc button:hover{background:#D4AF37;color:#08090D}#vxc button:focus-visible{outline:2px solid #D4AF37;outline-offset:2px}" +
       "#vxc label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;color:#e6e6e6}#vxc input{margin-top:5px;width:18px;height:18px;accent-color:#D4AF37}" +
+      "@media(max-width:600px){#vxc{inset:auto 8px 8px 8px;padding:11px 13px;font-size:13px;line-height:1.5}#vxc h2{font-size:14.5px;margin-bottom:3px}#vxc p{margin-bottom:7px}#vxc .b{gap:6px}#vxc button{min-height:40px;padding:5px 10px;font-size:13px;flex:1 1 118px}#vxc label{margin:5px 0}#vxc p:last-child{margin-top:6px!important;margin-bottom:0;font-size:12px!important}}" +
       "#vxcf{position:fixed;inset-block-end:12px;inset-inline-start:12px;z-index:2147482999;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(212,175,55,.5);background:#0e0f14;color:#D4AF37;font:12px Tajawal,Cairo,system-ui,sans-serif;cursor:pointer;opacity:.85}#vxcf:hover{opacity:1}";
     document.head.appendChild(s);
   }

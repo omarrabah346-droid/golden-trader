@@ -11,7 +11,7 @@
   if (window.VexoraConsent) return;
 
   var CFG = {
-    pixelId: "170923909761104", // رقم البيكسل (عام، مو سر): VEXORA | Omar Rabah Pixel
+    pixelId: "", /* KILL-SWITCH 2026-12-09: paused (id 170923909761104) until URL scrubbing verified */ // رقم البيكسل (عام، مو سر): VEXORA | Omar Rabah Pixel
     version: 1,
     maxAgeDays: 365,
     // قائمة الأحداث المسموح إرسالها من المتصفح. true = مسموح.

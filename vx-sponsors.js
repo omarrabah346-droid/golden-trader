@@ -5,7 +5,17 @@
   if (window.VX_BIZ_CFG) CFG = Object.assign(CFG, window.VX_BIZ_CFG);
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var lang = (localStorage.getItem("vxb_lang") || (/^en/i.test(navigator.language) ? "en" : "ar")), sb, stats = {}, pk = [], sp = [];
+  /* اللغة: ?lang= ثم لغة المنصة المحفوظة (albasha_lang) ثم اختيار هذه الصفحة القديم، والافتراضي العربية.
+     ما نعتمد لغة المتصفح، حتى ما تظهر الصفحة بالإنجليزي لمستخدم اختار العربية بالمنصة. */
+  function pickLang(own) {
+    var map = function (l) { return !l ? "" : (l === "ar" || l === "ckb") ? "ar" : /^(en|fr|de|tr|uz|kmr)$/.test(l) ? "en" : ""; };
+    try {
+      var q = (location.search.match(/[?&]lang=([a-z]{2,3})\b/) || [])[1];
+      return map(q) || map(localStorage.getItem("albasha_lang")) || map(localStorage.getItem(own)) || "ar";
+    } catch (e) { return "ar"; }
+  }
+  function saveLang(own, l) { try { localStorage.setItem(own, l); localStorage.setItem("albasha_lang", l); } catch (e) { } }
+  var lang = pickLang("vxb_lang"), sb, stats = {}, pk = [], sp = [];
   var T = {
     ar: { h1: "كن شريكاً في <em>نجاح</em> فيكسورا", lead: "فيكسورا منصة عربية لتعليم التداول: أكاديمية، بث مباشر، وبطولات تداول تجريبية. نقدم لعلامتك حضوراً أمام جمهور متخصص بأرقام حقيقية يمكن التحقق منها.",
       members: "عضو معتمد", courses: "دورة", lessons: "درس", certificates: "شهادة", tournaments: "بطولة", arena_players: "لاعب بطولات", asof: "أرقام من قاعدة المنصة بتاريخ ",
@@ -65,9 +75,11 @@
   async function boot() {
     if (!window.supabase) { $("#view").innerHTML = '<div class="empty">Error</div>'; return; }
     sb = window.supabase.createClient(CFG.URL, CFG.KEY);
+    $("#lang").onclick = function () { lang = lang === "ar" ? "en" : "ar"; saveLang("vxb_lang", lang); render(); };
+    /* الاتجاه وزر اللغة يتظبطون فوراً، والمحتوى يُرسم بعد وصول الأرقام (حتى ما تظهر «تُعلن الباقات قريباً» لحظياً) */
+    document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; $("#lang").textContent = lang === "ar" ? "English" : "العربية"; $("#portal").textContent = t("portal");
     var a = await Promise.all([sb.rpc("biz_public_stats"), sb.from("biz_packages").select("*").eq("active", true).order("sort"), sb.rpc("biz_public_sponsors")]);
     stats = a[0].data || {}; pk = a[1].data || []; sp = a[2].data || [];
-    $("#lang").onclick = function () { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("vxb_lang", lang); render(); };
     render();
   }
   boot();

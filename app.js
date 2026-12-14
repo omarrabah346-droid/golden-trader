@@ -2025,7 +2025,7 @@ function loadTV(){if(window.TradingView)return Promise.resolve();if(TV.loading)r
   TV.loading=new Promise((ok,bad)=>{const s=document.createElement("script");s.src="https://s3.tradingview.com/tv.js";s.async=true;s.onload=ok;s.onerror=()=>{TV.loading=null;bad(new Error("ما گدرنا نحمّل شارت TradingView. تأكد من الإنترنت وجرّب مرة ثانية."))};document.head.appendChild(s)});return TV.loading}
 async function mountTV(force){
   const k=S.sym.s+"|"+S.tf+"|"+(window.LANG||"ar");if(!force&&TV.key===k&&$("tvBox").querySelector("iframe"))return;TV.key=k;
-  try{await loadTV()}catch(e){$("tvBox").innerHTML=`<p class="msg err" style="padding:20px">${esc(e.message)}</p>`;return}
+  try{await loadTV();if(!window.TradingView||!TradingView.widget){TV.loading=null;TV.key="";throw new Error("ما گدرنا نحمّل شارت TradingView (ممكن مانع إعلانات أو شبكة محجوبة). جرّب مرة ثانية.")}}catch(e){$("tvBox").innerHTML=`<p class="msg err" style="padding:20px">${esc(e.message)}</p>`;return}
   $("tvBox").innerHTML="";
   new TradingView.widget({container_id:"tvBox",autosize:true,symbol:TVSYM[S.sym.s]||"OANDA:XAUUSD",interval:TVINT[S.tf]||"60",timezone:"Asia/Baghdad",theme:"dark",style:"1",
     locale:TVLOC[window.LANG]||"ar_AE",toolbar_bg:"#0b0b0d",enable_publishing:false,allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,details:true,save_image:true,

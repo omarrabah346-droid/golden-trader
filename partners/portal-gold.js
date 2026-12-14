@@ -107,7 +107,11 @@ function recolor(root){
 let q=0;
 /* site-wide: only clear purple accents outside the partner portal; keep green/red/blue data colours */
 const isPurple=s=>(s.match(/rgba?\([^)]*\)/g)||[]).some(x=>{const[r,g,b,a]=x.match(/[\d.]+/g).map(Number);return(a===undefined||a>.04)&&b>g+40&&r>g+15});
-function recolorSite(root){root.querySelectorAll("#app *:not(svg *):not(canvas)").forEach(e=>{if(e.closest("#"+ROOT_ID+",.tv-lightweight-charts,canvas"))return;const cs=getComputedStyle(e);
+/* أداء: كان يقرأ getComputedStyle لكل عناصر #app بعد كل تغيير بالصفحة (آلاف القراءات المتكررة).
+   الآن كل عنصر يُفحص مرة واحدة فقط، ولا فحص إذا التطبيق مخفي (الزائر على شاشة الدخول). نفس النتيجة البصرية. */
+const SEEN=new WeakSet();
+function recolorSite(root){const app=document.getElementById("app");if(!app||app.hidden)return;
+  root.querySelectorAll("#app *:not(svg *):not(canvas)").forEach(e=>{if(SEEN.has(e))return;SEEN.add(e);if(e.closest("#"+ROOT_ID+",.tv-lightweight-charts,canvas"))return;const cs=getComputedStyle(e);
   if(isPurple(cs.backgroundImage))e.style.setProperty("background-image","linear-gradient(180deg,rgba(40,34,26,.9),rgba(16,14,11,.92))","important");
   if(isPurple(cs.backgroundColor))e.style.setProperty("background-color","rgba(216,180,106,.1)","important");
   if(isPurple(cs.borderTopColor+cs.borderLeftColor))e.style.setProperty("border-color","rgba(216,180,106,.35)","important");

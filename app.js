@@ -1675,13 +1675,16 @@ $("authForm").addEventListener("submit",async e=>{e.preventDefault();
   const email=$("aEmail").value.trim().toLowerCase(),pw=$("aPass").value,name=$("aName").value.trim();
   if(!email||!pw)return say("aMsg","اكتب الإيميل وكلمة السر");
   if(mode==="up"&&!name)return say("aMsg","اكتب اسمك الكامل");
-  $("aSubmit").disabled=true;say("aMsg","لحظة…",true);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return say("aMsg","اكتب إيميل صحيح");
+  if(mode==="up"&&pw.length<6)return say("aMsg","كلمة السر لازم 6 أحرف أو أكثر");
+  if($("aSubmit").disabled)return;$("aSubmit").disabled=true;say("aMsg","لحظة…",true);
   try{if(mode==="up"){const r=await DB.signUp(email,pw,name);if(r.confirm)say("aMsg","أرسلنا رابط تأكيد على إيميلك. افتحه وارجع سوّ دخول.",true)}
     else await DB.signIn(email,pw)}
   catch(err){say("aMsg",err.message)}finally{$("aSubmit").disabled=false}});
-$("gBtn").addEventListener("click",async()=>{try{await DB.google()}catch(err){say("aMsg",err.message)}});
-$("forgotBtn").addEventListener("click",async()=>{const email=$("aEmail").value.trim();if(!email)return say("aMsg","اكتب إيميلك فوق وبعدين اضغط نسيت كلمة السر");
-  try{await DB.reset(email);say("aMsg","أرسلنا رابط تغيير كلمة السر على إيميلك.",true)}catch(err){say("aMsg",err.message)}});
+$("gBtn").addEventListener("click",async()=>{const b=$("gBtn");if(b.disabled)return;b.disabled=true;try{await DB.google()}catch(err){say("aMsg",err.message)}finally{setTimeout(()=>{b.disabled=false},1500)}});
+$("forgotBtn").addEventListener("click",async()=>{const b=$("forgotBtn"),email=$("aEmail").value.trim();if(!email)return say("aMsg","اكتب إيميلك فوق وبعدين اضغط نسيت كلمة السر");
+  if(b.disabled)return;b.disabled=true;say("aMsg","لحظة…",true);
+  try{await DB.reset(email);say("aMsg","أرسلنا رابط تغيير كلمة السر على إيميلك.",true)}catch(err){say("aMsg",err.message)}finally{setTimeout(()=>{b.disabled=false},30000)}});
 $("resetForm").addEventListener("submit",async e=>{e.preventDefault();const pw=$("rPass").value;if(pw.length<6)return say("rMsg","كلمة السر لازم 6 أحرف أو أكثر");
   try{await DB.setPassword(pw);say("rMsg","تم تغيير كلمة السر.",true);setTimeout(()=>route(),900)}catch(err){say("rMsg",err.message)}});
 document.addEventListener("click",async e=>{if(e.target.closest("[data-out]")){$("userMenu").hidden=true;await DB.signOut();location.hash="";location.reload()}});
@@ -1697,7 +1700,7 @@ function obClear(){try{localStorage.removeItem(obKey())}catch(e){}}
 function obRestore(){const d=obDraft();if(!d)return;OBF.forEach(k=>{if(d[k]!=null&&d[k]!==""){if(k==="obCountry")setCountry(k,d[k]);else $(k).value=d[k]}});
   if(d.photo&&!obPick.blob){fetch(d.photo).then(r=>r.blob()).then(b=>{obPick.blob=b;$("obAv").innerHTML=`<img class="av lg" src="${d.photo}" alt="">`}).catch(()=>{})}
   $("obMsg").className="msg ok";$("obMsg").textContent="✓ رجعنالك البيانات اللي كتبتها. كمّل من وين ما وكفت."}
-function fillOnboard(){const p=ME.profile;window.VexoraMarketing?.memberAutomation($("obAv"),DB.marketing,false);$("obAv").innerHTML=avHTML(p,"lg");obPick.blob=null;
+function fillOnboard(){const p=ME.profile;(window.vxLazy?vxLazy("member"):Promise.resolve()).then(()=>window.VexoraMarketing?.memberAutomation($("obAv"),DB.marketing,false)).catch(()=>{});$("obAv").innerHTML=avHTML(p,"lg");obPick.blob=null;
   $("obName").value=p.full_name||"";$("obTg").value=p.telegram||"";$("obPhone").value=p.phone||"";setCountry("obCountry",p.country);$("obOffer").innerHTML=offerHTML();let rr="";try{rr=localStorage.getItem("albasha_ref")||""}catch(e){}$("obRef").value=p.referred_by?"":(rr?rr:"");$("obRef").closest("label").hidden=!!p.referred_by;$("obAcc").value=p.broker_account||"";
   $("obAgree").checked=false;$("obMsg").textContent=p.status==="rejected"&&p.note?"سبب الرفض: "+p.note:"";$("obMsg").className="msg err";
   if(["new","rejected"].includes(p.status))obRestore();obSave()}
@@ -1723,7 +1726,7 @@ async function demoJoinAlert(p){
 const joinText=p=>`👑 <b>فيكسورا</b>\n🆕 <b>طلب انضمام جديد</b>\n\n👤 الاسم: ${esc(p.full_name)}\n✈️ تيليجرام: ${esc(p.telegram)}\n📧 الإيميل: ${esc(p.email)}\n🏦 حساب ${esc(CONFIG.BROKER_NAME)}: <code>${esc(p.broker_account)}</code>\n📱 الهاتف: ${esc(p.phone||"—")}\n🌍 الدولة: ${esc(p.country||"—")}\n\nراجع الطلب من لوحة الإدارة.`;
 
 /* pending */
-function fillPending(){const p=ME.profile;window.VexoraMarketing?.memberAutomation($("pdInfo"),DB.marketing,false);
+function fillPending(){const p=ME.profile;(window.vxLazy?vxLazy("member"):Promise.resolve()).then(()=>window.VexoraMarketing?.memberAutomation($("pdInfo"),DB.marketing,false)).catch(()=>{});
   $("pdAv").innerHTML=avHTML(p,"xl");$("pdName").textContent=p.full_name;$("pdBadge").innerHTML=badge(p);
   $("pdText").innerHTML=p.status==="rejected"
     ?`ما قدرنا نفعّل حسابك.${p.note?` <b class="down">السبب: ${esc(p.note)}</b>`:""} تأكد إنك فتحت حسابك مع ${esc(CONFIG.BROKER_NAME)} من <a class="gold" href="${esc(CONFIG.BROKER_LINK)}" target="_blank" rel="noopener">رابطنا</a>، وعدّل بياناتك وأرسلها مرة ثانية.`
@@ -1829,7 +1832,7 @@ async function enterApp(){
 
 /* profile page */
 const pfPick=avatarPicker("pfFile","pfAv",()=>ME.profile);
-function fillProfile(){const p=ME.profile;window.VexoraMarketing?.memberAutomation($("pInfo"),DB.marketing,p.status==="approved");
+function fillProfile(){const p=ME.profile;(window.vxLazy?vxLazy("member"):Promise.resolve()).then(()=>window.VexoraMarketing?.memberAutomation($("pInfo"),DB.marketing,p.status==="approved")).catch(()=>{});
   {const u=p.ref_code||(p.telegram||"").replace(/^@/,""),el=$("pInvite");el.hidden=!u;if(u){const link=refLink(u);
     el.innerHTML=`<div class="of-h">🎟 رابط دعوتك</div><span style="font-size:13px;color:#d6d6dc">ادعُ 10 أشخاص ينضمون للبروكر والمنصة من رابطك، وتدخل السحب على دورة أو اشتراك مجاني.</span><div style="display:flex;gap:8px;align-items:center"><input class="ltr" readonly value="${esc(link)}" style="flex:1;min-width:0" id="pInvLink"><button class="btn" type="button" id="pInvCopy">نسخ</button></div><a class="gold" href="#rewards" data-go="rewards" style="font-size:13px">🎁 شوف دعواتك ونقاطك والمسابقات ←</a>`;
     $("pInvCopy").onclick=async()=>{try{await navigator.clipboard.writeText(link)}catch(e){$("pInvLink").select();document.execCommand("copy")}$("pInvCopy").textContent="✓"}}}
@@ -3799,7 +3802,7 @@ window.__v4=V4;
 /* ================= V4: لوحة إدارة المسابقات والنمو ================= */
 Object.assign(V4,{
   GT:[["viral","🚀 مركز الانتشار"],["comps","🏆 المسابقات"],["review","📝 المراجعة والفائزين"],["rewards","🎁 الجوائز"],["gws","🎉 السحوبات"],["points","💠 النقاط"],["events","🎟 الفعاليات"],["mkt","📣 التسويق"],["refs","🔗 الإحالات"],["reports","📊 التقارير"],["audit","🧾 سجل التدقيق"]],
-  async growth(tab){const el=$("v4GrowthBody");if(tab==="marketing-ai"&&window.VexoraMarketing&&DB.marketing){el.onclick=null;return window.VexoraMarketing.open(el,DB.marketing)}if(!isAdminUser()){el.innerHTML='<div class="panel"><p class="label" style="margin:0">هذي الصفحة للمدير بس.</p></div>';return}
+  async growth(tab){const el=$("v4GrowthBody");if(tab==="marketing-ai")await (window.vxLazy?vxLazy("marketing"):Promise.resolve()).catch(()=>{});if(tab==="marketing-ai"&&window.VexoraMarketing&&DB.marketing){el.onclick=null;return window.VexoraMarketing.open(el,DB.marketing)}if(!isAdminUser()){el.innerHTML='<div class="panel"><p class="label" style="margin:0">هذي الصفحة للمدير بس.</p></div>';return}
     if(tab&&V4.GT.some(t=>t[0]===tab))V4.gt=tab;
     el.innerHTML=`<div class="panel v3-hdr"><div class="v3-ttl"><span class="v3-logo">🏆</span><div><h2>إدارة المسابقات والنمو</h2><p>المسابقات · المشاركات · النتائج · الجوائز · السحوبات · النقاط · الفعاليات · الحملات · الإحالات · التقارير</p></div></div>
       <div class="k-tabs" id="gTabs">${V4.GT.map(([k,t])=>`<button type="button" class="${V4.gt===k?"on":""}" data-g="${k}">${t}</button>`).join("")}</div></div><div id="gBody" class="v3-wrap"></div>`;
@@ -3935,7 +3938,7 @@ Object.assign(V4,{
       <p class="v3-note">إضافة الفعاليات وروابط الحضور والتذكير وتسجيل الحضور من إدارة دروس الزوم بالأكاديمية مثل قبل. حضور الفعالية يعطي نقاط تلقائياً.</p></section>`;
     el.onclick=async e=>{const b=e.target.closest("[data-sv]");if(!b)return;const tr=b.closest("tr"),v=k=>tr.querySelector(`[data-k="${k}"]`);try{await A.aSessionSet(+b.dataset.sv,{kind:v("kind").value,capacity:v("capacity").value===""?null:+v("capacity").value,cert:v("cert").checked});V4.toast("💾 انحفظت")}catch(err){V4.toast(V4.err(err),1)}}},
   // ---------- التسويق ----------
-  async g_viral(el){if(!window.VexoraViral){el.innerHTML='<div class="panel"><p class="down" style="margin:0">تعذر تحميل مركز الانتشار.</p></div>';return}return window.VexoraViral.render(el,{api:V4.api(),demo:typeof DEMO!=="undefined"&&!!DEMO})},
+  async g_viral(el){await (window.vxLazy?vxLazy("viral"):Promise.resolve()).catch(()=>{});if(!window.VexoraViral){el.innerHTML='<div class="panel"><p class="down" style="margin:0">تعذر تحميل مركز الانتشار.</p></div>';return}return window.VexoraViral.render(el,{api:V4.api(),demo:typeof DEMO!=="undefined"&&!!DEMO})},
   async g_mkt(el){const A=V4.api(),[C,P,L]=await Promise.all([A.aCamps(),A.aPromos(),A.aComps()]);const base=location.origin+location.pathname.replace(/[^/]*$/,"");
     el.innerHTML=`<section class="panel"><div class="v2-h" style="margin:0 0 10px"><h3 style="margin:0;font-size:15px">📋 مقارنة الحملات</h3></div><div class="v3-tw"><table class="v3-tb"><thead><tr><th>الحملة</th><th>الهدف</th><th>القناة</th><th>الزيارات</th><th>التسجيلات</th><th>تفعيل</th><th>اشتركوا بالمسابقة</th><th>التحويل</th><th>الرابط</th></tr></thead><tbody>
       ${(C||[]).map(c=>`<tr><td><b>${esc(c.name)}</b>${c.active?"":' <span class="chip">موقوفة</span>'}</td><td>${esc(c.goal)}</td><td>${esc(c.channel)}</td><td class="num">${c.visits}</td><td class="num">${c.signups}</td><td class="num">${c.activated}</td><td class="num">${c.joins}</td><td class="num ${c.conv>=10?"up":""}">${c.conv??0}%</td><td><button class="btn v2s" type="button" data-cp="${escA(base+(c.comp_id?"app.html?c="+c.code+"#comp/"+c.comp_id:"?c="+c.code))}">📋 ${esc(c.code)}</button></td></tr>`).join("")||'<tr><td colspan="9" class="label">ما في حملات بعد.</td></tr>'}</tbody></table></div></section>
@@ -4822,10 +4825,10 @@ const P7={
 (function(){
  const nav=PP.nav.bind(PP); PP.nav=function(){const r=nav(); if(r.ok||isAdminUser())r.items.splice(1,0,["royal","♛",L5("الصندوق الملكي","Royal pool"),"#partners/royal",1],["marketing","✦",L5("مركز التسويق AI","AI marketing"),"#partners/marketing",1]);return r};
  const title=PP.title.bind(PP);PP.title=function(){if(PP.tab==="royal")return ["VEXORA","ROYAL POOL",L5("معاينة النظام المالي الجديد — غير مفعل","New financial plan preview — inactive")];if(PP.tab==="marketing")return ["VEXORA","AI MARKETING",L5("مركز التسويق داخل الشركاء","Partner marketing workspace")];return title()};
- const open=PP.open.bind(PP);PP.open=async function(tab){if(!["royal","marketing"].includes(tab))return open(tab);await PP.mount(tab);if(!PP.nav().ok&&!isAdminUser())return PP.locked();const el=$("v5PartBody");if(tab==="marketing"){if(window.VexoraMarketing&&DB.marketing)return window.VexoraMarketing.open(el,DB.marketing);el.textContent="Marketing unavailable";return;}el.innerHTML=`<div class="q-c"><h2>♛ VEXORA ROYAL POOL</h2><p>معاينة فقط — لم يتم تفعيل النظام المالي أو تغيير الأرصدة.</p><div class="q-g4"><div class="q-k">المسوق<b>40%</b></div><div class="q-k">الصندوق<b>30%</b></div><div class="q-k">قائد الفريق المباشر<b>10%</b></div><div class="q-k">الأكاديمية<b>20–30%</b></div></div><p>التوزيع حسب المبيعات الشخصية المؤهلة. عند عدم وجود قائد تعود حصته للأكاديمية.</p><p>شروط التأهل المقترحة: 10 مبيعات و2500 دولار شهرياً. لا توجد أرصدة جديدة معتمدة.</p></div>`;};
+ const open=PP.open.bind(PP);PP.open=async function(tab){if(!["royal","marketing"].includes(tab))return open(tab);await PP.mount(tab);if(!PP.nav().ok&&!isAdminUser())return PP.locked();const el=$("v5PartBody");if(tab==="marketing"){await (window.vxLazy?vxLazy("marketing"):Promise.resolve()).catch(()=>{});if(window.VexoraMarketing&&DB.marketing)return window.VexoraMarketing.open(el,DB.marketing);el.textContent="Marketing unavailable";return;}el.innerHTML=`<div class="q-c"><h2>♛ VEXORA ROYAL POOL</h2><p>معاينة فقط — لم يتم تفعيل النظام المالي أو تغيير الأرصدة.</p><div class="q-g4"><div class="q-k">المسوق<b>40%</b></div><div class="q-k">الصندوق<b>30%</b></div><div class="q-k">قائد الفريق المباشر<b>10%</b></div><div class="q-k">الأكاديمية<b>20–30%</b></div></div><p>التوزيع حسب المبيعات الشخصية المؤهلة. عند عدم وجود قائد تعود حصته للأكاديمية.</p><p>شروط التأهل المقترحة: 10 مبيعات و2500 دولار شهرياً. لا توجد أرصدة جديدة معتمدة.</p></div>`;};
  const navE=PP.nav.bind(PP);PP.nav=function(){const r=navE();if(r.ok||isAdminUser()){const i=r.items.findIndex(x=>x[0]==="marketing");r.items.splice(i>=0?i+1:1,0,["editor","🎬",L5("مونتاج الفيديو","Video editor"),"#partners/editor",1])}return r};
  const titleE=PP.title.bind(PP);PP.title=function(){if(PP.tab==="editor")return ["VEXORA","VIDEO EDITOR",L5("مونتاج فيديوهاتك داخل المتصفح بلا رفع ملفاتك لأي مكان","Edit your videos in your browser — files never leave your device")];return titleE()};
- const openE=PP.open.bind(PP);PP.open=async function(tab){if(tab!=="editor")return openE(tab);await PP.mount(tab);if(!PP.nav().ok&&!isAdminUser())return PP.locked();const el=$("v5PartBody");if(window.VexoraEditor)return window.VexoraEditor.panel(el,{access:{owner:false,partner:true,scopes:[]},api:null});el.textContent="Editor unavailable"};
+ const openE=PP.open.bind(PP);PP.open=async function(tab){if(tab!=="editor")return openE(tab);await PP.mount(tab);if(!PP.nav().ok&&!isAdminUser())return PP.locked();const el=$("v5PartBody");await (window.vxLazy?vxLazy("editor"):Promise.resolve()).catch(()=>{});if(window.VexoraEditor)return window.VexoraEditor.panel(el,{access:{owner:false,partner:true,scopes:[]},api:null});el.textContent="Editor unavailable"};
  const oldIb=V5P.ib.bind(V5P); V5P.ib=async function(){await oldIb();const host=document.getElementById("v5PartBody");if(!host)return;const panel=document.createElement("div");panel.className="q-c";panel.innerHTML=`<h2>VEXORA IB NETWORK</h2><div class="q-g4"><div class="q-k">العمولة المستهدفة<b>$10 / LOT</b></div><div class="q-k">استقطاع فيكسورا<b>0%</b></div><div class="q-k">حوافز الإيداعات المستهدفة<b>حتى 10%</b></div><div class="q-k">Cashback<b>حسب الاتفاقية</b></div></div><p>مقترح غير مفعل. تخضع المزايا لموافقة البروكر والقيود القانونية. رابط الوكيل الرسمي يصدر من INFINOX؛ لا يعتبر رابط الأكاديمية رابط وكالة.</p>`;host.prepend(panel)};
  const css=document.createElement("style");css.textContent=`#v5PartView .pp{--b1:#d5ae58;--b2:#f4d58a;--b3:#8f692d;--pl:rgba(213,174,88,.35);--py:#f4d58a;--glass:linear-gradient(145deg,#172235,#0b101a)}#v5PartView .pp-bg{background:radial-gradient(ellipse at top right,#1d2a42,transparent 65%),#080d16}#v5PartView .pp-brand .lg,#v5PartView .pp-it.on{background:linear-gradient(145deg,#82602c,#302719);border-color:#d5ae58}#v5PartView .pp-it i{background:linear-gradient(145deg,#344052,#101720);border:1px solid #8f7445;box-shadow:inset 0 1px 2px #ffffff33,0 4px 8px #0008}#v5PartView .pp-top h1 em{background:linear-gradient(90deg,#f4d58a,#b98a39);background-clip:text;color:transparent}#v5PartView .q-c,#v5PartView .q-k{border-color:#76613b;background:linear-gradient(145deg,#172235,#0b101a)}#v5PartView .pp-it.on{box-shadow:0 0 15px #d5ae5822}`;document.head.append(css);
 })();
@@ -4970,7 +4973,16 @@ async function onSession(u,ev){
 }
 function suRestore(){try{const s=JSON.parse(localStorage.getItem("vx_su")||"{}");if(s.n&&!$("aName").value)$("aName").value=s.n;if(s.e&&!$("aEmail").value)$("aEmail").value=s.e}catch(e){}}suRestore();setTimeout(suRestore,400);setTimeout(suRestore,1500);$("tabUp").addEventListener("click",suRestore);
 ["aName","aEmail"].forEach(k=>$(k).addEventListener("input",()=>{try{localStorage.setItem("vx_su",JSON.stringify({n:$("aName").value,e:$("aEmail").value}))}catch(e){}}));
-if(location.hash==="#signup"){history.replaceState(null,"",location.pathname);setTimeout(()=>{const t=$("tabUp");if(t)t.click()},0)}
+/* #signup: يفتح تبويب «حساب جديد» وينزل للنموذج مباشرة. يحافظ على معاملات الرابط (?ref= ?p= ?c= ?t= ?lang= UTM)
+   ويشتغل أيضاً عند الضغط على «انضم الآن» داخل نفس الصفحة (hashchange)، مو بس عند أول تحميل. */
+function openSignup(){if(location.hash!=="#signup")return;history.replaceState(null,"",location.pathname+location.search);
+  const t=$("tabUp");if(!t)return;t.click();
+  /* البوابة تظهر بعد التحقق من الجلسة، فننتظرها (حتى 6 ثواني) ثم ننزل للنموذج. المسجّل دخوله ما يتأثر. */
+  let n=0;const go=()=>{const g=$("gate"),f=$("vAuth");if(!g||g.hidden||!f||f.hidden){if(++n<60)setTimeout(go,100);return}
+    if(mode!=="up")t.click();try{f.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){f.scrollIntoView()}
+    const nm=$("aName");if(nm&&!nm.value&&matchMedia("(hover:hover)").matches)try{nm.focus({preventScroll:true})}catch(e){}};setTimeout(go,60)}
+if(location.hash==="#signup"){setTimeout(openSignup,0)}
+addEventListener("hashchange",()=>{if(location.hash==="#signup")setTimeout(openSignup,0)});
 DB.onAuth((u,ev)=>{if(ev==="TOKEN_REFRESHED"||ev==="USER_UPDATED"||ev==="INITIAL_SESSION")return;if(ev==="SIGNED_IN"&&u&&ME.user&&ME.user.id===u.id&&ME.profile)return;onSession(u,ev)});
 DB.session().then(u=>onSession(u,"INITIAL"));
 })();

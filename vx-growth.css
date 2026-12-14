@@ -11,4 +11,4 @@ video{width:100%;border-radius:12px;background:#000}
 html[dir=ltr] body{font-family:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif}
 
 /* زر اللغة: نفس شكل صفحة الرعاة (vx-business.css) بدل زر النظام الخام */
-.axuser .lang{background:#1a1a22;border:1px solid var(--line,rgba(212,175,55,.24));color:var(--fg,#f3ece0);border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}
+.axuser .lang{background:#1a1a22;border:1px solid var(--line,rgba(212,175,55,.24));color:var(--fg,#f3ece0);border-radius:999px;padding:2px 8px;font:inherit;font-size:12px;line-height:1.5;cursor:pointer;white-space:nowrap}

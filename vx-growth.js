@@ -7,7 +7,17 @@
   var SITE = (window.VX_SITE || "https://albashafx.com/");
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var LANG = (function () { try { return localStorage.getItem("vg_lang") || "ar"; } catch (e) { return "ar"; } })();
+  /* اللغة: ?lang= ثم لغة المنصة المحفوظة (albasha_lang) ثم اختيار هذه الصفحة القديم، والافتراضي العربية.
+     ما نعتمد لغة المتصفح، حتى ما تظهر الصفحة بالإنجليزي لمستخدم اختار العربية بالمنصة. */
+  function pickLang(own) {
+    var map = function (l) { return !l ? "" : (l === "ar" || l === "ckb") ? "ar" : /^(en|fr|de|tr|uz|kmr)$/.test(l) ? "en" : ""; };
+    try {
+      var q = (location.search.match(/[?&]lang=([a-z]{2,3})\b/) || [])[1];
+      return map(q) || map(localStorage.getItem("albasha_lang")) || map(localStorage.getItem(own)) || "ar";
+    } catch (e) { return "ar"; }
+  }
+  function saveLang(own, l) { try { localStorage.setItem(own, l); localStorage.setItem("albasha_lang", l); } catch (e) { } }
+  var LANG = pickLang("vg_lang");
   var T = {
     ar: { login: "سجّل الدخول بحسابك في المنصة أولاً.", signin: "تسجيل الدخول", copy: "نسخ الرابط", copied: "تم النسخ ✓", dl: "حمّل البطاقة", shareCard: "شارك البطاقة", tg: "تيليجرام", wa: "واتساب", x: "X", fb: "فيسبوك",
       risk: "محتوى تعليمي وليس نصيحة استثمارية. التداول ينطوي على مخاطر عالية.", err: "حدث خطأ", loading: "…", start: "ابدأ", next: "التالي", seeRes: "اعرض النتيجة", of: "من", sec: "ثانية" },
@@ -176,24 +186,48 @@
 
   /* ---------- التحقق من وسام ---------- */
   PAGES.verify = async function () {
-    await boot(false); var v = $("#view"), c = (q.get("c") || "").trim();
-    /* تحقق موحد: الأوسمة (B-…) عبر vg_verify_badge، وشهادات الأكاديمية (AB-…) عبر verify_certificate الموجودة. لا جداول جديدة. */
+    await boot(false); var v = $("#view"), c = (q.get("c") || q.get("code") || "").trim();
+    /* تحقق موحد: الأوسمة (B-…) عبر vg_verify_badge، وشهادات الأكاديمية (AB-… و VX-…) عبر verify_certificate الموجودة. لا جداول جديدة.
+       إصلاح: لا تظهر «غير صالح» قبل إدخال رمز، ويُفرَّق بين «غير موجود» و«تعذر الاتصال»، وتُعرض حالة الإلغاء/الانتهاء إن رجعتها القاعدة. */
+    var norm = function (x) { return String(x || "").trim().replace(/[^A-Za-z0-9-]/g, "").slice(0, 32); };   /* الحالة الأصلية للأحرف تبقى للوسام */
+    var FORMAT = /^(B|AB|VX)-[A-Z0-9][A-Z0-9-]{2,24}$/i;
+    function past(d) { var t = d ? new Date(d).getTime() : NaN; return isFinite(t) && t < Date.now(); }
     function render(r) {
-      var ok = r && r.valid, cert = r && r.kind_src === "cert", h;
-      if (ok && cert) {
+      var h, st = r && r.state;
+      if (st === "empty") {
+        h = '<div class="card"><h1>' + L("التحقق من الشهادات والأوسمة", "Verify a certificate or badge") + "</h1><p>" + L('اكتب رمز الوسام أو الشهادة كما هو مطبوع عليها، مثل \u2066B-…\u2069 أو \u2066AB-…\u2069 أو \u2066VX-…\u2069', "Enter the code exactly as printed, e.g. B-…, AB-… or VX-…") + "</p></div>";
+      } else if (st === "format") {
+        h = '<div class="card"><h1>' + L("صيغة الرمز غير صحيحة", "Invalid code format") + "</h1><p>" + L('الرمز يبدأ بـ \u2066B-\u2069 أو \u2066AB-\u2069 أو \u2066VX-\u2069 ويليه أحرف وأرقام.', "Codes start with B-, AB- or VX- followed by letters and digits.") + "</p></div>";
+      } else if (st === "error") {
+        h = '<div class="card"><h1>' + L("تعذر التحقق الآن", "Could not verify right now") + "</h1><p>" + L("مشكلة اتصال مؤقتة. حاول مرة ثانية بعد قليل.", "Temporary connection problem. Please try again shortly.") + "</p></div>";
+      } else if (r && r.valid && (r.revoked || r.status === "revoked")) {
+        h = '<div class="card"><h1>' + L("هذا الرمز ملغى", "This code was revoked") + "</h1><p>" + L("صدر هذا الرمز سابقاً ثم أُلغي من الإدارة.", "This code was issued and later revoked.") + "</p></div>";
+      } else if (r && r.valid && (r.expired || past(r.expires_at))) {
+        h = '<div class="card"><h1>' + L("هذا الرمز منتهي", "This code has expired") + "</h1><p>" + L("صدر هذا الرمز وانتهت صلاحيته.", "This code was issued and has expired.") + "</p></div>";
+      } else if (r && r.valid && r.kind_src === "cert") {
         h = '<div class="card gold"><h1>✓ ' + L("شهادة صالحة", "Valid certificate") + "</h1><p><b>" + esc(r.course_title) + "</b></p><p>" + L("الحامل: ", "Holder: ") + '<span dir="ltr">' + esc(r.full_name) + "</span></p>" +
-          '<div class="meta">' + new Date(r.issued_at).toLocaleDateString(LANG === "en" ? "en-GB" : "ar-IQ") + '</div><p><a class="btn gold" href="app.html#cert/' + encodeURIComponent(r.code) + '">' + L("عرض الشهادة", "View certificate") + "</a></p></div>";
-      } else if (ok) {
-        h = '<div class="card gold"><h1>✓ ' + L("وسام صالح", "Valid badge") + "</h1><p><b>" + esc(L(r.title_ar, r.title_en)) + "</b></p><p>" + L("الحامل: ", "Holder: ") + esc(r.holder) + '</p><div class="meta">' + new Date(r.at).toLocaleDateString(LANG === "en" ? "en-GB" : "ar-IQ") + "</div></div>";
+          (r.issued_at ? '<div class="meta">' + new Date(r.issued_at).toLocaleDateString(LANG === "en" ? "en-GB" : "ar-IQ") + "</div>" : "") + '<p><a class="btn gold" href="app.html#cert/' + encodeURIComponent(r.code) + '">' + L("عرض الشهادة", "View certificate") + "</a></p></div>";
+      } else if (r && r.valid) {
+        h = '<div class="card gold"><h1>✓ ' + L("وسام صالح", "Valid badge") + "</h1><p><b>" + esc(L(r.title_ar, r.title_en)) + "</b></p><p>" + L("الحامل: ", "Holder: ") + esc(r.holder) + "</p>" + (r.at ? '<div class="meta">' + new Date(r.at).toLocaleDateString(LANG === "en" ? "en-GB" : "ar-IQ") + "</div>" : "") + "</div>";
       } else h = '<div class="card"><h1>' + L("غير صالح", "Not valid") + "</h1><p>" + L("لم نجد وساماً أو شهادة بهذا الرمز.", "No badge or certificate found with this code.") + "</p></div>";
-      v.innerHTML = h + '<form id="f" class="card row"><input name="c" placeholder="B-XXXXXXXX / AB-000000" value="' + esc(c) + '"><button class="btn gold">' + L("تحقق", "Verify") + "</button></form>";
-      $("#f").onsubmit = async function (e) { e.preventDefault(); c = this.c.value.trim(); render(await run()); };
+      v.innerHTML = h + '<form id="f" class="card row"><input name="c" dir="ltr" autocomplete="off" maxlength="32" aria-label="' + L("رمز التحقق", "Verification code") + '" placeholder="B-… · AB-… · VX-…" value="' + esc(c) + '"><button class="btn gold">' + L("تحقق", "Verify") + "</button></form>";
+      $("#f").onsubmit = async function (e) {
+        e.preventDefault(); var btn = this.querySelector("button"); if (btn.disabled) return; btn.disabled = true;
+        c = norm(this.c.value);
+        try { var u = new URL(location.href); if (c) u.searchParams.set("c", c); else u.searchParams.delete("c"); u.searchParams.delete("code"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (x) { }
+        try { render(await run()); } finally { btn.disabled = false; }
+      };
     }
-    async function badge() { try { return await rpc("vg_verify_badge", { p_code: c }); } catch (e) { return null; } }
-    async function cert() { try { var r = await rpc("verify_certificate", { cc: c.toUpperCase() }); return r && r.code ? Object.assign({ valid: true, kind_src: "cert" }, r) : null; } catch (e) { return null; } }
+    var failed = false, netErr = function (e) { if (/fetch|network|timeout|load failed|abort/i.test(String(e && e.message || e))) failed = true; return null; };
+    async function badge() { try { return await rpc("vg_verify_badge", { p_code: c }); } catch (e) { return netErr(e); } }
+    async function cert() { try { var r = await rpc("verify_certificate", { cc: c.toUpperCase() }); return r && r.code ? Object.assign({ valid: true, kind_src: "cert" }, r) : null; } catch (e) { return netErr(e); } }
     async function run() {
-      if (!c) return null; var isCert = /^AB-/i.test(c), r = isCert ? await cert() : await badge();
+      c = norm(c); failed = false;
+      if (!c) return { state: "empty" };
+      if (!FORMAT.test(c)) return { state: "format" };
+      var isCert = /^(AB|VX)-/i.test(c), r = isCert ? await cert() : await badge();
       if (!(r && r.valid)) r = isCert ? await badge() : await cert();
+      if (!(r && r.valid) && failed) return { state: "error" };
       return r;
     }
     render(await run());
@@ -201,7 +235,7 @@
 
   /* ---------- المقاطع ---------- */
   PAGES.clips = async function () {
-    await boot(false); var v = $("#view"), cl = []; try { cl = await rpc("vg_clips_list", { p_all: false }); } catch (e) { }
+    await boot(false); var v = $("#view"), cl = []; try { cl = (await rpc("vg_clips_list", { p_all: false })) || []; } catch (e) { cl = []; }
     v.innerHTML = '<div class="card gold"><h1>' + L("مقاطع فيكسورا", "VEXORA clips") + "</h1><p>" + L("مقاطع قصيرة يختارها فريق فيكسورا من البثوث والمحاضرات.", "Short clips curated by the VEXORA team from lives and lectures.") + "</p></div>" +
       (cl.length ? '<div class="grid">' + cl.map(function (c) { return '<div class="card"><h3>' + esc(c.title) + '</h3><video controls preload="none" playsinline src="' + esc(c.url) + '"></video></div>'; }).join("") + "</div>" : '<div class="empty">' + L("لا مقاطع منشورة بعد", "No published clips yet") + "</div>");
   };
@@ -218,15 +252,15 @@
         $("#f").onsubmit = async function (e) { e.preventDefault(); var f = this; try { await rpc("vg_profile_save", { p_handle: f.h.value.toLowerCase(), p_name: f.n.value, p_bio: f.b.value, p_public: f.pub.checked, p_show_arena: f.ar.checked, p_show_badges: f.bd.checked }); toast(L("تم الحفظ", "Saved")); TABS.profile(); } catch (x) { toast(x.message, true); } };
       },
       async badges() {
-        try { await rpc("vg_sync_badges"); } catch (e) { } var b = await rpc("vg_my_badges"), mt = []; try { mt = await rpc("vg_my_matches"); } catch (e) { }
+        try { await rpc("vg_sync_badges"); } catch (e) { } var b = (await rpc("vg_my_badges")) || [], mt = []; try { mt = (await rpc("vg_my_matches")) || []; } catch (e) { }
         v.innerHTML = '<div class="card gold"><h2>' + L("أوسمتي وشهاداتي", "My badges") + "</h2>" + (b.length ? '<div class="grid">' + b.map(function (x) { return '<div class="card"><b>' + esc(L(x.title_ar, x.title_en)) + '</b><div class="meta">' + esc(x.code) + '</div><a class="btn sm" href="verify.html?c=' + esc(x.code) + '">' + L("صفحة التحقق", "Verification page") + '</a> <button class="btn sm" data-c="' + esc(x.code) + '">' + L("نسخ رابط التحقق", "Copy link") + "</button></div>"; }).join("") + "</div>" : '<div class="meta">' + L("لا أوسمة بعد. تُمنح عند المشاركة في الأرينا.", "No badges yet. Earned via the arena.") + "</div>") + "</div>" + '<div class="card"><h3>' + L("بطاقات مواجهاتي", "My match cards") + "</h3>" + (mt.length ? mt.map(function (m) { return '<div class="row"><span>' + esc((m.tournament || "") + " · " + L("الدور ", "Round ") + m.round) + (m.won ? " 🏆" : "") + '</span><button class="btn sm" data-m="' + esc(m.id) + '">' + L("بطاقة المشاركة", "Share card") + "</button></div>"; }).join("") : '<div class="meta">' + L("لا مواجهات منتهية بعد", "No finished matches yet") + "</div>") + '</div><div id="mc"></div>';
         $$("[data-c]", v).forEach(function (x) { x.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(SITE + "verify.html?c=" + x.dataset.c); toast(t("copied")); }; });
         $$("[data-m]", v).forEach(function (x) { x.onclick = async function () { var c = await rpc("vg_match_card", { p_match: x.dataset.m }); if (!c) return; $("#mc").innerHTML = '<div class="card"><div id="sh"></div></div>'; shareBar($("#sh"), { path: "growth.html", name: "match", text: c.winner + " — VEXORA ARENA", card: function () { return { title: c.title || "VEXORA ARENA", big: c.a.score + " : " + c.b.score, bigLabel: c.a.name + " vs " + c.b.name, lines: [L("الفائز: ", "Winner: ") + c.winner, c.account], note: c.note, tone: "gold" }; } }); }; });
       },
       async board() {
-        var w = await rpc("vg_leaderboard", { p_period: "week" }), m = await rpc("vg_leaderboard", { p_period: "month" });
-        function tb(r) { return r.rows.length ? '<ol class="vgbd">' + r.rows.map(function (x) { return "<li" + (x.me ? ' class="me"' : "") + "><span>" + esc(x.name) + "</span><b>" + x.score + "</b><small>" + (x.arena_risk_pct != null ? L("مخاطر الأرينا ", "arena risk ") + x.arena_risk_pct + "%" : "") + "</small></li>"; }).join("") + "</ol>" : '<div class="meta">' + L("لا بيانات بعد", "No data yet") + "</div>"; }
-        v.innerHTML = '<div class="card gold"><h2>' + L("لوحة الصدارة الأسبوعية", "Weekly leaderboard") + '</h2><div class="meta">' + esc(w.criteria) + "</div>" + tb(w) + '</div><div class="card"><h2>' + L("الشهرية", "Monthly") + "</h2>" + tb(m) + "</div>";
+        var w = (await rpc("vg_leaderboard", { p_period: "week" })) || { rows: [] }, m = (await rpc("vg_leaderboard", { p_period: "month" })) || { rows: [] };
+        function tb(r) { r.rows = r.rows || []; return r.rows.length ? '<ol class="vgbd">' + r.rows.map(function (x) { return "<li" + (x.me ? ' class="me"' : "") + "><span>" + esc(x.name) + "</span><b>" + x.score + "</b><small>" + (x.arena_risk_pct != null ? L("مخاطر الأرينا ", "arena risk ") + x.arena_risk_pct + "%" : "") + "</small></li>"; }).join("") + "</ol>" : '<div class="meta">' + L("لا بيانات بعد", "No data yet") + "</div>"; }
+        v.innerHTML = '<div class="card gold"><h2>' + L("لوحة الصدارة الأسبوعية", "Weekly leaderboard") + '</h2><div class="meta">' + esc(w.criteria || "") + "</div>" + tb(w) + '</div><div class="card"><h2>' + L("الشهرية", "Monthly") + "</h2>" + tb(m) + "</div>";
       },
       async owner() {
         if (!S.admin) return; var s = await rpc("vg_owner_stats", { p_days: 30 });
@@ -247,7 +281,7 @@
   };
 
   function start() {
-    var pg = document.body.dataset.page; var l = $("#lang"); if (l) { l.textContent = LANG === "en" ? "العربية" : "English"; l.onclick = function () { try { localStorage.setItem("vg_lang", LANG === "en" ? "ar" : "en"); } catch (e) { } location.reload(); }; }
+    var pg = document.body.dataset.page; var l = $("#lang"); if (l) { l.textContent = LANG === "en" ? "العربية" : "English"; l.onclick = function () { saveLang("vg_lang", LANG === "en" ? "ar" : "en"); var u = location.href.replace(/([?&])lang=[a-z]{2,3}&?/, "$1").replace(/[?&]$/, ""); if (u !== location.href) location.href = u; else location.reload(); }; }
     document.documentElement.lang = LANG; document.documentElement.dir = LANG === "en" ? "ltr" : "rtl";
     (PAGES[pg] || function () { })().catch(function (e) { var v = $("#view"); if (v) v.innerHTML = '<div class="note warn">' + esc(e.message || t("err")) + "</div>"; });
   }

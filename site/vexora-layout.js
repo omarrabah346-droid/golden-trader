@@ -58,7 +58,9 @@ const HERO={en:'<h1><em>Professional</em> analysis,<br>complete education<br>and
   de:'<h1><em>Professionelle</em> Analyse,<br>umfassende Ausbildung<br>und fortschrittliche Trading-Tools</h1>'};
 const WHY={en:'<h2>Why <em>Vexora</em>?</h2>',fr:'<h2>Pourquoi <em>Vexora</em> ?</h2>',de:'<h2>Warum <em>Vexora</em>?</h2>'};
 function landing(){
-  const g=document.getElementById("gate");if(!g||g.querySelector(".vxs-land"))return;
+  const g=document.getElementById("gate");if(!g)return;
+  /* الواجهة ممكن تكون موجودة مسبقاً كـ HTML ثابت (app.html، للأداء): نكمل بقسم «لماذا فيكسورا» */
+  if(g.querySelector(".vxs-land")){trust(g);return}
   const d=document.createElement("section");d.className="vxs-land";
   d.innerHTML=`<div class="vxs-hero"><div class="vxs-hero-tx"><small>منصة فيكسورا للتداول والتحليل</small>${HERO[window.LANG]||`<h1>تحليل <em>احترافي</em><span class="vxs-sep"> · </span><br class="vxs-mbr">تعليم متكامل<br>وأدوات تداول متقدمة</h1>`}
     <p>بيئة متكاملة تجمع بين التحليل الدقيق، التوصيات، ناسخ الصفقات، والأكاديمية لتطوير مهاراتك في التداول.</p>

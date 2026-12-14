@@ -1,0 +1,338 @@
+[
+ {
+  "hash": "#trades",
+  "errors": [],
+  "visible": 3,
+  "text": 1814,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#deep",
+  "errors": [],
+  "visible": 1,
+  "text": 1633,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#strategy",
+  "errors": [],
+  "visible": 4,
+  "text": 1609,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#risk",
+  "errors": [],
+  "visible": 8,
+  "text": 2151,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#journal",
+  "errors": [],
+  "visible": 2,
+  "text": 5025,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#record",
+  "errors": [],
+  "visible": 1,
+  "text": 1565,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#copier",
+  "errors": [],
+  "visible": 1,
+  "text": 869,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#winrate",
+  "errors": [],
+  "visible": 7,
+  "text": 1954,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#chart",
+  "errors": [],
+  "visible": 1,
+  "text": 1557,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#ai",
+  "errors": [],
+  "visible": 2,
+  "text": 2667,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#scanner",
+  "errors": [],
+  "visible": 4,
+  "text": 1196,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#radar",
+  "errors": [],
+  "visible": 14,
+  "text": 2722,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#analysis",
+  "errors": [],
+  "visible": 4,
+  "text": 1215,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#zones",
+  "errors": [],
+  "visible": 6,
+  "text": 2649,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#forecast",
+  "errors": [],
+  "visible": 5,
+  "text": 2167,
+  "ovx": 92,
+  "spinner": false
+ },
+ {
+  "hash": "#brief",
+  "errors": [],
+  "visible": 5,
+  "text": 1498,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#news",
+  "errors": [],
+  "visible": 1,
+  "text": 2434,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#path",
+  "errors": [],
+  "visible": 4,
+  "text": 1124,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#inbox",
+  "errors": [],
+  "visible": 1,
+  "text": 473,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#rewards",
+  "errors": [],
+  "visible": 1,
+  "text": 3489,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#support",
+  "errors": [],
+  "visible": 10,
+  "text": 3748,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#broker-help",
+  "errors": [],
+  "visible": 1,
+  "text": 915,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#help",
+  "errors": [],
+  "visible": 3,
+  "text": 559,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#crm",
+  "errors": [],
+  "visible": 2,
+  "text": 641,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#ops",
+  "errors": [],
+  "visible": 5,
+  "text": 1494,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#bi",
+  "errors": [],
+  "visible": 7,
+  "text": 1335,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#compliance",
+  "errors": [],
+  "visible": 5,
+  "text": 1032,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#signup",
+  "errors": [],
+  "visible": 11,
+  "text": 4150,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#admin/partners",
+  "errors": [],
+  "visible": 0,
+  "text": 72,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#growth",
+  "errors": [],
+  "visible": 3,
+  "text": 2381,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#news/calendar",
+  "errors": [],
+  "visible": 1,
+  "text": 1143,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#calendar",
+  "errors": [],
+  "visible": 1,
+  "text": 1143,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#settings",
+  "errors": [],
+  "visible": 10,
+  "text": 3501,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#profile",
+  "errors": [],
+  "visible": 1,
+  "text": 1900,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#growth/viral",
+  "errors": [],
+  "visible": 7,
+  "text": 2208,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#growth/marketing-ai",
+  "errors": [],
+  "visible": 7,
+  "text": 2208,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#plans",
+  "errors": [],
+  "visible": 10,
+  "text": 3748,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#certs",
+  "errors": [],
+  "visible": 10,
+  "text": 3748,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#live",
+  "errors": [],
+  "visible": 10,
+  "text": 3748,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#biz",
+  "errors": [],
+  "visible": 10,
+  "text": 3748,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#whales",
+  "errors": [],
+  "visible": 10,
+  "text": 3748,
+  "ovx": 0,
+  "spinner": false
+ },
+ {
+  "hash": "#indicators",
+  "errors": [],
+  "visible": 10,
+  "text": 3667,
+  "ovx": 0,
+  "spinner": false
+ }
+]

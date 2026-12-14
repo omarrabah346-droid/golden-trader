@@ -27,6 +27,15 @@
 
   captureTeam();
 
+  /* ?ref= كان يُحفظ فقط داخل app.js، فالزائر اللي يدخل من الصفحة الرئيسية أو الأكاديمية بـ ?ref=
+     ويضغط «سجّل الآن» كان يخسر الإحالة. هنا نحفظه بنفس المفتاح ونفس التنظيف المستخدم في app.js. */
+  (function captureRef() {
+    try {
+      const rf = new URLSearchParams(location.search).get("ref");
+      if (rf && /^@?[a-z0-9_.-]{2,40}$/i.test(rf)) localStorage.setItem("albasha_ref", rf.replace(/^@/, ""));
+    } catch {}
+  })();
+
   async function recordOnce(key, send) {
     if (pending.has(key) || sessionStorage.getItem(key)) return;
     pending.add(key);

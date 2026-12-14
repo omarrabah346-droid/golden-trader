@@ -15,5 +15,7 @@
 | [11-ROLLBACK-PLAN.md](11-ROLLBACK-PLAN.md) | خطة التراجع |
 | [sql/01_diagnostics_READONLY.sql](sql/01_diagnostics_READONLY.sql) | فحص صلاحيات القاعدة (قراءة فقط) |
 | `img/` | صور قبل/بعد |
+| **[../../VEXORA-PHASE-2-FINAL-REPORT.md](../../VEXORA-PHASE-2-FINAL-REPORT.md)** | **التقرير النهائي للمرحلة الثانية** (الأداء ×3، الاشتراكات، Staging، 82 اختبار) |
+| `phase2/` | أدلة وصور المرحلة الثانية |
 
 **الفرع:** `fix/vexora-full-system-audit` · **الأساس:** `main@85732c9` · **لم يُنشر شيء، ولم يُدمج شيء، ولم تُمس قاعدة الإنتاج.**

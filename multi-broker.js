@@ -7,6 +7,35 @@
   var busy = false, timer = null;
 
   function sb() { return window.__vxIbClient || null; }
+
+  /* إصلاح 401: هذه الدوال تحتاج مستخدماً مسجلاً (صلاحية authenticated). الزائر لا يملك جلسة،
+     فكان كل فتح للصفحة يرسل my_broker_accounts و broker_list_public ويرجع 401.
+     الآن: لا طلب بدون جلسة، وقائمة البروكرات تُجلب مرة واحدة لكل جلسة وتُشارك بين الأقسام. */
+  function authed() {
+    var c = sb(); if (!c) return Promise.resolve(false);
+    try { return c.auth.getSession().then(function (r) { return !!(r && r.data && r.data.session); }, function () { return false; }); }
+    catch (e) { return Promise.resolve(false); }
+  }
+  var listP = null, listAt = 0, LIST_TTL = 5 * 60 * 1000;
+  function brokerList() {
+    if (listP && Date.now() - listAt < LIST_TTL) return listP;
+    listAt = Date.now();
+    listP = authed().then(function (ok) {
+      if (!ok) { listP = null; return null; }
+      return sb().rpc("broker_list_public").then(function (r) {
+        if (!r || r.error || !Array.isArray(r.data)) { listP = null; return null; }
+        return r.data;
+      }, function () { listP = null; return null; });
+    });
+    return listP;
+  }
+  function onAuth(fn) {
+    try { sb().auth.onAuthStateChange(function (ev) {
+      if (ev === "TOKEN_REFRESHED" || ev === "USER_UPDATED") return;   // لا داعي لإعادة الجلب
+      if (ev === "SIGNED_OUT") { listP = null; }
+      fn(ev);
+    }); } catch (e) {}
+  }
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
@@ -94,9 +123,13 @@
     var c = sb(); if (!c || busy) return;
     var h = document.getElementById("pInfo"); if (!h) return;
     busy = true;
-    Promise.all([c.rpc("broker_list_public"), c.rpc("my_broker_accounts")]).then(function (res) {
+    authed().then(function (ok) {
+      if (!ok) { busy = false; return null; }
+      return Promise.all([brokerList(), c.rpc("my_broker_accounts")]);
+    }).then(function (res) {
       busy = false;
-      var list = res[0] && !res[0].error && Array.isArray(res[0].data) ? res[0].data : [];
+      if (!res) return;
+      var list = Array.isArray(res[0]) ? res[0] : [];
       var accs = res[1] && !res[1].error && Array.isArray(res[1].data) ? res[1].data : [];
       var hostEl = document.getElementById("pBrokers");
       if (list.length < 2) { if (hostEl) hostEl.remove(); return; }   // بروكر واحد = لا يتغيّر شي
@@ -153,8 +186,10 @@
   function obSetup() {
     var c = sb(), form = document.getElementById("obForm");
     if (obDone || !c || !form) return;
-    c.rpc("broker_list_public").then(function (r) {
-      var list = r && !r.error && Array.isArray(r.data) ? r.data : [];
+    if (obBusy) return; obBusy = true;
+    brokerList().then(function (list) {
+      obBusy = false;
+      list = list || [];
       if (obDone || list.length < 2) return;
       obDone = true; obList = list;
       var lab = document.querySelector('label[for="obAcc"]'); if (!lab) return;
@@ -167,14 +202,15 @@
       sel.addEventListener("change", obApply);
       form.addEventListener("submit", obSubmit, true);
       obApply();
-    }, function () {});
+    }, function () { obBusy = false; });
   }
+  var obBusy = false;
   function obStart() {
     var tries = 0, iv = setInterval(function () {
       tries++;
       if (sb()) {
         clearInterval(iv);
-        try { sb().auth.onAuthStateChange(function () { setTimeout(obSetup, 300); }); } catch (e) {}
+        onAuth(function () { setTimeout(obSetup, 300); });
         obSetup();
       } else if (tries > 60) clearInterval(iv);
     }, 500);
@@ -208,7 +244,8 @@
       });
     } else {
       var c = sb(); if (!c) return;
-      c.rpc("my_broker_accounts").then(function (r) {
+      authed().then(function (ok) { return ok ? c.rpc("my_broker_accounts") : null; }).then(function (r) {
+        if (!r) return;
         var accs = r && !r.error && Array.isArray(r.data) ? r.data.filter(function (a) { return a.broker !== "infinox"; }) : [];
         if (!accs.length) return;
         var a = accs[accs.length - 1];
@@ -225,15 +262,16 @@
       if (sb() && card) {
         clearInterval(iv);
         var load = function () {
-          if (lockBusy) return; lockBusy = true;
-          sb().rpc("broker_list_public").then(function (r) {
+          if (lockBusy || card.hidden) return; lockBusy = true;   // البطاقة مخفية للزائر: لا طلب
+          brokerList().then(function (list) {
             lockBusy = false;
-            lockList = r && !r.error && Array.isArray(r.data) ? r.data : [];
+            if (!list) return;          // بدون جلسة أو فشل: نعيد المحاولة عند تغيّر البطاقة/الجلسة
+            lockList = list;
             lockAdapt();
           }, function () { lockBusy = false; });
         };
-        new MutationObserver(function () { if (lockList) lockAdapt(); else load(); }).observe(card, { childList: true });
-        try { sb().auth.onAuthStateChange(function () { setTimeout(load, 300); }); } catch (e) {}
+        new MutationObserver(function () { if (lockList) lockAdapt(); else load(); }).observe(card, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+        onAuth(function (ev) { if (ev === "SIGNED_OUT") lockList = null; setTimeout(load, 300); });
         load();
       } else if (tries > 60) clearInterval(iv);
     }, 500);
@@ -259,8 +297,9 @@
     if (!root || !sb()) return;
     if (ibInfo) { ibSwap(); return; }
     if (ibBusy) return; ibBusy = true;
-    sb().rpc("my_ib").then(function (r) {
+    authed().then(function (ok) { return ok ? sb().rpc("my_ib") : null; }).then(function (r) {
       ibBusy = false;
+      if (!r) return;
       var d = r && !r.error ? r.data : null;
       if (d && d.broker && String(d.broker).toUpperCase() !== "INFINOX" && d.broker_name) { ibInfo = { broker_name: String(d.broker_name) }; ibSwap(); }
       else ibInfo = { broker_name: "" };

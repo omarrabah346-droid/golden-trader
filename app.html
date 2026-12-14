@@ -7,7 +7,10 @@
 if(!t&&!(d&&d.session)&&!/(^|&)access_token=|type=recovery/.test(location.hash.slice(1))){document.documentElement.classList.add("vx-guest");
 /* صورة خلفية الهيرو هي عنصر LCP: نطلبها مبكراً للزائر فقط */
 var k=document.createElement("link");k.rel="preload";k.as="image";k.href="site/img/arch-building.jpg";k.setAttribute("fetchpriority","high");document.head.appendChild(k)}}catch(e){}})();</script>
-<style>html.vx-guest #gate[hidden]{display:grid!important}</style>
+<style>/* وضع الزائر قبل app.js: نفس قواعد البوابة المفتوحة (#gate:not([hidden])) حتى ما يتغير التخطيط لما ينشال hidden */
+html.vx-guest #gate[hidden]{display:grid!important}
+html.vx-guest #gate:has(.vxs-land){display:grid!important;grid-template-columns:1fr!important;justify-items:center;align-content:start;gap:0;padding:0 0 40px!important;background:#0b0a08!important;overflow:auto}
+html.vx-guest body .gside{display:none}html.vx-guest body{padding:0!important}</style>
 <script>/* تحميل كسول لأدوات التسويق والمونتاج الثقيلة (~250KB): ما تنحمّل للزائر، تنحمّل أول مرة يفتح المستخدم القسم.
    الترتيب نفس الترتيب القديم، وكل ملف ينحمّل مرة وحدة فقط. */
 window.vxLazy=(function(){var P={},S={

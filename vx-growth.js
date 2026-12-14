@@ -195,9 +195,9 @@
     function render(r) {
       var h, st = r && r.state;
       if (st === "empty") {
-        h = '<div class="card"><h1>' + L("التحقق من الشهادات والأوسمة", "Verify a certificate or badge") + "</h1><p>" + L("اكتب رمز الوسام أو الشهادة كما هو مطبوع عليها، مثل B-… أو AB-… أو VX-…", "Enter the code exactly as printed, e.g. B-…, AB-… or VX-…") + "</p></div>";
+        h = '<div class="card"><h1>' + L("التحقق من الشهادات والأوسمة", "Verify a certificate or badge") + "</h1><p>" + L('اكتب رمز الوسام أو الشهادة كما هو مطبوع عليها، مثل \u2066B-…\u2069 أو \u2066AB-…\u2069 أو \u2066VX-…\u2069', "Enter the code exactly as printed, e.g. B-…, AB-… or VX-…") + "</p></div>";
       } else if (st === "format") {
-        h = '<div class="card"><h1>' + L("صيغة الرمز غير صحيحة", "Invalid code format") + "</h1><p>" + L("الرمز يبدأ بـ B- أو AB- أو VX- ويليه أحرف وأرقام.", "Codes start with B-, AB- or VX- followed by letters and digits.") + "</p></div>";
+        h = '<div class="card"><h1>' + L("صيغة الرمز غير صحيحة", "Invalid code format") + "</h1><p>" + L('الرمز يبدأ بـ \u2066B-\u2069 أو \u2066AB-\u2069 أو \u2066VX-\u2069 ويليه أحرف وأرقام.', "Codes start with B-, AB- or VX- followed by letters and digits.") + "</p></div>";
       } else if (st === "error") {
         h = '<div class="card"><h1>' + L("تعذر التحقق الآن", "Could not verify right now") + "</h1><p>" + L("مشكلة اتصال مؤقتة. حاول مرة ثانية بعد قليل.", "Temporary connection problem. Please try again shortly.") + "</p></div>";
       } else if (r && r.valid && (r.revoked || r.status === "revoked")) {
@@ -210,7 +210,7 @@
       } else if (r && r.valid) {
         h = '<div class="card gold"><h1>✓ ' + L("وسام صالح", "Valid badge") + "</h1><p><b>" + esc(L(r.title_ar, r.title_en)) + "</b></p><p>" + L("الحامل: ", "Holder: ") + esc(r.holder) + "</p>" + (r.at ? '<div class="meta">' + new Date(r.at).toLocaleDateString(LANG === "en" ? "en-GB" : "ar-IQ") + "</div>" : "") + "</div>";
       } else h = '<div class="card"><h1>' + L("غير صالح", "Not valid") + "</h1><p>" + L("لم نجد وساماً أو شهادة بهذا الرمز.", "No badge or certificate found with this code.") + "</p></div>";
-      v.innerHTML = h + '<form id="f" class="card row"><input name="c" dir="ltr" autocomplete="off" maxlength="32" aria-label="' + L("رمز التحقق", "Verification code") + '" placeholder="B-XXXXXXXX / AB-000000 / VX-XXXXXX" value="' + esc(c) + '"><button class="btn gold">' + L("تحقق", "Verify") + "</button></form>";
+      v.innerHTML = h + '<form id="f" class="card row"><input name="c" dir="ltr" autocomplete="off" maxlength="32" aria-label="' + L("رمز التحقق", "Verification code") + '" placeholder="B-… · AB-… · VX-…" value="' + esc(c) + '"><button class="btn gold">' + L("تحقق", "Verify") + "</button></form>";
       $("#f").onsubmit = async function (e) {
         e.preventDefault(); var btn = this.querySelector("button"); if (btn.disabled) return; btn.disabled = true;
         c = norm(this.c.value);

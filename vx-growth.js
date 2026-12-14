@@ -190,7 +190,7 @@
     /* تحقق موحد: الأوسمة (B-…) عبر vg_verify_badge، وشهادات الأكاديمية (AB-… و VX-…) عبر verify_certificate الموجودة. لا جداول جديدة.
        إصلاح: لا تظهر «غير صالح» قبل إدخال رمز، ويُفرَّق بين «غير موجود» و«تعذر الاتصال»، وتُعرض حالة الإلغاء/الانتهاء إن رجعتها القاعدة. */
     var norm = function (x) { return String(x || "").trim().replace(/[^A-Za-z0-9-]/g, "").slice(0, 32); };   /* الحالة الأصلية للأحرف تبقى للوسام */
-    var FORMAT = /^(B-[A-Z0-9]{4,16}|AB-[A-Z0-9]{4,16}|VX-[A-Z0-9]{3,16})$/i;
+    var FORMAT = /^(B|AB|VX)-[A-Z0-9][A-Z0-9-]{2,24}$/i;
     function past(d) { var t = d ? new Date(d).getTime() : NaN; return isFinite(t) && t < Date.now(); }
     function render(r) {
       var h, st = r && r.state;

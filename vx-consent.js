@@ -209,6 +209,10 @@
       '#vxc.vxc-v3 h2{background:linear-gradient(90deg,#fff 20%,#F2DB8A);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}',
       /* زر الإعدادات */
       '#vxcf{position:fixed;z-index:2147482999;inset-block-end:12px;inset-inline-start:12px;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(16,17,22,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#D9BD5E;font:600 12px/1 Tajawal,Cairo,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}#vxcf:hover{border-color:rgba(226,188,71,.6)}#vxcf:focus-visible{outline:2px solid #E7C65A;outline-offset:2px}#vxcf svg{width:16px;height:17px}',
+      /* إصلاح الموبايل: لا تتجاوز النافذة ارتفاع الشاشة (لوحة التخصيص على الشاشات القصيرة)، وأصغر على الهواتف حتى ما تغطي أزرار الصفحة.
+         القبول والرفض والتخصيص تبقى بنفس الوضوح والحجم القابل للمس. */
+      '#vxc{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}',
+      '@media(max-width:600px){#vxc .vxc-hd{gap:10px}#vxc .vxc-sh svg{width:28px;height:31px}#vxc h2{font-size:15px}#vxc .vxc-ey{font-size:10px}#vxc .vxc-d{margin:5px 0 8px;font-size:12px;line-height:1.55}#vxc .b button{min-height:42px}#vxc .lk{margin-top:2px}}',
       '@media(prefers-reduced-motion:reduce){#vxc,#vxc *{animation:none!important;transition:none!important}}'
     ].join("\n");
     document.head.appendChild(s);

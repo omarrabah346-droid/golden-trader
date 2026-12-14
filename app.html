@@ -4,7 +4,9 @@
 <script>/* أداء (LCP): الزائر بدون جلسة يشوف واجهة الدخول فوراً من HTML ثابت بدل انتظار تحميل app.js.
    المسجّل دخوله (عنده توكن محفوظ) ما يتأثر. app.js يشيل الكلاس أول ما يتحقق من الجلسة. */
 (function(){try{var t=localStorage.getItem("sb-rczvkpzxkwxzoivyiblo-auth-token"),d=JSON.parse(localStorage.getItem("gat-demo-db")||"null");
-if(!t&&!(d&&d.session)&&!/(^|&)access_token=|type=recovery/.test(location.hash.slice(1)))document.documentElement.classList.add("vx-guest")}catch(e){}})();</script>
+if(!t&&!(d&&d.session)&&!/(^|&)access_token=|type=recovery/.test(location.hash.slice(1))){document.documentElement.classList.add("vx-guest");
+/* صورة خلفية الهيرو هي عنصر LCP: نطلبها مبكراً للزائر فقط */
+var k=document.createElement("link");k.rel="preload";k.as="image";k.href="site/img/arch-building.jpg";k.setAttribute("fetchpriority","high");document.head.appendChild(k)}}catch(e){}})();</script>
 <style>html.vx-guest #gate[hidden]{display:grid!important}</style>
 <script>/* تحميل كسول لأدوات التسويق والمونتاج الثقيلة (~250KB): ما تنحمّل للزائر، تنحمّل أول مرة يفتح المستخدم القسم.
    الترتيب نفس الترتيب القديم، وكل ملف ينحمّل مرة وحدة فقط. */
@@ -124,7 +126,7 @@ html[dir=ltr] :is(.content th,.opt,.tbl th,.steps,th,td,.umenu button,.gate-bran
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="app.css?v=2845177026"><link rel="stylesheet" href="vx-menu.css?v=31b1438507"><style>.vx-live-nav{color:#ff8b84!important;font-weight:700}.vx-viral-nav{color:var(--accent)!important;font-weight:700}</style>
 <style>
@@ -775,10 +777,12 @@ html[dir=ltr] :is(.content th,.opt,.tbl th,.steps,th,td,.umenu button,.gate-bran
   <footer class="foot">فيكسورا · VEXORA · التحليل للتعليم وليس نصيحة مالية</footer>
 </div>
 
-<script src="vx-supabase.js"></script>
-<script>/* وضع Demo فقط (معاينة محلية بدون Supabase): كوده انفصل عن app.js بملف app-demo.js */if(!/(^|\.)albashafx\.com$/.test(location.hostname)&&!window.supabase)document.write('<script src="app-demo.js"><\/script>')</script>
-<script src="app.js?v=8cc71138b5"></script><script src="vx-menu.js?v=19871b56d1" defer></script><script src="vx-ads.js?v=7a319c6cd1" defer></script><script src="campaign.js?v=a95351bd2e" defer></script>
-<script>
+<!-- أداء: السكربتات الأساسية صارت defer (بنفس الترتيب) حتى تنرسم واجهة الدخول قبل تنفيذها. السكربتات المضمّنة التالية تنتظر DOMContentLoaded -->
+<script src="vx-supabase.js" defer></script>
+<script>/* وضع Demo فقط (خارج albashafx.com): ملف app-demo.js يتحمّل بنفس ترتيب defer؛ app.js يستخدمه فقط إذا Supabase غير متاح */if(!/(^|\.)albashafx\.com$/.test(location.hostname))document.write('<script src="app-demo.js" defer><\/script>')</script>
+<script src="app.js?v=8cc71138b5" defer></script><script src="vx-menu.js?v=19871b56d1" defer></script><script src="vx-ads.js?v=7a319c6cd1" defer></script><script src="campaign.js?v=a95351bd2e" defer></script>
+<script>document.addEventListener("DOMContentLoaded",function(){
+
 (function(){var pg=/app\.html/.test(location.pathname)?"a":"h";
 function mark(){var h=location.hash.replace(/^#/,"").split("/")[0];if(pg==="h"&&(h==="course"||h==="lesson"))h="courses";if(pg==="h"&&h==="cert")h="certs";
 var k=pg+":"+h;var any=false;document.querySelectorAll(".gi[data-g]").forEach(function(a){var on=a.dataset.g===k;a.classList.toggle("on",on);if(on)any=true});
@@ -792,8 +796,10 @@ mb.addEventListener("click",open);sh.querySelector(".gs-bg").addEventListener("c
 document.addEventListener("keydown",function(e){if(e.key==="Escape")close()})})();
 
 window.addEventListener("hashchange",mark);mark();})();
-</script>
-<script>
+
+});</script>
+<script>document.addEventListener("DOMContentLoaded",function(){
+
 (function(){
 var DEF=[{type:"channel",name:"قناة الباشا",user:"sbworldmodel",photo:"avatar-omar.jpg"},{type:"channel",name:"قناة البروفيسور",user:"cochEvano",photo:"avatar-ivan.jpg"},
          {type:"coach",name:"كوتش عمر",user:"omo_rabah",photo:"avatar-omar.jpg"},{type:"coach",name:"كوتش إيفان",user:"Evan_ProfZone",photo:"avatar-ivan.jpg"}];
@@ -810,8 +816,10 @@ document.addEventListener("click",function(ev){var a=ev.target.closest("[data-su
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){var bg=document.getElementById("vxSup");if(bg)bg.hidden=true}});
 window.vxSupport=open;
 })();
-</script>
-<script>
+
+});</script>
+<script>document.addEventListener("DOMContentLoaded",function(){
+
 (function(){
 /* ================= V12 (المنصة): فيديوهات الترحيب (التسجيل بالأكاديمية + فتح حساب INFINOX) ================= */
 const VXI=window.VXI={K:"vx_intro_v1",
@@ -845,9 +853,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-vxi]");if(
 window.__VXI=VXI;/* الفيديو يفتح بطلب الزائر من زر «شاهد شلون تنضم» بالواجهة، مو تلقائياً */
 
 })();
-</script>
 
-<script id="vexora-royal-v3-ui">
+});</script>
+
+<script id="vexora-royal-v3-ui">document.addEventListener("DOMContentLoaded",function(){
+
 (function(){'use strict';
 const icons={dashboard:'M3 3v18h18 M7 16v-5 M12 16V7 M17 16V4',royal:'M2 8l5 4 5-7 5 7 5-4-2 11H4L2 8Z M5 22h14',marketing:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z',team:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',ranks:'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z m-4 0-2 7 6-3 6 3-2-7',commissions:'M3 6h18v15H3V6Z M3 6V4a2 2 0 0 1 2-2h13 M16 13h5v5h-5a2.5 2.5 0 0 1 0-5Z',links:'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',ib:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12h6',support:'M3 14v-3a9 9 0 0 1 18 0v3 M3 14h4v7H5a2 2 0 0 1-2-2v-5Z M17 14h4v5a2 2 0 0 1-2 2h-2v-7Z',contract:'M6 2h9l5 5v15H6V2Z M14 2v6h6 M9 13h8 M9 17h8',settings:'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',trophy:'M8 21h8 M12 17v4 M7 3h10v7a5 5 0 0 1-10 0V3Z M7 5H3v3a4 4 0 0 0 4 4 M17 5h4v3a4 4 0 0 1-4 4',plan:'M12 2v20 M2 12h20 M5 5l14 14 M19 5L5 19'};
 const titles={dashboard:['لوحة الشريك','إحصائياتك، عمولاتك، وفريقك في مكان واحد'],royal:['الصندوق الملكي','مكافآت Royal Pool حسب الاستحقاق الفعلي'],marketing:['مركز التسويق الذكي','أدوات التسويق والمحتوى والحملات'],team:['هيكلة فريقي','متابعة أعضاء الفريق ومبيعاتهم'],ranks:['الرتب والحوافز','تقدّمك والمكافآت المستحقة'],commissions:['العمولات والسحب','سجل العمولات وطلبات السحب'],links:['روابطي والتسويق','روابط الإحالة والمواد التسويقية'],ib:['طلب IB','التقديم والمتابعة مع وسيط التداول'],support:['دعم الشركاء','مساعدة ومتابعة طلباتك'],contract:['عقد الشراكة','الشروط والأحكام المعتمدة'],settings:['إعدادات الشركاء','إدارة بيانات الشريك'],trophy:['المتصدرون','ترتيب الشركاء'],plan:['خطة الأرباح','تفاصيل نظام المكافآت والعمولات']};
@@ -861,10 +871,12 @@ if(stage.dataset.section!==k){stage.dataset.section=k;stage.innerHTML='<div><div
 }
 let queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refresh()})}new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',schedule);window.addEventListener('hashchange',schedule);schedule();
 })();
-</script>
+
+});</script>
 
 
-<script id="vx-partner-2026-fixes-js">
+<script id="vx-partner-2026-fixes-js">document.addEventListener("DOMContentLoaded",function(){
+
 (function(){'use strict';
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function rpc(name,args){
@@ -934,11 +946,13 @@ let queued=false;function schedule(){if(queued)return;queued=true;requestAnimati
  const obs=new MutationObserver(()=>{if(location.hash.startsWith('#partners/ib')&&!document.getElementById('vxIbExisting'))setTimeout(render,80)});
  document.addEventListener('DOMContentLoaded',()=>{obs.observe(document.body,{childList:true,subtree:true});setTimeout(render,500)});
 })();
-</script>
+
+});</script>
 
 
 <!-- VEXORA IB AUTO ROUTING: install vexora_ib_auto_redirect.sql before deployment. -->
-<script id="vx-ib-auto-routing">
+<script id="vx-ib-auto-routing">document.addEventListener("DOMContentLoaded",function(){
+
 (function(){'use strict';
  const DEFAULT='https://myaccount.infinox.com/ar/links/go/9935360';
  const KEY='vx_partner_code_attribution';
@@ -979,7 +993,8 @@ let queued=false;function schedule(){if(queued)return;queued=true;requestAnimati
    }
  },true);
 })();
-</script>
+
+});</script>
 <script src="multi-broker.js" defer></script>
 <script src="partners/portal-gold.js" defer></script>
 <script src="site/vexora-site.js" defer></script>

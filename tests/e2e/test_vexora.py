@@ -22,21 +22,7 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 
-@pytest.fixture(scope="session")
-def base():
-    socketserver.ThreadingTCPServer.allow_reuse_address = True
-    srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=ROOT))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{srv.server_address[1]}/"
-    srv.shutdown()
-
-
-@pytest.fixture(scope="session", params=BROWSERS)
-def browser(request):
-    with sync_playwright() as p:
-        b = getattr(p, request.param).launch()
-        yield b
-        b.close()
+# fixtures `base` and `browser` live in conftest.py (shared by all test modules)
 
 
 class Mock:

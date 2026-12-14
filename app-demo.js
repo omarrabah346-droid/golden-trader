@@ -512,7 +512,7 @@ function demoBackend(){
     async aiStatus(){const d=get(),me=d.profiles[d.session]||{},adm=me.role==="admin",g=(d.grants||[]).find(x=>x.uid===d.session&&x.kind==="ai"&&new Date(x.expires_at)>new Date());
       const used=Object.keys(d.ai||{}).filter(k=>+k>Date.now()-864e5&&(d.aiu||{})[k]===d.session).length,c=d.config||{};
       return{member:adm||me.status==="approved",sub:adm||!!g,until:g?g.expires_at:null,pending:false,used,limit:(adm||g)?+(c.ai_daily||30):+(c.ai_free||1),price:(d.info||{}).price_ai||"10",currency:"$"}},
-    async grant(uid,what,cid,days){const d=get();(d.grants=d.grants||[]).unshift({id:Date.now(),uid,kind:what==="all"?"monthly":what==="ai"?"ai":"course",course_id:cid,expires_at:what!=="course"?new Date(Date.now()+(days||3650)*864e5).toISOString():null});put()},
+    async grant(uid,what,cid,days){const d=get();(d.grants=d.grants||[]).unshift({id:Date.now(),uid,kind:what==="all"?"monthly":what==="ai"?"ai":what==="vip"?"vip":"course",course_id:cid,expires_at:what!=="course"?new Date(Date.now()+(days||3650)*864e5).toISOString():null});put()},
     async revoke(pid){const d=get();d.grants=(d.grants||[]).filter(g=>g.id!==pid);put()},
   };
 }

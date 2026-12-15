@@ -93,7 +93,10 @@ await t("بعد التراجع السلوك القديم رجع فعلاً (تع
   assert.match((await q(`select public.copier_pull_txt($1,$2,'{"server":"INFINOX","balance":1000,"demo":true}') r`, [TOK, ACC]))[0].r, /SIG\|U~1\|/);
 });
 await t("الاسترجاع الطارئ من النسخة الاحتياطية يرجّع البيانات مطابقة حرفياً", async () => {
+  await db.exec(`update public.config set value = 'changed-after-backup' where key = 'copier_live'; insert into public.config (key, value) values ('copier_new_after_backup', 'x')`);
+  const cp0 = await q(`select key, value from public.config where key like 'copier%' or key like 'cp\\_%' order by 1`);
   await db.exec(M("20261215_99_restore_from_backup.sql"));
+  assert.deepEqual(await q(`select key, value from public.config where key like 'copier%' or key like 'cp\\_%' order by 1`), cp0);   // إعدادات الناسخ ما تنلمس
   assert.equal(await dataHash(), D0); assert.equal(await evCount(), E0);
   assert.equal((await q(`select count(*)::int c from public.signals`))[0].c, N0);
   assert.equal((await q(`select count(*)::int c from public.config where key = 'tracker_mode'`))[0].c, 0);

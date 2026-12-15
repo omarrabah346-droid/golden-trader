@@ -18,12 +18,13 @@ const COST = { "XAU/USD": { spread: 0.27, slip: 0.10, comm: 0.07 }, "BTC/USD": {
 const totalCost = COST.spread + 2 * COST.slip + COST.comm;
 const cfg = { qf_min_rr: "1.5", qf_max_age_bars: "3", qf_max_active: "4", qf_spread: JSON.stringify({ [SYM]: COST.spread }) };
 const cs = fs.readFileSync(CSV, "utf8").trim().split("\n").map(l => l.split(",").map(Number)).filter(r => r.length >= 5 && isFinite(r[0]))
-  .map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }));
+  .map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4], sp: r.length > 5 && isFinite(r[5]) && r[5] > 0 ? r[5] : null }));
+const dataSpread = cs.filter(c => c.sp != null).length > cs.length * 0.5;   // سبريد البروكر الفعلي من ملف MT5 إذا متوفر
 const W = +(process.env.VX_WINDOW || 1000), trades = []; let active = null, ambiguous = 0, gen = 0, rej = {};
 const t0 = Date.now();
 for (let i = W; i < cs.length; i++) {
   const win = cs.slice(i - W + 1, i + 1);                       // آخر 1000 شمعة مكتملة لحظة إغلاق الشمعة i
-  if (active) { const tr = C.track(active.plan, cs.slice(0, i + 1), { spread: totalCost }); if (tr.state === "closed" || tr.state === "expired") { active = null; } else continue; }
+  if (active) { const tr = C.track(active.plan, cs.slice(0, i + 1), { spread: active.cost }); if (tr.state === "closed" || tr.state === "expired") { active = null; } else continue; }
   const gs = E.newSignals(sym, win, TF).filter(g => g.time === cs[i].time);
   for (const g of gs) {
     gen++;
@@ -32,15 +33,16 @@ for (let i = W; i < cs.length; i++) {
     const q = E.qualityCheck(g, sym, win, TF, cfg, []); Date.now = realNow;
     if (!q.ok) { for (const w of q.why) { const k = w.replace(/[0-9.()%]+/g, "#"); rej[k] = (rej[k] || 0) + 1; } continue; }
     const p = g.plan, plan = { side: g.d > 0 ? "buy" : "sell", order_type: p.type, entry: p.entry, sl: p.sl, tp1: p.tps[0].p, tp2: p.tps[1].p, tp3: p.tps[2].p, sig_time: g.time, tfSec: T };
-    active = { plan, g };
-    const full = C.track(plan, cs, { spread: totalCost }), gross = C.track(plan, cs, { spread: 0 });
+    const cost = (dataSpread && cs[i].sp != null ? cs[i].sp : COST.spread) + 2 * COST.slip + COST.comm;   // السبريد لحظة الإشارة + انزلاق دخول وخروج + عمولة
+    const full = C.track(plan, cs, { spread: cost }), gross = C.track(plan, cs, { spread: 0 });
     // غموض الشمعة الواحدة: شمعة الخروج لمست الوقف وهدف تالي؟ نحسب أفضل حالة كحد أعلى
     let amb = false;
     if (full.state === "closed" && (full.reason === "sl" || full.reason === "be")) {
       const b = cs.find(c => c.time === full.exitTime), nextTp = [plan.tp1, plan.tp2, plan.tp3][full.best];
       if (b && nextTp != null && (plan.side === "buy" ? b.high >= nextTp : b.low <= nextTp)) { amb = true; ambiguous++; }
     }
-    trades.push({ t: g.time, side: plan.side, type: plan.order_type, state: full.state, reason: full.reason, best: full.best, r: full.r, rGross: gross.r, amb, riskPx: Math.abs(p.entry - p.sl) });
+    active = { plan, g, cost };
+    trades.push({ t: g.time, cost: +cost.toFixed(5), side: plan.side, type: plan.order_type, state: full.state, reason: full.reason, best: full.best, r: full.r, rGross: gross.r, amb, riskPx: Math.abs(p.entry - p.sl) });
   }
   if (i % 5000 === 0) console.error(SYM, TF, i, "/", cs.length, trades.length, "trades", Math.round((Date.now() - t0) / 1000) + "s");
 }
@@ -54,7 +56,7 @@ const folds = [0, 1, 2, 3].map(k => { const a = closed.filter(x => x.t >= q4(k) 
 const half = [closed.filter(x => x.t < q4(2)), closed.filter(x => x.t >= q4(2))].map(a => M(a.map(x => x.r)));
 const optimistic = M(closed.map(x => x.amb ? null : x.r).filter(x => x != null));
 const res = { sym: SYM, tf: TF, bars: cs.length, from: new Date(cs[0].time * 1000).toISOString(), to: new Date(cs.at(-1).time * 1000).toISOString(),
-  costs: { ...COST, totalPerTradePx: +totalCost.toFixed(4) }, generated: gen, rejectedByQuality: rej, trades: trades.length,
+  costs: { ...COST, spreadSource: dataSpread ? "broker data (per bar)" : "config qf_spread", medianCostPerTradePx: trades.length ? +trades.map(x => x.cost).sort((a, b) => a - b)[Math.floor(trades.length / 2)].toFixed(4) : null }, generated: gen, rejectedByQuality: rej, trades: trades.length,
   expired: trades.filter(x => x.state === "expired").length, open: trades.filter(x => x.state === "open" || x.state === "pending").length,
   net: M(closed.map(x => x.r)), gross: M(trades.filter(x => x.rGross != null).map(x => x.rGross)),
   byType: { market: M(closed.filter(x => x.type === "market").map(x => x.r)), limit: M(closed.filter(x => x.type === "limit").map(x => x.r)) },

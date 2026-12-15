@@ -10,8 +10,9 @@
 --  (4) طازجة: خلال 30 دقيقة من لحظة النشر (published_at)، مو من وقت الشمعة.
 --      المحرك الجديد ينشر بعد إغلاق الشمعة، فشرط sig_time القديم كان راح يمنع كل توصيات H1.
 --  (5) المستويات = المستويات المنشورة (vx_pub_levels)، حتى لو صار تعديل
---  (6) منع التكرار: تسليم وحدة لكل حساب وتوصية، وإعادة تسليم بس إذا الـ EA ما أكد خلال دقيقتين
---      (حماية من انقطاع الاتصال)، وبحد أقصى 3 مرات. هذا غير الفهرس الفريد الموجود على أحداث open/skip.
+--  (6) منع تكرار التنفيذ: كل توصية تنسلّم لكل حساب **مرة وحدة**. إذا ضاع تأكيد الاستلام (الـ EA فتح الصفقة بس التقرير ما وصل)
+--      ما تنعاد أبداً، فما يصير تنفيذ مكرر. تنعاد بس إذا الـ EA نفسه بلّغ عن خطأ (kind = 'error') بعد آخر تسليم، وبحد أقصى 3 مرات.
+--      الأفضلية للأمان: صفقة فائتة أهون من صفقة حقيقية مكررة. التسليمات بدون تأكيد تبين بالاستعلام بآخر الملف.
 --  (7) إدارة الصفقات المفتوحة ما تتأثر: cmd و run و max_open و left_today وتقارير copier_report كما هي.
 
 begin;
@@ -74,7 +75,8 @@ begin
         and ((L->>'src') = 'all' or coalesce(g.pct, 0) >= (L->>'min_pct')::numeric)
         and not exists (select 1 from public.copier_events e where e.account = a.account and e.signal_id = g.id and e.kind in ('open','skip'))
         and not exists (select 1 from public.copier_deliveries d where d.account = a.account and d.signal_id = g.id   -- (6)
-                        and (d.last_at > now() - interval '2 minutes' or d.n >= 3))
+                        and (d.n >= 3 or not exists (select 1 from public.copier_events x where x.account = a.account and x.signal_id = g.id
+                                                     and x.kind = 'error' and x.at > d.last_at)))
       order by g.sig_time
       for update of g skip locked                                                         -- سحبين بنفس اللحظة ما ياخذون نفس التوصية
     ), upd as (
@@ -94,3 +96,8 @@ begin
 end $function$;
 
 commit;
+
+-- مراقبة (قراءة فقط): تسليمات ما انأكدت خلال 5 دقائق
+-- select d.account, d.signal_id, d.n, d.first_at from public.copier_deliveries d
+-- where d.first_at < now() - interval '5 minutes'
+--   and not exists (select 1 from public.copier_events e where e.account = d.account and e.signal_id = d.signal_id and e.kind in ('open','skip','error'));

@@ -10,6 +10,14 @@
 
 begin;
 
+-- ===== حفظ التعريفات الحية قبل استبدالها (حتى يكون التراجع حرفياً) =====
+create table if not exists public.vx_migration_backup (mig text not null, obj text not null, def text not null, at timestamptz not null default now(), primary key (mig, obj));
+alter table public.vx_migration_backup enable row level security;
+revoke all on public.vx_migration_backup from anon, authenticated;
+insert into public.vx_migration_backup (mig, obj, def)
+  values ('20261215_01', 'vx_sig_r', pg_get_functiondef('public.vx_sig_r(public.signals)'::regprocedure))
+  on conflict (mig, obj) do nothing;
+
 -- ===== أعمدة النتيجة الصادقة =====
 alter table public.signals add column if not exists r_net numeric;          -- النتيجة بوحدة المخاطرة بعد السبريد (للمسكّرة فقط)
 alter table public.signals add column if not exists r_open numeric;         -- غير محققة للمفتوحة (للعرض فقط)

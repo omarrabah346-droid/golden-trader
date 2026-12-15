@@ -90,16 +90,34 @@ await t("منع التكرار: سحبين ورا بعض ما يسلّمون ن�
   const db = await fresh(true); await sig(db, { id: "P", pubMin: 1 });
   assert.deepEqual(ids(await pull(db)), ["P"]); assert.deepEqual(ids(await pull(db)), []); assert.deepEqual(ids(await pull(db)), []);
 });
-await t("انقطاع الاتصال: الـ EA ما أكد، تنعاد بعد دقيقتين، وبحد أقصى 3 مرات", async () => {
+await t("ضياع تأكيد الاستلام: الـ EA فتح والتقرير ضاع، بعد إعادة الاتصال ما تنعاد (ما أكو تنفيذ مكرر)", async () => {
+  const db = await fresh(true); await sig(db, { id: "P", pubMin: 1 });
+  assert.deepEqual(ids(await pull(db)), ["P"]);                                  // تسلّمت، والـ EA فتح، بس التقرير ما وصل
+  await db.exec(`update public.copier_deliveries set last_at = now() - interval '10 minutes', first_at = now() - interval '10 minutes'`);
+  assert.deepEqual(ids(await pull(db)), []);                                     // إعادة الاتصال: ما تنعاد
+  const ev = [{ kind: "open", signal_id: "P", ticket: "7001", sym: "XAUUSD", side: "buy", lot: 0.01, price: 4000 }];
+  assert.equal((await report(db, ev))[0].n, 1); assert.equal((await report(db, ev))[0].n, 0);   // التقرير المتأخر ينسجل مرة وحدة
+  assert.equal((await q(db, `select count(*)::int c from public.copier_events where kind = 'open'`))[0].c, 1);
+});
+await t("انقطاع قبل الاستلام + الـ EA بلّغ خطأ: تنعاد بعد الخطأ فقط، وبحد أقصى 3 مرات", async () => {
   const db = await fresh(true); await sig(db, { id: "P", pubMin: 1 });
   assert.deepEqual(ids(await pull(db)), ["P"]);
+  assert.deepEqual(ids(await pull(db)), []);                                     // بدون خطأ: ما تنعاد
   for (let k = 2; k <= 3; k++) {
-    await db.exec(`update public.copier_deliveries set last_at = now() - interval '3 minutes'`);
+    await report(db, [{ kind: "error", signal_id: "P", reason: "انقطع الاتصال بالسيرفر " + k }]);
     assert.deepEqual(ids(await pull(db)), ["P"], "إعادة " + k);
   }
-  await db.exec(`update public.copier_deliveries set last_at = now() - interval '3 minutes'`);
+  await report(db, [{ kind: "error", signal_id: "P", reason: "خطأ رابع" }]);
   assert.deepEqual(ids(await pull(db)), []);
   assert.equal((await q(db, `select n from public.copier_deliveries`))[0].n, 3);
+});
+await t("انقطاع طويل: التوصية تغيّرت أثناء الانقطاع (تحقق هدف أو انسكرت أو قدمت) فما تنسلّم عند الرجوع", async () => {
+  const db = await fresh(true);
+  await sig(db, { id: "A", pubMin: 1, best: 1, status: "open" });
+  await sig(db, { id: "B", pubMin: 1, status: "loss" });
+  await sig(db, { id: "C", pubMin: 40 });
+  await sig(db, { id: "D", pubMin: 3 });
+  assert.deepEqual(ids(await pull(db)), ["D"]);
 });
 await t("بعد تأكيد الفتح ما تنعاد أبداً، وتكرار التقرير ما يكرر الحدث", async () => {
   const db = await fresh(true); await sig(db, { id: "P", pubMin: 1 });

@@ -712,7 +712,7 @@ export async function runOnce(opts = {}) {
   } finally { await setCfg("engine_lock", "").catch(() => {}); }
 }
  
-export { simulate, SYMS, TFS, sigText, updText, updText2, sumText2, scanSym, newSignals };
+export { simulate, SYMS, TFS, sigText, updText, updText2, sumText2, scanSym, newSignals, qualityCheck };
  
 if (typeof Deno !== "undefined" && Deno.serve && !Deno.env.get("ENGINE_TEST")) {
   Deno.serve(async req => {

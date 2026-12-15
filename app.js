@@ -1761,19 +1761,27 @@ async function loadRecord(force){
   const cta=$("rcCta");cta.hidden=!ME.locked;if(ME.locked)cta.innerHTML=`<span>هذي التوصيات توصل لأعضاء القناة أول بأول. انضم للبروكر من رابطنا حتى تتفعّل عندك المنصة والقناة.</span><a class="btn primary" href="${esc(CONFIG.BROKER_LINK)}" target="_blank" rel="noopener" style="text-decoration:none">افتح حسابك مع INFINOX</a>`;
   renderRecord();
 }
+function vxRecordRow(r){
+  const label=String(r.status_label||"");
+  if(r.status==="pending"||r.status==="open"||/مفتوح|بانتظار التفعيل|\b(open|pending)\b/i.test(label)){
+    return {...r,status:r.status==="pending"?"pending":"open",pips:null};
+  }
+  const p=typeof r.pips==="number"?r.pips:typeof r.pips==="string"&&r.pips.trim()?Number(r.pips):NaN;
+  return {...r,pips:Number.isFinite(p)?p:null};
+}
 function rcStats(list){const t={n:list.length,win:0,loss:0,open:0,pips:0};
   list.forEach(r=>{if(r.status==="win")t.win++;else if(r.status==="loss")t.loss++;else if(r.status==="open"||r.status==="pending")t.open++;if(r.pips!=null&&(r.status==="win"||r.status==="loss"))t.pips+=r.pips});
   t.rate=t.win+t.loss?Math.round(t.win/(t.win+t.loss)*100):null;return t}
 function renderRecord(){
   const since=RC.d?Date.now()-RC.d*864e5:0;
-  const list=RC.rows.filter(r=>r.status!=="expired"&&new Date(r.sig_time)>=since&&(!RC.sym||r.sym===RC.sym));
-  const t=rcStats(list),sg=v=>(v>0?"+":"")+v;
-  $("rcK").innerHTML=[["نسبة النجاح",t.rate==null?"—":t.rate+"%",t.rate==null?"":t.rate>=50?"up":"down"],["صافي النقاط",sg(t.pips),t.pips>0?"up":t.pips<0?"down":""],
-    ["صفقات رابحة",t.win,"up"],["صفقات خاسرة",t.loss,"down"],["مفتوحة الآن",t.open,"gold"],["كل التوصيات",t.n,""]]
+  const list=RC.rows.map(vxRecordRow).filter(r=>r.status!=="expired"&&new Date(r.sig_time)>=since&&(!RC.sym||r.sym===RC.sym));
+  const mixed=new Set(list.map(r=>r.sym)).size>1, t=rcStats(list),sg=v=>(v>0?"+":"")+v;
+  $("rcK").innerHTML=[["نسبة النجاح",t.rate==null?"—":t.rate+"%",t.rate==null?"":t.rate>=50?"up":"down"],["نقاط السجل",mixed?"حسب السوق":sg(t.pips),mixed?"":t.pips>0?"up":t.pips<0?"down":""],
+    ["صفقات رابحة",t.win,"up"],["صفقات خاسرة",t.loss,"down"],["مفتوحة أو معلّقة",t.open,"gold"],["إجمالي المعروض",t.n,""]]
     .map(([l,v,c])=>`<div class="kp"><span>${l}</span><b class="${c}">${v}</b></div>`).join("");
   // منحنى النقاط التراكمي للصفقات المسكّرة
-  const closed=list.filter(r=>(r.status==="win"||r.status==="loss")&&r.pips!=null).sort((a,b)=>a.sig_time<b.sig_time?-1:1);
-  if(closed.length<2)$("rcCurve").innerHTML=`<div class="rc-empty">${closed.length?"يحتاج صفقتين مسكّرات على الأقل حتى يطلع المنحنى.":"لسه ما أكو صفقات مسكّرة بهذي الفترة."}</div>`;
+  const closed=(mixed?[]:list).filter(r=>(r.status==="win"||r.status==="loss")&&r.pips!=null).sort((a,b)=>a.sig_time<b.sig_time?-1:1);
+  if(mixed)$("rcCurve").textContent="اختر سوقاً واحداً لعرض منحنى النقاط";else if(closed.length<2)$("rcCurve").innerHTML=`<div class="rc-empty">${closed.length?"يحتاج صفقتين مسكّرات على الأقل حتى يطلع المنحنى.":"لسه ما أكو صفقات مسكّرة بهذي الفترة."}</div>`;
   else{let c=0;const pts=[0,...closed.map(r=>c+=r.pips)],W=600,Hh=220,p=14,mn=Math.min(0,...pts),mx=Math.max(0,...pts),rg=mx-mn||1;
     const X=i=>p+i*(W-2*p)/(pts.length-1),Y=v=>Hh-p-(v-mn)*(Hh-2*p)/rg,d=pts.map((v,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(""),end=pts.at(-1),col=end>=0?"var(--buy)":"var(--sell)";
     $("rcCurve").innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="منحنى النقاط"><line x1="${p}" x2="${W-p}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-dasharray="4 4"/><path d="${d}L${X(pts.length-1)},${Y(0)}L${X(0)},${Y(0)}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><div class="label" style="font-size:12px;display:flex;justify-content:space-between"><span>${closed.length} صفقة مسكّرة</span><b class="${end>=0?"up":"down"}">${sg(end)} نقطة</b></div>`}
@@ -1839,20 +1847,21 @@ const V2={
     catch(e){o.innerHTML=`<div class="v2-warn">${esc(String(e.message||e).replace(/^AI_FREE_LIMIT:\s*/,""))}</div>`}},
   // --- مركز الأداء ---
   perf(list){const el=$("v2Perf");if(!el)return;
+    if(new Set(list.map(r=>r.sym)).size>1){el.textContent="اختر سوقاً واحداً لعرض معامل الربح والتراجع. النتائج حسب سجل التوصيات وليست أرباح حساب فعلي.";return;}
     const cl=list.filter(r=>(r.status==="win"||r.status==="loss")&&r.pips!=null).sort((a,b)=>a.sig_time<b.sig_time?-1:1);
     const gw=cl.filter(r=>r.pips>0).reduce((s,r)=>s+r.pips,0),gl=-cl.filter(r=>r.pips<0).reduce((s,r)=>s+r.pips,0);
     let c=0,pk=0,dd=0;cl.forEach(r=>{c+=r.pips;pk=Math.max(pk,c);dd=Math.max(dd,pk-c)});
-    const rrs=list.map(r=>{const k=Math.abs(r.entry-r.sl);return k&&r.tp2!=null?Math.abs(r.tp2-r.entry)/k:null}).filter(x=>x&&isFinite(x));
+    const rrs=cl.map(r=>{const k=Math.abs(r.entry-r.sl);return k&&r.tp2!=null?Math.abs(r.tp2-r.entry)/k:null}).filter(x=>x&&isFinite(x));
     const W=cl.filter(r=>r.pips>0),L=cl.filter(r=>r.pips<=0),avg=a=>a.length?Math.round(a.reduce((s,r)=>s+r.pips,0)/a.length):0;
     const per=k=>{const g={};cl.forEach(r=>{const d=new Date(r.sig_time);let key=d.toISOString().slice(0,10);if(k==="w"){const x=new Date(d);x.setUTCDate(x.getUTCDate()-x.getUTCDay());key=x.toISOString().slice(0,10)}if(k==="m")key=key.slice(0,7);(g[key]=g[key]||[]).push(r)});
       return Object.keys(g).sort().reverse().slice(0,8).map(key=>{const a=g[key],w=a.filter(r=>r.pips>0).length,p=a.reduce((s,r)=>s+r.pips,0);return`<tr><td class="num">${key}</td><td class="num">${a.length}</td><td class="num">${Math.round(w/a.length*100)}%</td><td class="num ${p>0?"up":p<0?"down":""}">${p>0?"+":""}${p}</td></tr>`}).join("")};
     V2.pk=V2.pk||"w";
     el.innerHTML=`<div class="v2-h"><h3>🏛 مركز الأداء</h3><div class="rc-per" id="v2PerK"><button type="button" data-k="d"${V2.pk==="d"?' class="on"':""}>يومي</button><button type="button" data-k="w"${V2.pk==="w"?' class="on"':""}>أسبوعي</button><button type="button" data-k="m"${V2.pk==="m"?' class="on"':""}>شهري</button></div></div>
-      <div class="v2-g">${[["معامل الربح (PF)",gl?(gw/gl).toFixed(2):cl.length?"∞":"—"],["أكبر تراجع",dd?"-"+dd+" نقطة":"0"],["متوسط العائد/المخاطرة",rrs.length?"1:"+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):"—"],
-        ["صافي بعد السبريد (تقديري)",cl.length?(()=>{const n=cl.reduce((s,r)=>s+r.pips-(SPR[r.sym]||0),0);return(n>0?"+":"")+Math.round(n)+" نقطة"})():"—"],["متوسط الربح",W.length?"+"+avg(W):"—"],["متوسط الخسارة",L.length?avg(L):"—"],["حجم العينة",cl.length+" صفقة مسكّرة"]].map(([a,b])=>`<div class="v2-t"><span>${a}</span><b class="num">${b}</b></div>`).join("")}</div>
+      <div class="v2-g">${[["معامل الربح (PF)",gl?(gw/gl).toFixed(2):cl.length?"∞":"—"],["أكبر تراجع",dd?"-"+dd+" نقطة":"0"],["المستهدف للهدف الثاني / المخاطرة",rrs.length?"1:"+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):"—"],
+        ["صافي بعد السبريد (تقديري)",cl.length&&cl.every(r=>Object.hasOwn(SPR,r.sym))?(()=>{const n=cl.reduce((s,r)=>s+r.pips-(SPR[r.sym]||0),0);return(n>0?"+":"")+Math.round(n)+" نقطة"})():"—"],["متوسط الربح",W.length?"+"+avg(W):"—"],["متوسط الخسارة",L.length?avg(L):"—"],["حجم العينة",cl.length+" صفقة مسكّرة"]].map(([a,b])=>`<div class="v2-t"><span>${a}</span><b class="num">${b}</b></div>`).join("")}</div>
       ${cl.length<30?`<div class="v2-warn">⚠️ العينة صغيرة (${cl.length} صفقة). الأرقام تصير موثوقة أكثر بعد 30 صفقة مسكّرة على الأقل.</div>`:""}
       ${cl.length?`<table class="v2-tbl" style="margin-top:12px"><thead><tr><th>الفترة</th><th>صفقات</th><th>النجاح</th><th>نقاط</th></tr></thead><tbody>${per(V2.pk)}</tbody></table>`:""}
-      <p class="v2-note">💸 كل الصفقات الخاسرة محسوبة. «صافي بعد السبريد» يطرح سبريد تقديري لكل صفقة (الذهب 2.7 نقطة، اليورو 1.2، الباوند 1.6، الين 1.6)، وما يشمل العمولة أو الانزلاق السعري.</p><p class="v2-note">📌 هذا الأداء الحقيقي (Live) للتوصيات اللي انرسلت فعلاً للقناة، مسجّل من السيرفر ومحفوظ بسجل تدقيق ما ينعدل. الاختبار الرجعي (Backtest) موجود بصفحة التحليل التفصيلي ومنفصل عنه. اضغط على أي توصية بالجدول حتى تشوف تفاصيلها وسجل تعديلاتها.</p>`;
+      <p class="v2-note">النقاط وفق تصنيف السجل وقد تعكس أعلى هدف لُمِس. لا تثبت أرباحاً محققة. السبريد تقديري عند توفره ولا يشمل العمولة والانزلاق. ترتيب النتائج حسب وقت الإشارة.</p>`;
     $("v2PerK").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;V2.pk=b.dataset.k;V2.perf(list)}},
   // --- تفاصيل التوصية ---
   async sig(id){const r=(RC.rows||[]).find(x=>x.id===id)||(V2.last||[]).find(x=>x.id===id);if(!r)return;

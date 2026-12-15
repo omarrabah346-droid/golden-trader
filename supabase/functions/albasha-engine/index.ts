@@ -582,7 +582,11 @@ export async function runOnce(opts = {}) {
   let tfMap = {}; try { tfMap = JSON.parse(cfg.scan_tf_map || "{}") || {}; } catch (_) { tfMap = {}; }
   const tfOf = s => TFS[tfMap[s]] ? tfMap[s] : tf;
   const slotOn = Math.floor(new Date().getUTCMinutes() / 5) % 3 === 0;
-  const due = t => opts.force || t === "M5" || slotOn;
+  // فرع التحقيق: scan_cadence = "bar" يجيب الأسعار بس لما تسكر شمعة جديدة للفريم (فرصتين بعد كل إغلاق، لو فشلت الأولى).
+  // الذهب والبيتكوين على H1 = ~130 طلب باليوم بدل ~460 (حد Twelve Data المجاني 800). الافتراضي بدون تغيير.
+  const mNow = new Date().getUTCMinutes(), hNow = new Date().getUTCHours();
+  const onBar = t => t === "M5" || (t === "M15" && mNow % 15 < 10) || (t === "H1" && mNow < 10) || (t === "H4" && hNow % 4 === 0 && mNow < 10) || (t === "D1" && hNow === 0 && mNow < 10);
+  const due = t => opts.force || (cfg.scan_cadence === "bar" ? onBar(t) : (t === "M5" || slotOn));
   const RPM = Math.max(8, Math.min(600, parseInt(cfg.td_rpm) || 8));
   GAP = Math.ceil(60000 / RPM) + 150;
   const allSyms = String(cfg.scan_syms || "XAU/USD,EUR/USD,GBP/USD,USD/JPY").split(/[\s,]+/).map(s => SYMS.find(x => x.s === s)).filter(Boolean);

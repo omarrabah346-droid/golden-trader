@@ -1,0 +1,92 @@
+{
+ "break_retest|delay=0m": {
+  "n": 279,
+  "rate": 66.3,
+  "total": 122.87,
+  "exp": 0.4404,
+  "pf": 2.284,
+  "maxDD": 5.79,
+  "maxLossRun": 4,
+  "t": 6.14
+ },
+ "break_retest|delay=5m": {
+  "n": 260,
+  "rate": 67.7,
+  "total": 121.82,
+  "exp": 0.4685,
+  "pf": 2.426,
+  "maxDD": 5.01,
+  "maxLossRun": 4,
+  "t": 6.34
+ },
+ "break_retest|delay=15m": {
+  "n": 261,
+  "rate": 66.7,
+  "total": 116.24,
+  "exp": 0.4454,
+  "pf": 2.312,
+  "maxDD": 8.53,
+  "maxLossRun": 4,
+  "t": 6.0
+ },
+ "supply_demand|delay=0m": {
+  "n": 311,
+  "rate": 63.0,
+  "total": 127.6,
+  "exp": 0.4103,
+  "pf": 2.091,
+  "maxDD": 6.82,
+  "maxLossRun": 5,
+  "t": 5.81
+ },
+ "supply_demand|delay=5m": {
+  "n": 312,
+  "rate": 64.1,
+  "total": 133.99,
+  "exp": 0.4295,
+  "pf": 2.177,
+  "maxDD": 6.83,
+  "maxLossRun": 5,
+  "t": 6.14
+ },
+ "supply_demand|delay=15m": {
+  "n": 300,
+  "rate": 63.7,
+  "total": 126.76,
+  "exp": 0.4225,
+  "pf": 2.147,
+  "maxDD": 5.5,
+  "maxLossRun": 5,
+  "t": 5.89
+ },
+ "sweep|delay=0m": {
+  "n": 218,
+  "rate": 72.0,
+  "total": 103.88,
+  "exp": 0.4765,
+  "pf": 2.675,
+  "maxDD": 6.75,
+  "maxLossRun": 5,
+  "t": 6.2
+ },
+ "sweep|delay=5m": {
+  "n": 222,
+  "rate": 73.0,
+  "total": 102.75,
+  "exp": 0.4629,
+  "pf": 2.683,
+  "maxDD": 8.11,
+  "maxLossRun": 5,
+  "t": 6.2
+ },
+ "sweep|delay=15m": {
+  "n": 217,
+  "rate": 71.9,
+  "total": 105.79,
+  "exp": 0.4875,
+  "pf": 2.709,
+  "maxDD": 7.11,
+  "maxLossRun": 4,
+  "t": 6.34
+ }
+}

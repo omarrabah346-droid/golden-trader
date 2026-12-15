@@ -674,7 +674,7 @@ html[dir=ltr] :is(.content th,.opt,.tbl th,.steps,th,td,.umenu button,.gate-bran
     <div class="rc-two"><div class="panel"><h3>📈 منحنى النتيجة (R)</h3><div id="rcCurve" class="rc-curve"></div></div>
       <div class="panel"><h3>حسب السوق</h3><div id="rcBy"></div></div></div>
     <div class="panel"><h3>كل التوصيات</h3><div class="rc-tw"><table class="rc-t"><thead><tr><th>الوقت</th><th>السوق</th><th>النوع</th><th>الدخول</th><th>الوقف</th><th>الأهداف</th><th>النتيجة</th><th>R · نقاط</th></tr></thead><tbody id="rcRows"></tbody></table></div>
-      <p class="label" style="font-size:12px;margin:10px 0 0">⚠️ الأداء السابق ما يضمن النتائج الجاية. النقاط محسوبة من الدخول لآخر هدف تحقق أو للوقف. تحليل آلي، وليس نصيحة استثمارية.</p></div>
+      <p class="label" style="font-size:12px;margin:10px 0 0">⚠️ الأداء السابق ما يضمن النتائج الجاية. R = النتيجة بوحدة المخاطرة بعد السبريد (ثلث عند كل هدف والوقف للدخول بعد الهدف 1)، و≈ تعني تقديري من السجل القديم. المفتوحة ما تنحسب. تحليل آلي، وليس نصيحة استثمارية.</p></div>
   </section>
   <section id="rewardsView" hidden style="display:grid;gap:12px">
     <div class="panel rw-hero"><h2>🎁 الهدايا والمسابقات</h2><p class="label" style="margin:6px 0 0;font-size:14px">ادعُ أصدقاءك للمنصة والبروكر، اجمع نقاط، واربح كورسات واشتراكات مجانية.</p></div>
@@ -783,7 +783,7 @@ html[dir=ltr] :is(.content th,.opt,.tbl th,.steps,th,td,.umenu button,.gate-bran
 <!-- أداء: السكربتات الأساسية صارت defer (بنفس الترتيب) حتى تنرسم واجهة الدخول قبل تنفيذها. السكربتات المضمّنة التالية تنتظر DOMContentLoaded -->
 <script src="vx-supabase.js" defer></script>
 <script>/* وضع Demo فقط (خارج albashafx.com): ملف app-demo.js يتحمّل بنفس ترتيب defer؛ app.js يستخدمه فقط إذا Supabase غير متاح */if(!/(^|\.)albashafx\.com$/.test(location.hostname))document.write('<script src="app-demo.js?v=f02e0168db" defer><\/script>')</script>
-<script type="module" src="engine-core/vx-core-loader.js?v=b1c93d2df9"></script><script src="app.js?v=d568698593" defer></script><script src="vx-menu.js?v=19871b56d1" defer></script><script src="vx-ads.js?v=7a319c6cd1" defer></script><script src="campaign.js?v=a95351bd2e" defer></script>
+<script type="module" src="engine-core/vx-core-loader.js?v=b1c93d2df9"></script><script src="app.js?v=d5425aaf16" defer></script><script src="vx-menu.js?v=19871b56d1" defer></script><script src="vx-ads.js?v=7a319c6cd1" defer></script><script src="campaign.js?v=a95351bd2e" defer></script>
 <script>document.addEventListener("DOMContentLoaded",function(){
 
 (function(){var pg=/app\.html/.test(location.pathname)?"a":"h";

@@ -1830,7 +1830,7 @@ function renderRecord(){
   const by={};list.forEach(r=>(by[rcGroup(r.sym)]=by[rcGroup(r.sym)]||[]).push(r));
   const bk=["gold","btc","fx"].filter(k=>by[k]);
   $("rcBy").innerHTML=bk.length?`<table class="rc-by"><thead><tr><th>السوق</th><th>مسكّرة</th><th>النجاح</th><th>صافي R</th><th>نقاط</th></tr></thead><tbody>${bk.map(k=>{const x=rcStats(by[k]),syms=[...new Set(by[k].map(r=>r.sym))];
-      return`<tr><td><b>${RC_GROUPS[k]}</b> <span class="label ltr">${esc(syms.join(" · "))}</span></td><td>${x.closed}${x.est?` <span class="label">(${x.est} تقديري)</span>`:""}</td><td>${x.rate==null?"—":x.rate+"%"}</td><td class="${cls(x.R)}">${x.closed?rcR(x.R):"—"}</td><td class="${cls(x.pips)}">${k==="fx"&&syms.length>1?"—":(x.pips>0?"+":"")+x.pips}</td></tr>`}).join("")}</tbody></table>
+      return`<tr><td><b style="font-family:inherit">${RC_GROUPS[k]}</b> <span class="label ltr">${esc(syms.join(" · "))}</span></td><td>${x.closed}${x.est?` <span class="label">(${x.est} تقديري)</span>`:""}</td><td>${x.rate==null?"—":x.rate+"%"}</td><td class="${cls(x.R)}">${x.closed?rcR(x.R):"—"}</td><td class="${cls(x.pips)}">${k==="fx"&&syms.length>1?"—":(x.pips>0?"+":"")+x.pips}</td></tr>`}).join("")}</tbody></table>
       <p class="label" style="font-size:12px;margin:8px 0 0">R = النتيجة بوحدة المخاطرة (1R = مسافة الوقف). «حقيقي» محسوب بالخادم بعد السبريد بقاعدة ثابتة؛ «تقديري» سجل قديم بأعلى هدف ناقص سبريد تقديري.</p>`:`<div class="rc-empty">ما أكو توصيات بعد.</div>`;
   // الجدول
   const fd=(r,v)=>v==null?"—":fx(v,r.dec??5);
@@ -1899,7 +1899,7 @@ const V2={
     V2.pk=V2.pk||"w";
     el.innerHTML=`<div class="v2-h"><h3>🏛 مركز الأداء</h3><div class="rc-per" id="v2PerK"><button type="button" data-k="d"${V2.pk==="d"?' class="on"':""}>يومي</button><button type="button" data-k="w"${V2.pk==="w"?' class="on"':""}>أسبوعي</button><button type="button" data-k="m"${V2.pk==="m"?' class="on"':""}>شهري</button></div></div>
       <div class="v2-g">${[["معامل الربح (PF)",t.pf==null?"—":isFinite(t.pf)?t.pf.toFixed(2):"∞"],["أكبر تراجع",t.dd?"-"+t.dd.toFixed(2)+"R":"0"],["متوسط الصفقة",t.exp==null?"—":rcR(t.exp)],
-        ["أطول سلسلة خسائر",cl.length?mxRun:"—"],["متوسط الربح",W.length?rcR(avg(W)):"—"],["متوسط الخسارة",L.length?rcR(avg(L)):"—"],["حجم العينة",`${cl.length} صفقة مسكّرة${t.est?` (${t.real} حقيقي · ${t.est} تقديري)`:""}`]].map(([a,b])=>`<div class="v2-t"><span>${a}</span><b class="num">${b}</b></div>`).join("")}</div>
+        ["أطول سلسلة خسائر",cl.length?mxRun:"—"],["متوسط الربح",W.length?rcR(avg(W)):"—"],["متوسط الخسارة",L.length?rcR(avg(L)):"—"],["حجم العينة (مسكّرة)",String(cl.length)],["حقيقي / تقديري",`<bdi dir="rtl">${t.real} / ${t.est}</bdi>`]].map(([a,b])=>`<div class="v2-t"><span>${a}</span><b class="num">${b}</b></div>`).join("")}</div>
       ${cl.length<30?`<div class="v2-warn">⚠️ العينة صغيرة (${cl.length} صفقة). الأرقام تصير موثوقة أكثر بعد 30 صفقة مسكّرة على الأقل.</div>`:""}
       ${cl.length?`<table class="v2-tbl" style="margin-top:12px"><thead><tr><th>الفترة</th><th>صفقات</th><th>النجاح</th><th>صافي R</th></tr></thead><tbody>${per(V2.pk)}</tbody></table>`:""}
       <p class="v2-note">النتائج بوحدة المخاطرة R ومن سجل التوصيات، وليست أرباح حساب فعلي. «حقيقي»: الخادم يحسبها بقاعدة ثابتة (ثلث عند كل هدف، الوقف للدخول بعد الهدف 1) بعد السبريد. «تقديري»: سجل قديم بأعلى هدف ناقص سبريد تقديري، وقد يكون متفائلاً. ما تشمل العمولة والانزلاق. المفتوحة ما تنحسب.</p>`;

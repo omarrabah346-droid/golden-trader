@@ -9,7 +9,8 @@ async function vxShrink(file,maxW=1600,q=.82){
     const bmp=await createImageBitmap(file),k=Math.min(1,maxW/bmp.width),c=document.createElement("canvas");
     c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
     c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();
-    const b=await new Promise(r=>c.toBlob(r,"image/webp",q));
+    let b=await new Promise(r=>c.toBlob(r,"image/webp",q));
+    for(const q2 of[.7,.6,.5]){if(!b||b.size<=400*1024)break;b=await new Promise(r=>c.toBlob(r,"image/webp",q2))}   // سقف 400KB للصورة
     return b&&b.type==="image/webp"&&b.size<file.size?new File([b],"image.webp",{type:"image/webp"}):file;
   }catch(e){return file}
 }
@@ -1112,7 +1113,7 @@ function supaBackend(){
     async candles(sym,tf){const{data,error}=await sb.from("market_cache").select("data,updated_at").eq("sym",sym).eq("tf",tf).maybeSingle();if(error)return null;return data},
     async mailTest(){return chk(await sb.rpc("admin_mail_test"))},
     async mailStatus(){return chk(await sb.rpc("admin_mail_status"))},
-    async signals(days){const C="id,sym,tf,side,sig_time,pct,entry,sl,tp1,tp2,tp3,dec,status,status_label,pips,best";for(const X of[",qscore,qparts,r_net,mgmt,track_tf",",qscore,qparts"]){const r=await sb.from("signals").select(C+X).eq("tg_sent",1).gte("sig_time",new Date(Date.now()-days*864e5).toISOString()).order("sig_time",{ascending:false}).limit(2000);if(!r.error)return r.data}return chk(await sb.from("signals").select(C).eq("tg_sent",1).gte("sig_time",new Date(Date.now()-days*864e5).toISOString()).order("sig_time",{ascending:false}).limit(2000))},
+    async signals(days){const C="id,sym,tf,side,sig_time,pct,entry,sl,tp1,tp2,tp3,dec,status,status_label,pips,best";for(const X of[",qscore,qparts,r_net,mgmt,track_tf,track_ver,published_at",",qscore,qparts"]){const r=await sb.from("signals").select(C+X).eq("tg_sent",1).gte("sig_time",new Date(Date.now()-days*864e5).toISOString()).order("sig_time",{ascending:false}).limit(2000);if(!r.error)return r.data}return chk(await sb.from("signals").select(C).eq("tg_sent",1).gte("sig_time",new Date(Date.now()-days*864e5).toISOString()).order("sig_time",{ascending:false}).limit(2000))},
     async allInfo(){const r=chk(await sb.from("site_info").select("key,value"));const o={};(r||[]).forEach(x=>o[x.key]=x.value);return o},
     async coursesFull(){return chk(await sb.from("courses").select("id,title,icon,price,sort").order("sort"))},
     async setCourse(id,f){chk(await sb.from("courses").update(f).eq("id",id))},
@@ -1789,7 +1790,8 @@ async function loadRecord(force){
   const cta=$("rcCta");cta.hidden=!ME.locked;if(ME.locked)cta.innerHTML=`<span>هذي التوصيات توصل لأعضاء القناة أول بأول. انضم للبروكر من رابطنا حتى تتفعّل عندك المنصة والقناة.</span><a class="btn primary" href="${esc(CONFIG.BROKER_LINK)}" target="_blank" rel="noopener" style="text-decoration:none">افتح حسابك مع INFINOX</a>`;
   renderRecord();
 }
-/* سجل الأداء: النتيجة بوحدة R (المخاطرة). «حقيقي» = محسوبة بالخادم (r_net): ثلث عند كل هدف، الوقف للدخول بعد الهدف 1، بعد السبريد.
+/* سجل الأداء: النتيجة بوحدة R (المخاطرة). «حقيقي» = حسبها المحرك (r_net، track_ver يبدي بـ engine-) وهي حيّة على فريمها: ثلث عند كل هدف، الوقف للدخول بعد الهدف 1، بعد السبريد.
+   المعاد بناؤها تاريخياً أو على فريم بديل = «تقديري» حتى لو بيها r_net.
    «تقديري» = سجل قديم ما بيه r_net: الخسارة −1R والربح بأعلى هدف تحقق، ناقص السبريد التقديري. المفتوحة والمعلّقة ما تنحسب. */
 const RC_GROUPS={gold:"الذهب",btc:"البيتكوين",fx:"العملات"};
 const rcGroup=s=>/^XA[UG]\//.test(s)?"gold":/^(BTC|ETH)\//.test(s)?"btc":"fx";
@@ -1800,7 +1802,8 @@ function vxRecordRow(r){
   }
   const p=typeof r.pips==="number"?r.pips:typeof r.pips==="string"&&r.pips.trim()?Number(r.pips):NaN;
   const o={...r,pips:Number.isFinite(p)?p:null,R:null,rk:""},rn=r.r_net==null||r.r_net===""?NaN:Number(r.r_net);
-  if(Number.isFinite(rn)){o.R=rn;o.rk="real";return o}
+  /* «حقيقي» بس إذا المحرك الجديد نشرها (published_at) وتابعها وهي حيّة على فريمها نفسه. المعاد بناؤها (متابع signal_track / إعادة تقييم) أو المحسوبة على فريم بديل = «تقديري» */
+  if(Number.isFinite(rn)){o.R=rn;o.rk=/^engine-/.test(String(r.track_ver||""))&&r.track_tf===r.tf&&!!r.published_at?"real":"est";return o}
   const risk=Math.abs(+r.entry-+r.sl),sym=SYMS.find(x=>x.s===r.sym),cost=risk&&sym&&SPR[r.sym]?SPR[r.sym]*sym.pip/risk:0;
   if(r.status==="loss"&&risk){o.R=-1-cost;o.rk="est"}
   else if(r.status==="win"&&risk){const k=Math.min(3,Math.max(1,+r.best||1)),tp=+[r.tp1,r.tp2,r.tp3][k-1];if(Number.isFinite(tp)){o.R=Math.abs(tp-+r.entry)/risk-cost;o.rk="est"}}

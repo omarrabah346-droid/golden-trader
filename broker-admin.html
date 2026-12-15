@@ -16,8 +16,16 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;borde
 <script src="vx-supabase.js"></script>
 <script>
 (function(){
-  var SB=window.supabase.createClient("https://rczvkpzxkwxzoivyiblo.supabase.co","sb_publishable_S4Huon2QXOIltvxoFIDdXQ_h79LR245");
   var root=document.getElementById("root"),msg=document.getElementById("msg");
+  if(!window.supabase||typeof window.supabase.createClient!=="function"){
+    var w=document.createElement("div");w.className="card warn";
+    w.textContent="تعذّر تحميل مكتبة الاتصال (vx-supabase.js). تحقق من الإنترنت أو مانع الإعلانات ثم أعد المحاولة. لم يُحفظ أو يتغيّر أي شيء.";
+    var rb=document.createElement("button");rb.textContent="إعادة المحاولة";rb.style.marginTop="10px";rb.style.display="block";rb.onclick=function(){location.reload()};
+    w.appendChild(rb);root.replaceChildren(w);
+    try{console.error("broker-admin: supabase-js missing")}catch(e){}
+    return;
+  }
+  var SB=window.supabase.createClient("https://rczvkpzxkwxzoivyiblo.supabase.co","sb_publishable_S4Huon2QXOIltvxoFIDdXQ_h79LR245");
   var LABELS=[["license_verified","تم التحقق القانوني والفني"],["is_enabled","مفعّل"],["is_visible","ظاهر للأعضاء"],["referrals_enabled","الإحالات"],["rewards_enabled","المكافآت"],["ib_enabled","طلب IB"],["copier_enabled","الناسخ"],["auto_approve","تفعيل تلقائي"]];
   var ST={pending:"قيد المراجعة",auto:"تفعّل تلقائياً، تحقق منه",verified:"مؤكَّد",rejected:"مرفوض"};
   function el(t,a,x){var e=document.createElement(t);if(a)Object.keys(a).forEach(function(k){e.setAttribute(k,a[k])});if(x!=null)e.textContent=x;return e}
@@ -31,7 +39,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;borde
         root.replaceChildren();
         r.data.forEach(function(b){root.appendChild(card(b))});
       });
-    });
+    }).catch(function(e){root.replaceChildren(el("div",{class:"card warn"},"تعذّر الاتصال بالخادم — "+err(e)))});
   }
   function card(b){
     var c=el("div",{class:"card"});

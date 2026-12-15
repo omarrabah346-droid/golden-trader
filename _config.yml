@@ -1,0 +1,26 @@
+# VEXORA · إعداد GitHub Pages (Jekyll) — يستثني ملفات التشغيل الداخلية من النشر على albashafx.com
+# المستودع نفسه يبقى بيه هاي الملفات، بس الموقع ما يخدمها للزوار.
+# لا يغيّر أي صفحة: صفحات الموقع ما بيها front matter، فـ Jekyll ينسخها مثل ما هي.
+exclude:
+  # قاعدة البيانات: الترحيلات والنسخ الاحتياطية والاستعادة وملفات SQL
+  - supabase
+  - supabase_setup.sql
+  - vexora_v12b_news.sql
+  - security
+  - ops
+  # تقارير التدقيق والاختبارات ونتائجها
+  - docs
+  - tests
+  - DESIGN.md
+  - README.md
+  - VEXORA-PHASE-2-FINAL-REPORT.md
+  - VEXORA-SIGNAL-ENGINE-AUDIT.md
+  # أدوات داخلية (أدوات الموقع العامة tools/*.html تبقى منشورة)
+  - tools/mt5
+  - tools/media
+  - tools/preview
+  # استثناءات Jekyll الافتراضية (تنكتب صراحة لأن قائمة exclude تحل محلها)
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor

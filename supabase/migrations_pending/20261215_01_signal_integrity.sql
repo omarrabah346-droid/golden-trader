@@ -161,13 +161,17 @@ create or replace function public.vx_pip(sym text) returns double precision lang
               when sym like '%JPY' then 0.01 else 0.0001 end::double precision $$;
 
 -- يتابع التوصيات المنشورة المفتوحة/المعلّقة، والقديمة اللي انحسبت ربح وهي مفتوحة.
--- tracker_mode = 'stale_only' (افتراضي): بس اللي المحرك ما حدّثها آخر 30 دقيقة (المتجمدة). 'all': كلها (بعد إصلاح المحرك).
+-- tracker_mode = 'stale_only' (افتراضي): احتياط بس. إذا المحرك شغّال (حدّث market_cache آخر 20 دقيقة) المتابع ما يسوي شي،
+-- حتى ما تنعالج نفس التوصية مرتين. وإذا المحرك واقف يعالج اللي ما تحدّثت آخر 30 دقيقة. 'all': كلها (مرة وحدة بخطوة 02).
+-- قفل advisory يمنع تشغيلتين للمتابع بنفس الوقت.
 create or replace function public.signal_track() returns integer
 language plpgsql security definer set search_path to 'public' as $$
 declare g public.signals; bars jsonb; ttf text; r jsonb; n int := 0; tsec int; sp double precision; spreads jsonb;
         mode text := coalesce((select value from public.config where key = 'tracker_mode'), 'stale_only');
-        ver text := 'track-2026-12-15.4'; lbl text; stt text; risk double precision; p public.signals; pt bigint; hb jsonb;
+        ver text := 'track-2026-12-15.5'; lbl text; stt text; risk double precision; p public.signals; pt bigint; hb jsonb;
 begin
+  if not pg_try_advisory_xact_lock(hashtext('vexora.signal_track')) then return 0; end if;
+  if mode <> 'all' and coalesce((select max(updated_at) from public.market_cache), '-infinity') > now() - interval '20 minutes' then return 0; end if;
   spreads := coalesce(nullif((select value from public.config where key = 'qf_spread'), '')::jsonb, '{}');
   perform set_config('vx.allow_edit', '1', true);
   for g in select * from public.signals where tg_sent = 1 and r_net is null

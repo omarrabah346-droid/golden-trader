@@ -104,8 +104,16 @@ if (SIG && MC && fs.existsSync(SIG) && fs.existsSync(MC)) {
     console.log("    مقارنات متطابقة:", cmp);
     assert.ok(cmp > 30);
   });
-  await t("(2)(7) المتابع يعالج المتجمدة بأحداث جديدة بدون حذف أو تعديل القديم", async () => {
+  await t("(7) بدون تعارض: إذا المحرك شغّال (الأسعار محدّثة آخر 20 دقيقة) المتابع ما يلمس ولا توصية", async () => {
     await db.exec(`insert into public.config (key, value) values ('tracker_mode','stale_only')`);
+    await db.exec(`update public.market_cache set updated_at = now() - interval '2 minutes'`);
+    const h0 = (await q(db, `select md5(string_agg(s::text, '|' order by id)) h from public.signals s`))[0].h, e0 = (await q(db, `select count(*)::int c from public.signal_events`))[0].c;
+    assert.equal((await q(db, `select public.signal_track() k`))[0].k, 0);
+    assert.equal((await q(db, `select md5(string_agg(s::text, '|' order by id)) h from public.signals s`))[0].h, h0);
+    assert.equal((await q(db, `select count(*)::int c from public.signal_events`))[0].c, e0);
+  });
+  await t("(2)(7) المحرك واقف (الأسعار أقدم من 20 دقيقة): المتابع يعالج المتجمدة بأحداث جديدة بدون حذف أو تعديل القديم", async () => {
+    await db.exec(`update public.market_cache set updated_at = now() - interval '45 minutes'`);
     const oldEvents = await q(db, `select id, kind, changes::text c from public.signal_events order by id`);
     const k = (await q(db, `select public.signal_track() k`))[0].k;
     const after = await q(db, `select id, status, status_label, r_net, track_tf from public.signals where track_ver is not null order by sig_time`);
@@ -120,12 +128,27 @@ if (SIG && MC && fs.existsSync(SIG) && fs.existsSync(MC)) {
     const after = await q(db, `select public.vx_sig_r(s) r, status, sym from public.signals s where tg_sent = 1`);
     const byTf = await q(db, `select sym, tf, coalesce(track_tf,'—') track_tf, count(*)::int n, round(avg(r_net),3) exp from public.signals where tg_sent = 1 and r_net is not null group by 1,2,3 order by 1,2,3`);
     for (const r of byTf) console.log("     تقييم", r.sym, r.tf, "على", r.track_tf, "عدد", r.n, "متوسط R", r.exp);
-    fs.writeFileSync(path.join(here, "results/signal_integrity_after.json"), JSON.stringify(await q(db, `select id, sym, tf, side, sig_time, status, status_label, r_net, track_tf, public.vx_sig_r(s) r from public.signals s where tg_sent = 1 order by sig_time`), null, 1));
+    fs.writeFileSync(path.join(here, "results/signal_integrity_after.json"), JSON.stringify(await q(db, `select id, sym, tf, side, sig_time, status, status_label, r_net, track_tf, track_ver, published_at, public.vx_sig_r(s) r from public.signals s where tg_sent = 1 order by sig_time`), null, 1));
     for (const sym of ["XAU/USD", "BTC/USD"]) {
       const b = C.metrics(before.filter(x => x.sym === sym).map(x => x.r == null ? null : Number(x.r)));
       const a = C.metrics(after.filter(x => x.sym === sym).map(x => x.r == null ? null : Number(x.r)));
       console.log("    ", sym, "قبل:", JSON.stringify({ n: b.n, rate: b.rate, exp: b.exp, pf: b.pf }), "بعد:", JSON.stringify({ n: a.n, rate: a.rate, exp: a.exp, pf: a.pf }));
     }
+  });
+  await t("(4) بعد الترحيل: كل نتيجة معاد بناؤها تاريخياً (وخصوصاً على فريم بديل) تنعرض «تقديرية» بالواجهة", async () => {
+    const { createRequire } = await import("node:module"); const req = createRequire(import.meta.url);
+    const src = req("../unit/extract.cjs")(path.join(ROOT, "app.js"), ["vxRecordRow", "SYMS", "SPR"], []);
+    const vxRecordRow = new Function(src + "; return vxRecordRow;")();
+    const rows = await q(db, `select id, sym, tf, side, sig_time, entry, sl, tp1, tp2, tp3, status, status_label, best, pips, r_net, track_tf, track_ver, published_at from public.signals where tg_sent = 1 and r_net is not null`);
+    const v = rows.map(r => vxRecordRow({ ...r, r_net: Number(r.r_net) })), alt = v.filter(r => r.track_tf !== r.tf);
+    console.log("    معاد بناؤها:", v.length, "· منها على فريم بديل:", alt.length, "· تقديري:", v.filter(r => r.rk === "est").length);
+    assert.ok(v.length > 30); assert.ok(alt.length > 0);
+    assert.ok(v.every(r => r.rk === "est"), "أكو معاد بناؤها انعرضت حقيقية");
+    // المحرك الجديد: نفس الفريم + منشورة بعد الإصدار = حقيقي؛ وإذا كمّل على H1 = تقديري
+    const e = { ...rows[0], tf: "M5", r_net: 0.5, track_ver: "engine-2026-12-15.1+core", published_at: "2026-12-16T10:00:00Z" };
+    assert.equal(vxRecordRow({ ...e, track_tf: "M5" }).rk, "real");
+    assert.equal(vxRecordRow({ ...e, track_tf: "H1" }).rk, "est");
+    assert.equal(vxRecordRow({ ...e, track_tf: "M5", published_at: null }).rk, "est");
   });
 }
 console.log(n + " passed");

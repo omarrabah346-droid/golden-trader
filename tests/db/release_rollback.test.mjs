@@ -51,6 +51,10 @@ await t("01 + 02 تنطبق بالترتيب بدون أخطاء، و 03 (الن
   assert.equal(fs.existsSync(path.join(ROOT, "supabase/migrations_pending/20261215_03_copier_guard.sql")), false);
   await db.exec(M("20261215_01_signal_integrity.sql")); await db.exec(M("20261215_02_backfill_and_schedule.sql")); });
 await t("دوال الناسخ الحية ما تغيرت حرف بعد الإصدار", async () => { assert.deepEqual(await copierDefs(), C0); assert.equal((await q(`select to_regclass('public.copier_deliveries') r`))[0].r, null); });
+await t("النسخة الاحتياطية ما بيها جداول الناسخ، و 02 يرجّع المتابع احتياط (stale_only) حتى ما يعالج ويه المحرك", async () => {
+  assert.deepEqual((await q(`select table_name from information_schema.tables where table_schema = 'backup_20261215' order by 1`)).map(r => r.table_name), ["config", "signal_events", "signals"]);
+  assert.equal((await q(`select value from public.config where key = 'tracker_mode'`))[0].value, "stale_only");
+});
 await t("بعد النشر: 02 رجّع مشغّل الإشعارات مفعّل، وما انحذف ولا صف", async () => {
   assert.equal((await q(`select tgenabled from pg_trigger where tgname = 'signal_push'`))[0].tgenabled, "O");
   assert.equal((await q(`select count(*)::int c from public.signals`))[0].c, N0);

@@ -655,10 +655,15 @@ export async function runOnce(opts = {}) {
   for (const r of open) {
     const sym = SYMS.find(x => x.s === r.sym); if (!sym || !TFS[r.tf]) continue;
     const sigT = Date.parse(r.sig_time) / 1000, covers = k => series[k] && series[k].length && series[k][0].time <= sigT;
-    const k = covers(r.sym + "|" + r.tf) ? r.sym + "|" + r.tf : covers(r.sym + "|H1") ? r.sym + "|H1" : null;
+    let k = covers(r.sym + "|" + r.tf) ? r.sym + "|" + r.tf : covers(r.sym + "|H1") ? r.sym + "|H1" : null;
     if (!k) continue;
-    const bf = k.split("|")[1], pub = Date.parse(r.published_at || r.created_at) / 1000;
-    const t = C.track(planOf(r), series[k], { spread: spreadOf(cfg, r.sym), publishTime: pub, barSec: TFS[bf].s, fallback: bf !== r.tf }), cl = C.classify(t);
+    const pub = Date.parse(r.published_at || r.created_at) / 1000, run = kk => { const bf = kk.split("|")[1];
+      return C.track(planOf(r), series[kk], { spread: spreadOf(cfg, r.sym), publishTime: pub, barSec: TFS[bf].s, fallback: bf !== r.tf }); };
+    let t = run(k);
+    // شموع الفريم الأصلي خلصت قبل ما تسكر: نكمل على H1 إذا يغطي البداية ويمتد أبعد (نفس قاعدة signal_track)
+    const h = r.sym + "|H1";
+    if ((t.state === "open" || t.state === "pending") && k !== h && covers(h) && series[h].at(-1).time > series[k].at(-1).time) { k = h; t = run(k); }
+    const bf = k.split("|")[1], cl = C.classify(t);
     const label = cl.label + (bf !== r.tf ? ` (تحقق على ${bf})` : "");
     if (cl.status === r.status && label === r.status_label && t.best === (r.best || 0)) continue;
     const risk = Math.abs(r.entry - r.sl);
@@ -666,8 +671,11 @@ export async function runOnce(opts = {}) {
       pips: t.r == null ? null : Math.round(t.r * risk / sym.pip), mgmt: C.MGMT.id, track_ver: ENGINE_VER, track_tf: bf,
       closed_at: t.exitTime && cl.status !== "open" && cl.status !== "pending" ? new Date(t.exitTime * 1000).toISOString() : null, updated_at: new Date().toISOString() };
     try { await db("signals?id=eq." + encodeURIComponent(r.id), { method: "PATCH", body: JSON.stringify(patch) }); out.tracked++; } catch (e) { out.errors.push("track: " + e.message); continue; }
-    // رسالة للقناة: إذا تحقق هدف جديد أو انغلقت (للمنشورة بس)
-    if (r.tg_sent === 1 && (t.best > (r.best || 0) || (cl.status !== r.status && cl.status !== "open"))) {
+    // رسالة للقناة (للمنشورة بس) مرتين كحد أقصى لكل توصية: أول هدف يتحقق (الوقف للدخول)، والإغلاق النهائي.
+    // ما نرسل للهدف الثاني الوسطي ولا للانتهاء بدون تفعيل ولا للتفعيل. إذا صار الهدف والإغلاق بنفس الدورة: رسالة وحدة.
+    const done = s => s === "win" || s === "loss" || s === "breakeven";
+    const closedNow = done(cl.status) && !done(r.status), firstTp = !closedNow && t.best >= 1 && !((r.best || 0) >= 1);
+    if (r.tg_sent === 1 && (closedNow || firstTp)) {
       try { await tgSend(updText2(r, sym, cl, t)); out.updates++; } catch (e) { tgErr = e.message; }
     }
   }

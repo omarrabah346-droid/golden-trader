@@ -5,6 +5,16 @@
  "runsWithErrors": 0,
  "tdCalls": 6160,
  "telegram": 69,
+ "telegramByKind": {
+  "new": 46,
+  "summary": 14,
+  "close": 7,
+  "tp": 2
+ },
+ "rejections": {
+  "أكو توصية فعّالة بنفس الاتجاه على نفس الزوج": 47,
+  "أكو توصية فعّالة معاكسة على نفس الزوج": 43
+ },
  "signals": 142,
  "published": 46,
  "perSym": {
@@ -174,6 +184,50 @@
    0.792
   ]
  ],
+ "dups": [
+  [
+   "XAU/USD|M5|1791868800",
+   "expired",
+   "undefined",
+   "XAU/USD|M5|1792127100"
+  ],
+  [
+   "XAU/USD|M5|1792152300",
+   "expired",
+   "undefined",
+   "XAU/USD|M5|1792251900"
+  ],
+  [
+   "XAU/USD|M5|1792423500",
+   "expired",
+   "undefined",
+   "XAU/USD|M5|1792428600"
+  ],
+  [
+   "BTC/USD|H1|1792724400",
+   "loss",
+   "undefined",
+   "BTC/USD|H1|1792796400"
+  ],
+  [
+   "XAU/USD|M5|1792561500",
+   "expired",
+   "undefined",
+   "XAU/USD|M5|1792907400"
+  ],
+  [
+   "XAU/USD|M5|1792566300",
+   "open",
+   "undefined",
+   "XAU/USD|M5|1792929900"
+  ],
+  [
+   "XAU/USD|M5|1792464000",
+   "open",
+   "undefined",
+   "XAU/USD|M5|1792935900"
+  ]
+ ],
  "editsAfterPublish": 13,
  "publishedSignalsEdited": 10,
  "statusFlipsToPending": 0,
@@ -183,5 +237,5 @@
  "duplicatesPublished": 7,
  "recordVsTruthMismatch": 15,
  "editBlocked": 0,
- "ms": 501483
+ "ms": 513750
 }

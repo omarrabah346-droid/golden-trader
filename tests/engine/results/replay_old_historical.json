@@ -5,6 +5,15 @@
  "runsWithErrors": 0,
  "tdCalls": 1225,
  "telegram": 13,
+ "telegramByKind": {
+  "summary": 6,
+  "new": 4,
+  "tp": 2,
+  "close": 1
+ },
+ "rejections": {
+  "أكو توصية فعّالة بنفس الاتجاه على نفس الزوج": 7
+ },
  "signals": 11,
  "published": 4,
  "perSym": {
@@ -93,5 +102,5 @@
  "duplicatesPublished": 1,
  "recordVsTruthMismatch": 1,
  "editBlocked": 0,
- "ms": 71208
+ "ms": 70878
 }

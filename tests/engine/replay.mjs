@@ -172,7 +172,11 @@ const sigs = await q(`select * from public.signals order by sig_time`), pub = si
 const ev = await q(`select signal_id, kind, at, changes from public.signal_events order by id`);
 const evBy = {}; for (const e of ev) (evBy[e.signal_id] = evBy[e.signal_id] || []).push(e);
 const endS = Math.max(...segs.map(s => s.to)), spread = { "XAU/USD": 0.27, "BTC/USD": 25 };
-const res = { which: WHICH, scenario: SCEN, runs, runsWithErrors: errs, tdCalls, telegram: TG.length, signals: sigs.length, published: pub.length, perSym: {} };
+const tgKind = x => /منطقة الدخول/.test(x) ? "new" : /ملخص اليوم/.test(x) ? "summary" : /الهدف 3|ضربت الوقف|ثم الخروج|ثم الوقف|❌/.test(x) ? "close" : /الهدف/.test(x) ? "tp" : "other";
+const tgBy = {}; for (const m of TG) tgBy[tgKind(m.text)] = (tgBy[tgKind(m.text)] || 0) + 1;
+const rejBy = {}; for (const r of (await db.query(`select reasons from public.signal_rejections`)).rows) { const k = String((r.reasons || [""])[0]).replace(/[0-9.()%]+/g, "#").slice(0, 60); rejBy[k] = (rejBy[k] || 0) + 1; }
+const perSig = {}; for (const m of TG) { const id = (m.text.match(/(XAU|BTC)\/USD/) || [""])[0]; }
+const res = { which: WHICH, scenario: SCEN, runs, runsWithErrors: errs, tdCalls, telegram: TG.length, telegramByKind: tgBy, rejections: rejBy, signals: sigs.length, published: pub.length, perSym: {} };
 let editsAfterPub = 0, editedSigs = new Set(), flips = 0, formingPub = 0, frozen = 0, openAsWin = 0, dup = 0, mismatch = 0, blocked = 0;
 const truthRows = [];
 for (const s of pub) {

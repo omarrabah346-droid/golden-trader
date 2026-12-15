@@ -158,7 +158,7 @@ create or replace function public.signal_track() returns integer
 language plpgsql security definer set search_path to 'public' as $$
 declare g public.signals; bars jsonb; ttf text; r jsonb; n int := 0; tsec int; sp double precision; spreads jsonb;
         mode text := coalesce((select value from public.config where key = 'tracker_mode'), 'stale_only');
-        ver text := 'track-2026-12-15.3'; lbl text; stt text; risk double precision; p public.signals; pt bigint;
+        ver text := 'track-2026-12-15.4'; lbl text; stt text; risk double precision; p public.signals; pt bigint; hb jsonb;
 begin
   spreads := coalesce(nullif((select value from public.config where key = 'qf_spread'), '')::jsonb, '{}');
   perform set_config('vx.allow_edit', '1', true);
@@ -187,6 +187,15 @@ begin
             (select min(at) from public.signal_events where signal_id = g.id and kind = 'published'),
             (select min(at) from public.signal_events where signal_id = g.id and kind = 'created' and changes->>'tg_sent' = '1'),
             g.created_at))::bigint;
+    r := public.vx_track(p, bars, tsec, sp, 12, ttf <> g.tf, pt, public.tf_sec(ttf));
+    -- شموع الفريم الأصلي خلصت قبل ما تسكر الصفقة: نكمل على H1 إذا يغطي البداية ويمتد أبعد
+    if r->>'state' in ('pending','open') and ttf <> 'H1' then
+      hb := null;
+      select m.data into hb from public.market_cache m where m.sym = g.sym and m.tf = 'H1' and jsonb_typeof(m.data) = 'array' and jsonb_array_length(m.data) > 0
+        and (m.data->0->>0)::bigint <= extract(epoch from g.sig_time)::bigint
+        and (m.data->-1->>0)::bigint > (bars->-1->>0)::bigint;
+      if hb is not null then bars := hb; ttf := 'H1'; end if;
+    end if;
     r := public.vx_track(p, bars, tsec, sp, 12, ttf <> g.tf, pt, public.tf_sec(ttf));
     if not (r->>'started')::boolean then continue; end if;
     risk := abs(p.entry - p.sl);
@@ -221,6 +230,13 @@ begin
     pt := extract(epoch from coalesce(g.published_at, (select min(at) from public.signal_events where signal_id = g.id and kind = 'published'),
             (select min(at) from public.signal_events where signal_id = g.id and kind = 'created' and changes->>'tg_sent' = '1'), g.created_at))::bigint;
     r := public.vx_track(p, bars, public.tf_sec(g.tf), coalesce((spreads->>g.sym)::double precision, 0), 12, ttf <> g.tf, pt, public.tf_sec(ttf));
+    if r->>'state' <> 'closed' and ttf <> 'H1' then
+      hb := null;
+      select m.data into hb from public.market_cache m where m.sym = g.sym and m.tf = 'H1' and jsonb_typeof(m.data) = 'array' and jsonb_array_length(m.data) > 0
+        and (m.data->0->>0)::bigint <= extract(epoch from g.sig_time)::bigint and (m.data->-1->>0)::bigint > (bars->-1->>0)::bigint;
+      if hb is not null then bars := hb; ttf := 'H1';
+        r := public.vx_track(p, bars, public.tf_sec(g.tf), coalesce((spreads->>g.sym)::double precision, 0), 12, true, pt, 3600); end if;
+    end if;
     if r->>'state' <> 'closed' then continue; end if;
     insert into public.signal_events (signal_id, kind, changes, reason) values (g.id, 'rescored',
       jsonb_build_object('r_old', public.vx_sig_r(g), 'r_net', (r->>'r')::numeric, 'track_tf', ttf, 'mgmt', 'thirds_be', 'ver', ver),

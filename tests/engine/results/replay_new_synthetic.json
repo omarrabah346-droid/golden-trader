@@ -4,7 +4,14 @@
  "runs": 4032,
  "runsWithErrors": 0,
  "tdCalls": 6160,
- "telegram": 233,
+ "telegram": 161,
+ "telegramByKind": {
+  "new": 92,
+  "summary": 14,
+  "close": 36,
+  "tp": 19
+ },
+ "rejections": {},
  "signals": 92,
  "published": 92,
  "perSym": {
@@ -76,5 +83,5 @@
  "duplicatesPublished": 0,
  "recordVsTruthMismatch": 0,
  "editBlocked": 0,
- "ms": 77462
+ "ms": 76124
 }

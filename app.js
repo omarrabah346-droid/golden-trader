@@ -585,6 +585,16 @@ async function load(){
 
 /* ================= today's trades tracking ================= */
 function trackPlan(cs,i,p){
+  // نفس قواعد المحرك بالسيرفر (engine-core/vx-signal-core.mjs): ثلث عند كل هدف، الوقف للدخول بعد الهدف 1، الوقف قبل الهدف بنفس الشمعة، بعد السبريد
+  const C=window.VXCore;
+  if(C&&cs[i]){
+    const tfS=cs.length>1?Math.min(...cs.slice(-5).map((c,k,a)=>k?c.time-a[k-1].time:Infinity)):3600;
+    const pip=S.sym?.pip||1,spread=(typeof SPR!=="undefined"&&S.sym&&SPR[S.sym.s]?SPR[S.sym.s]*pip:0);
+    const plan={side:p.d>0?"buy":"sell",order_type:p.type,entry:p.entry,sl:p.sl,tp1:p.tps[0].p,tp2:p.tps[1].p,tp3:p.tps[2].p,sig_time:cs[i].time,tfSec:tfS};
+    const t=C.track(plan,cs,{spread}),cl=C.classify(t);
+    const st=t.state==="closed"?(t.reason==="tp3"?"tp3":t.reason==="be"?"tp"+t.best+"_be":"sl"):t.state==="open"&&t.best?"tp"+t.best+"_open":t.state;
+    return{st,entry:t.fillPx??p.entry,best:t.best,fill:t.fillTime,endT:t.exitTime,core:t,cl,risk:Math.abs(p.entry-p.sl)};
+  }
   const d=p.d,n=cs.length;let st="pending",fill=null,entry=p.entry,best=0,endT=null;
   if(p.type==="market"){if(i+1>=n)return{st:"open",entry,best:0,fill:null,endT:null};fill=i+1;entry=cs[i+1].open;st="open"}
   for(let j=i+1;j<n;j++){
@@ -598,13 +608,16 @@ function trackPlan(cs,i,p){
   return{st,entry,best,fill,endT};
 }
 function stInfo(g){
-  const t=g.tr,p=g.plan,pp=x=>Math.round(Math.abs(x)/g.sym.pip),tpP=t.best?pp(p.tps[t.best-1].p-t.entry):0;
+  const t=g.tr,p=g.plan,pp=x=>Math.round(Math.abs(x)/g.sym.pip);
+  if(t.cl){const k=t.cl.status,c=k==="win"?"buy":k==="loss"?"sell":k==="pending"||k==="open"?"acc":"";
+    return{k,l:t.cl.label,c,pips:t.core.r==null?null:Math.round(t.core.r*t.risk/g.sym.pip),r:t.core.r}}
+  const tpP=t.best?pp(p.tps[t.best-1].p-t.entry):0;
   if(t.st==="pending")return{k:"pending",l:"بانتظار التفعيل",c:"acc",pips:null};
   if(t.st==="expired")return{k:"expired",l:"انتهت بدون تفعيل",c:"",pips:null};
   if(t.st==="sl")return{k:"loss",l:"ضربت الوقف",c:"sell",pips:-pp(t.entry-p.sl)};
   if(t.st==="tp3")return{k:"win",l:"الهدف 3 ✓",c:"buy",pips:tpP};
   if(t.st.endsWith("_sl"))return{k:"win",l:`الهدف ${t.best} ✓ ثم الوقف`,c:"buy",pips:tpP};
-  if(t.best)return{k:"win",l:`الهدف ${t.best} ✓ مفتوحة`,c:"buy",pips:tpP};
+  if(t.best)return{k:"open",l:`الهدف ${t.best} ✓ مفتوحة`,c:"acc",pips:null};
   return{k:"open",l:"مفتوحة",c:"acc",pips:null};
 }
 function scanSym(sym,cs,tf){
@@ -614,13 +627,15 @@ function scanSym(sym,cs,tf){
     const back=Math.max(0,e-Math.round(86400/TFS[tf].s));
     const row={px:cs[e].close,chg:(cs[e].close/cs[back].close-1)*100,d:0,pct:0};
     if(A){row.d=decide(A,0);row.pct=pctOf(A.total);if(row.d)row.plan=planFor(A,row.d)}
-    const ds=dayStart(),first=cs.findIndex(c=>c.time>=ds),sigs=[];
+    const ds=dayStart(),sigs=[];
+    // الإشارات على الشموع المكتملة بس (مثل المحرك بالسيرفر)، والشمعة الحالية للعرض الحي فقط
+    const nc=window.VXCore?window.VXCore.closedOnly(cs,TFS[tf].s,Date.now()/1000).length:n,first=cs.findIndex(c=>c.time>=ds);
     if(first>=0){let prev=0,until=-1;
-      for(let i=Math.max(220,first-30);i<n;i++){
+      for(let i=Math.max(220,first-30);i<nc;i++){
         const a=analyze(cs,I,i,tf);if(!a){prev=0;continue}
         const d=decide(a,0);
         if(d&&d!==prev&&cs[i].time>=ds&&cs[i].time>until){
-          const p=planFor(a,d),tr=trackPlan(cs,i,p);
+          const p=planFor(a,d),tr=trackPlan(cs.slice(0,nc),i,p);
           until=tr.endT!=null?tr.endT:tr.st==="expired"?cs[Math.min(n-1,i+13)].time:Infinity;
           sigs.push({id:`${sym.s}|${tf}|${cs[i].time}`,sym,tf,time:cs[i].time,d,plan:p,tr,pct:pctOf(a.total),A:a,age:cs[e].time-cs[i].time});
         }
@@ -1830,7 +1845,7 @@ $("stfList").addEventListener("click",async e=>{const ed=e.target.closest("[data
   const dl=e.target.closest("[data-stfdel]");if(dl){if(!confirm("تشيل صلاحيات هذا المشرف؟ يرجع عضو عادي."))return;try{await DB.setStaff(dl.dataset.stfdel,[]);loadStaff()}catch(err){say("stfMsg",err.message)}}});
 
 /* ================= V2 PREMIUM ================= */
-const SPR={"XAU/USD":2.7,"EUR/USD":1.2,"GBP/USD":1.6,"USD/JPY":1.6,"XAG/USD":3,"AUD/USD":1.4,"USD/CAD":1.8,"USD/CHF":1.8,"GBP/JPY":2.8};
+const SPR={"XAU/USD":2.7,"BTC/USD":25,"ETH/USD":20,"EUR/USD":1.2,"GBP/USD":1.6,"USD/JPY":1.6,"XAG/USD":3,"AUD/USD":1.4,"USD/CAD":1.8,"USD/CHF":1.8,"GBP/JPY":2.8};
 const escA=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const V2={
   // --- إجماع المدارس ---

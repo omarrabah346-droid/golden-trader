@@ -21,7 +21,7 @@ t("أسواق مختلفة لا تُجمع نقاطها",()=>{const {nodes,RC,re
   RC.rows=[{sym:"XAU/USD",sig_time:"2026-01-01",status:"win",pips:50,status_label:"الهدف 1 ✓"},{sym:"BTC/USD",sig_time:"2026-01-01",status:"loss",pips:-900,status_label:"ضربت الوقف"}];renderRecord();
   assert.match(nodes.rcK.innerHTML,/حسب السوق/);assert.doesNotMatch(nodes.rcK.innerHTML,/-850/);assert.match(nodes.rcCurve.textContent,/اختر/);assert.match(nodes.v2Perf.textContent,/اختر/);
   RC.sym="BTC/USD";renderRecord();assert.match(nodes.rcK.innerHTML,/-900/)});
-t("السبريد لا يُخصم بصفر لسوق غير معروف",()=>{const {nodes,RC,renderRecord}=mk();RC.rows=[{sym:"BTC/USD",sig_time:"2026-01-01",status:"win",pips:100,status_label:"الهدف 1 ✓"},{sym:"BTC/USD",sig_time:"2026-01-02",status:"loss",pips:-50,status_label:"ضربت الوقف"}];renderRecord();
+t("السبريد لا يُخصم بصفر لسوق غير معروف",()=>{const {nodes,RC,renderRecord}=mk();RC.rows=[{sym:"SOL/USD",sig_time:"2026-01-01",status:"win",pips:100,status_label:"الهدف 1 ✓"},{sym:"SOL/USD",sig_time:"2026-01-02",status:"loss",pips:-50,status_label:"ضربت الوقف"}];renderRecord();
   assert.match(nodes.v2Perf.innerHTML,/صافي بعد السبريد \(تقديري\)<\/span><b class="num">—/)});
 // على بيانات الإنتاج المصدّرة إن وجدت (لا تُرفع للمستودع)
 const live=process.env.VX_SIGNALS_JSON;

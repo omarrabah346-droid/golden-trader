@@ -1,0 +1,187 @@
+{
+ "which": "old",
+ "scenario": "synthetic",
+ "runs": 4032,
+ "runsWithErrors": 0,
+ "tdCalls": 6160,
+ "telegram": 69,
+ "signals": 142,
+ "published": 46,
+ "perSym": {
+  "XAU/USD": {
+   "published": 39,
+   "recorded": {
+    "n": 5,
+    "win": 1,
+    "loss": 4,
+    "rate": 20,
+    "total": -0.3,
+    "exp": -0.06,
+    "pf": 0.925,
+    "avgW": 3.7,
+    "avgL": -1,
+    "maxDD": 2,
+    "maxLossRun": 2
+   },
+   "truth": {
+    "n": 18,
+    "win": 12,
+    "loss": 6,
+    "rate": 66.7,
+    "total": 20.888,
+    "exp": 1.16,
+    "pf": 4.437,
+    "avgW": 2.247,
+    "avgL": -1.013,
+    "maxDD": 2.076,
+    "maxLossRun": 2
+   }
+  },
+  "BTC/USD": {
+   "published": 7,
+   "recorded": {
+    "n": 2,
+    "win": 0,
+    "loss": 2,
+    "rate": 0,
+    "total": -2,
+    "exp": -1,
+    "pf": 0,
+    "avgW": null,
+    "avgL": -1,
+    "maxDD": 2,
+    "maxLossRun": 2
+   },
+   "truth": {
+    "n": 4,
+    "win": 1,
+    "loss": 3,
+    "rate": 25,
+    "total": 0.072,
+    "exp": 0.018,
+    "pf": 1.023,
+    "avgW": 3.141,
+    "avgL": -1.023,
+    "maxDD": 2.046,
+    "maxLossRun": 2
+   }
+  }
+ },
+ "mismatches": [
+  [
+   "XAU/USD|M5|1791919800",
+   "expired",
+   "انتهت بدون تفعيل",
+   "loss",
+   -1.008
+  ],
+  [
+   "XAU/USD|M5|1791971400",
+   "expired",
+   "انتهت بدون تفعيل",
+   "win",
+   4.302
+  ],
+  [
+   "XAU/USD|M5|1791978000",
+   "open",
+   "مفتوحة",
+   "win",
+   0.633
+  ],
+  [
+   "XAU/USD|M5|1792127100",
+   "expired",
+   "انتهت بدون تفعيل",
+   "win",
+   2.082
+  ],
+  [
+   "XAU/USD|M5|1792261500",
+   "open",
+   "مفتوحة",
+   "loss",
+   -1.019
+  ],
+  [
+   "BTC/USD|H1|1792296000",
+   "open",
+   "مفتوحة",
+   "win",
+   3.141
+  ],
+  [
+   "BTC/USD|H1|1792389600",
+   "open",
+   "مفتوحة",
+   "loss",
+   -1.019
+  ],
+  [
+   "XAU/USD|M5|1792423500",
+   "expired",
+   "انتهت بدون تفعيل",
+   "win",
+   0.961
+  ],
+  [
+   "XAU/USD|M5|1792464000",
+   "open",
+   "مفتوحة",
+   "win",
+   3.869
+  ],
+  [
+   "XAU/USD|M5|1792566300",
+   "open",
+   "مفتوحة",
+   "win",
+   2.082
+  ],
+  [
+   "XAU/USD|M5|1792696500",
+   "open",
+   "مفتوحة",
+   "win",
+   2.035
+  ],
+  [
+   "XAU/USD|M5|1792788300",
+   "open",
+   "مفتوحة",
+   "win",
+   0.427
+  ],
+  [
+   "XAU/USD|M5|1792929900",
+   "expired",
+   "انتهت بدون تفعيل",
+   "win",
+   2.525
+  ],
+  [
+   "XAU/USD|M5|1792948200",
+   "expired",
+   "انتهت بدون تفعيل",
+   "win",
+   4.791
+  ],
+  [
+   "XAU/USD|M5|1792971900",
+   "open",
+   "مفتوحة",
+   "win",
+   0.792
+  ]
+ ],
+ "editsAfterPublish": 13,
+ "publishedSignalsEdited": 10,
+ "statusFlipsToPending": 0,
+ "publishedFromFormingCandle": 29,
+ "frozenButActuallyClosed": 9,
+ "openCountedAsWin": 0,
+ "duplicatesPublished": 7,
+ "recordVsTruthMismatch": 15,
+ "editBlocked": 0,
+ "ms": 501483
+}

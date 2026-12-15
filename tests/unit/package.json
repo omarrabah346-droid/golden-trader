@@ -1,0 +1,3 @@
+{ "name": "vexora-unit-tests", "private": true,
+  "scripts": { "test": "node record_view.test.cjs && node client_scanner.test.mjs" },
+  "devDependencies": { "espree": "^10.3.0", "eslint-scope": "^8.2.0" } }

@@ -1309,3 +1309,6 @@ body .lockc{position:fixed!important;left:50%!important}
 
 .p-ct a.bk-tg,.p-ct a.bk-wa{color:#fff;font-weight:700;border:1px solid rgba(255,255,255,.18);display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}.p-ct a.bk-tg{background:linear-gradient(180deg,#2aa3e0,#1b7fb8)}.p-ct a.bk-wa{background:linear-gradient(180deg,#2fd06b,#1c9d4d)}
 .p-ct:has(a.bk-tg),.p-ct:has(a.bk-wa){display:flex;flex-wrap:wrap;gap:8px}.p-ct a.bk-tg,.p-ct a.bk-wa{padding:6px 12px;font-size:12px;border-radius:10px;gap:5px;flex-wrap:nowrap;white-space:nowrap;min-height:0}
+
+/* الجداول العريضة (مثل التوقعات) تتمرر أفقياً داخل مكانها على الهاتف بدل ما توسّع الصفحة */
+@media (max-width:640px){.v3-tb{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}}

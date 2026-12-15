@@ -84,7 +84,8 @@ def simulate(d, i_sig, side, sl, cost, mgmt="thirds", atr_arr=None, max_bars=200
     rem, real, best, stop = 1.0, 0.0, 0, sl
     for j in range(j0, min(n, j0 + max_bars)):
         if (dd > 0 and l[j] <= stop) or (dd < 0 and h[j] >= stop):
-            real += rem * legR(stop); return (round(real, 3), j)
+            px = stop if j == j0 or not ((dd > 0 and o[j] < stop) or (dd < 0 and o[j] > stop)) else o[j]   # فجوة: الشمعة فتحت ورا الوقف = التنفيذ بسعر الافتتاح (تصحيح بعد التدقيق)
+            real += rem * legR(px); return (round(real, 3), j)
         while best < (2 if mgmt == "trail" else 3) and ((dd > 0 and h[j] >= tps[best]) or (dd < 0 and l[j] <= tps[best])):
             w = min(1 / 3, rem); real += w * legR(tps[best]); rem -= w; best += 1
             if best >= 1 and stop != entry and dd * (entry - stop) > 0: stop = entry

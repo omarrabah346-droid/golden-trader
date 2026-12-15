@@ -7,7 +7,7 @@ def run(d, P, sigs, fam, flt, mg, mult=1.0, slip=0.10, comm=0.07):
         if i <= busy: continue
         if flt != "none" and not S.in_session(d["t"][i], P["sec"]): continue
         cost = float((d["sp"][i] + 2 * slip + comm) * mult)
-        risk = abs(d["o"][i + 1] - sl) if i + 1 < len(d["o"]) else 0
+        risk = abs(d["c"][i] - sl) if i + 1 < len(d["o"]) else 0   # قرار الفلتر بسعر الإغلاق المعروف لحظة القرار (تصحيح بعد التدقيق)
         if risk <= 0 or cost / risk > 0.25 * mult: continue
         r = lab.simulate(d, i, side, sl, cost, mg, P["atr"])
         if r is None: continue

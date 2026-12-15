@@ -40,7 +40,7 @@ const ruleCheck = (g, t) => {
 const t0 = Date.now();
 for (let i = W; i < cs.length; i++) {
   const win = cs.slice(i - W + 1, i + 1);                       // آخر 1000 شمعة مكتملة لحظة إغلاق الشمعة i
-  if (active) { const tr = C.track(active.plan, cs.slice(0, i + 1), { spread: active.cost }); if (tr.state === "closed" || tr.state === "expired") { active = null; } else continue; }
+  if (active && process.env.VX_ALL !== "1") { const tr = C.track(active.plan, cs.slice(0, i + 1), { spread: active.cost }); if (tr.state === "closed" || tr.state === "expired") { active = null; } else continue; }   // VX_ALL=1: كل الإشارات (للدمج)
   const gs = E.newSignals(sym, win, TF).filter(g => g.time === cs[i].time);
   for (const g of gs) {
     gen++;
@@ -59,7 +59,7 @@ for (let i = W; i < cs.length; i++) {
       if (b && nextTp != null && (plan.side === "buy" ? b.high >= nextTp : b.low <= nextTp)) { amb = true; ambiguous++; }
     }
     active = { plan, g, cost };
-    trades.push({ t: g.time, cost: +cost.toFixed(5), side: plan.side, type: plan.order_type, state: full.state, reason: full.reason, best: full.best, r: full.r, rGross: gross.r, amb, riskPx: Math.abs(p.entry - p.sl), hr: new Date((cs[i].time + T) * 1000).getUTCHours(), trend: trendAt(cs[i].time + T) * (plan.side === "buy" ? 1 : -1) });
+    trades.push({ t: g.time, cost: +cost.toFixed(5), side: plan.side, type: plan.order_type, state: full.state, reason: full.reason, best: full.best, r: full.r, rGross: gross.r, amb, riskPx: Math.abs(p.entry - p.sl), hr: new Date((cs[i].time + T) * 1000).getUTCHours(), exitT: full.exitTime, fillT: full.fillTime, sl: plan.sl, entryPlan: plan.entry, tps: [plan.tp1, plan.tp2, plan.tp3], trend: trendAt(cs[i].time + T) * (plan.side === "buy" ? 1 : -1) });
   }
   if (i % 5000 === 0) console.error(SYM, TF, i, "/", cs.length, trades.length, "trades", Math.round((Date.now() - t0) / 1000) + "s");
 }

@@ -483,6 +483,12 @@ async function tgSend(text) {
 }
  
 /* ===== فلتر الجودة: التوصية ما تنرسل إلا إذا عبرت كل الشروط ===== */
+/** هل الكاش صالح للمتابعة؟ آخر شمعة مكتملة لازم تكون ضمن شمعتين من الآن. بعطلة نهاية الأسبوع (السوق مسكّر) ما نحكم بشي أصلاً */
+function trackable(cs, tfSec, nowS) {
+  if (!cs || !cs.length) return false;
+  const lag = Math.floor((nowS - (cs[cs.length - 1].time + tfSec)) / tfSec);
+  return lag <= 2;
+}
 function qualityCheck(g, sym, cs, tf, cfg, active) {
   const why = [], p = g.plan, T = TFS[tf].s, num = (k, d) => { const v = parseFloat(cfg[k]); return isFinite(v) ? v : d; };
   const risk = Math.abs(p.entry - p.sl), side = g.d > 0 ? "buy" : "sell";
@@ -658,11 +664,14 @@ export async function runOnce(opts = {}) {
   for (const k of [...need]) { const [s, f] = k.split("|"); need.add(s + "|H1"); }
   for (const k of need) { if (series[k]) continue; const [s, f] = k.split("|");
     try { const m = await db(`market_cache?select=data&sym=eq.${encodeURIComponent(s)}&tf=eq.${f}`); if (m && m[0] && Array.isArray(m[0].data)) series[k] = C.closedOnly(m[0].data.map(x => ({ time: +x[0], open: +x[1], high: +x[2], low: +x[3], close: +x[4] })), TFS[f].s, nowS); } catch (_) {} }
+  const staleKeys = new Set();
   for (const r of open) {
     const sym = SYMS.find(x => x.s === r.sym); if (!sym || !TFS[r.tf]) continue;
     const sigT = Date.parse(r.sig_time) / 1000, covers = k => series[k] && series[k].length && series[k][0].time <= sigT;
     let k = covers(r.sym + "|" + r.tf) ? r.sym + "|" + r.tf : covers(r.sym + "|H1") ? r.sym + "|H1" : null;
     if (!k) continue;
+    // فرع التحقيق: ما نعتمد على كاش قديم. إذا آخر شمعة أقدم من شمعتين (والسوق مفتوح) نأجل المتابعة ونسجّل السبب بدل ما نحكم على أسعار ناقصة
+    if (!trackable(series[k], TFS[k.split("|")[1]].s, nowS)) { staleKeys.add(k); continue; }
     const pub = Date.parse(r.published_at || r.created_at) / 1000, run = kk => { const bf = kk.split("|")[1];
       return C.track(planOf(r), series[kk], { spread: spreadOf(cfg, r.sym), publishTime: pub, barSec: TFS[bf].s, fallback: bf !== r.tf }); };
     let t = run(k);
@@ -685,6 +694,9 @@ export async function runOnce(opts = {}) {
       try { await tgSend(updText2(r, sym, cl, t)); out.updates++; } catch (e) { tgErr = e.message; }
     }
   }
+  // السوق مسكّر (عطلة نهاية الأسبوع) = الكاش طبيعي يكون قديم، فما نعتبره خطأ
+  const wd = new Date().getUTCDay(), weekend = wd === 6 || (wd === 0 && new Date().getUTCHours() < 22) || (wd === 5 && new Date().getUTCHours() >= 22);
+  if (staleKeys.size && !weekend) out.errors.push("متابعة مؤجلة (أسعار قديمة بالكاش): " + [...staleKeys].join(", "));
   // فريمات إضافية للمنصة (التحليل متعدد الفريمات): فريم وحدة بكل دورة حتى نوفر الرصيد
   const now = new Date(), mi = now.getUTCMinutes(), hr = now.getUTCHours();
   const extra = mi < 5 ? "H1" : mi >= 15 && mi < 20 && hr % 2 === 0 ? "H4" : mi >= 30 && mi < 35 && hr % 6 === 0 ? "D1" : "";
@@ -718,7 +730,7 @@ export async function runOnce(opts = {}) {
   } finally { await setCfg("engine_lock", "").catch(() => {}); }
 }
  
-export { simulate, SYMS, TFS, sigText, updText, updText2, sumText2, scanSym, newSignals, qualityCheck };
+export { trackable, simulate, SYMS, TFS, sigText, updText, updText2, sumText2, scanSym, newSignals, qualityCheck };
  
 if (typeof Deno !== "undefined" && Deno.serve && !Deno.env.get("ENGINE_TEST")) {
   Deno.serve(async req => {

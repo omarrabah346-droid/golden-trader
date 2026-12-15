@@ -28,7 +28,7 @@ for tf, sec in TFS.items():
                 if "news" in flt and S.near_news(tc): continue
                 sp = d["sp"][i] if (d["sp"] is not None and C["spread"] is None) else C["spread"]
                 cost = float(sp + 2 * C["slip"] + C["comm"])
-                risk = abs(d["o"][i + 1] - sl) if i + 1 < len(d["o"]) else 0
+                risk = abs(d["c"][i] - sl) if i + 1 < len(d["o"]) else 0   # قرار الفلتر بسعر الإغلاق المعروف لحظة القرار (تصحيح بعد التدقيق)
                 if risk <= 0 or cost / risk > 0.25: continue          # نفس فلتر المحرك: التكلفة أكبر من ربع الوقف = رفض
                 r = lab.simulate(d, i, side, sl, cost, mg, P["atr"])
                 if r is None: continue

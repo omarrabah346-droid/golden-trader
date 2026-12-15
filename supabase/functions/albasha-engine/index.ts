@@ -488,6 +488,8 @@ function qualityCheck(g, sym, cs, tf, cfg, active) {
   const risk = Math.abs(p.entry - p.sl), side = g.d > 0 ? "buy" : "sell";
   const rr = risk ? Math.abs(p.tps[1].p - p.entry) / risk : 0;
   if (rr < num("qf_min_rr", 1.5)) why.push(`العائد للمخاطرة ${rr.toFixed(2)} أقل من ${num("qf_min_rr", 1.5)}`);
+  // فرع التحقيق 2026-12-15: الطلبات المعلّقة (limit) خاسرة بكل الاختبارات. الافتراضي مطفي (بدون أي تغيير سلوك) لحد موافقة المالك
+  if (cfg.qf_market_only === "1" && p.type !== "market") why.push("طلب معلّق (limit) متوقف: qf_market_only");
   const last = cs[cs.length - 1];
   if (last && Date.now() / 1000 - last.time > T * num("qf_max_age_bars", 3)) why.push("السعر قديم (السوق مسكّر أو البيانات متأخرة)");
   if (active.some(a => a.sym === sym.s && a.side !== side)) why.push("أكو توصية فعّالة معاكسة على نفس الزوج");

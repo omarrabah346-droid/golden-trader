@@ -1,6 +1,18 @@
 
 (function(){
 "use strict";
+/* صور المسابقات كانت تنرفع PNG بحجم 2MB وتنعرض بارتفاع 300px: هذا سبب تجاوز Cached Egress بـ Supabase (نوفمبر 2026).
+   قبل الرفع: تصغير لعرض 1600px كحد أقصى وتحويل لـ WebP (يحافظ على الشفافية). إذا ما صار أصغر نرفع الأصل كما هو. */
+async function vxShrink(file,maxW=1600,q=.82){
+  try{
+    if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size<350*1024||typeof createImageBitmap!=="function")return file;
+    const bmp=await createImageBitmap(file),k=Math.min(1,maxW/bmp.width),c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();
+    const b=await new Promise(r=>c.toBlob(r,"image/webp",q));
+    return b&&b.type==="image/webp"&&b.size<file.size?new File([b],"image.webp",{type:"image/webp"}):file;
+  }catch(e){return file}
+}
 /* ================= config ================= */
 const SYMS=[
   {s:"XAU/USD",n:"الذهب",pip:.1,dec:2,lot:100,p:4088,vol:.0022,q:"usd"},
@@ -913,7 +925,7 @@ function mkV4Supa(sb,chk,meId){const R=(f,a)=>sb.rpc(f,a).then(chk);return{
   aRef:()=>R("admin_ref_monitor"),aGrowth:()=>R("admin_growth"),aPoints:(uid,d,nt)=>R("admin_points",{uid,d,nt}),
   aFindUser:async em=>chk(await sb.from("profiles").select("id,full_name,email").ilike("email",em).maybeSingle()),
   aSessions:async()=>chk(await sb.from("live_sessions").select("*").order("starts_at",{ascending:false}).limit(40)),aSessionSet:async(id,row)=>chk(await sb.from("live_sessions").update(row).eq("id",id)),
-  uploadMedia:async file=>{const ext=(file.type.split("/")[1]||"jpg").replace("jpeg","jpg"),path=`comp/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;chk(await sb.storage.from("media").upload(path,file,{contentType:file.type,cacheControl:"31536000"}));return sb.storage.from("media").getPublicUrl(path).data.publicUrl}
+  uploadMedia:async file=>{file=await vxShrink(file);const ext=(file.type.split("/")[1]||"jpg").replace("jpeg","jpg"),path=`comp/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;chk(await sb.storage.from("media").upload(path,file,{contentType:file.type,cacheControl:"31536000"}));return sb.storage.from("media").getPublicUrl(path).data.publicUrl}
 }}
 
 /* النسخة التجريبية المحلية (للعرض والاختبار بدون سيرفر) */

@@ -1,4 +1,5 @@
-// VEXORA · مراجعة الإصدار: نسخ احتياطي ← 01 ← 02 ← 03 ← نشاط (محرك + ناسخ) ← تراجع 03 ← تراجع 01 ← استرجاع البيانات
+// VEXORA · مراجعة الإصدار (بدون الناسخ): نسخ احتياطي ← 01 ← 02 ← نشاط ← تراجع 01 ← استرجاع البيانات
+// الناسخ مستثنى: نتأكد إن دواله الحية ما تتغير حرف، ونوثّق أي أثر غير مباشر لتغييرات المحرك عليه.
 // ونقارن الكتالوج (الدوال، المشغّلات، الفهارس، السياسات، RLS، الجداول) والبيانات قبل وبعد. PGlite معزول.
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import assert from "node:assert/strict";
@@ -44,17 +45,21 @@ const evCount = async () => (await q(`select count(*)::int c from public.signal_
 const S0 = await catalog(), D0 = await dataHash(), E0 = await evCount(), N0 = (await q(`select count(*)::int c from public.signals`))[0].c;
 
 await t("00 النسخة الاحتياطية", async () => { const r = (await q(M("20261215_00_backup.sql").includes("backup_20261215") ? `select 1` : `select 0`)); await db.exec(M("20261215_00_backup.sql")); assert.equal((await q(`select count(*)::int c from backup_20261215.signals`))[0].c, N0); });
-await t("01 + 02 + 03 تنطبق بالترتيب بدون أخطاء", async () => { await db.exec(M("20261215_01_signal_integrity.sql")); await db.exec(M("20261215_02_backfill_and_schedule.sql")); await db.exec(M("20261215_03_copier_guard.sql")); });
+const copierDefs = async () => await q(`select p.proname, md5(pg_get_functiondef(p.oid)) h from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and (p.proname like 'copier%' or p.proname like 'cp\\_%') order by 1`);
+const C0 = await copierDefs();
+await t("01 + 02 تنطبق بالترتيب بدون أخطاء، و 03 (الناسخ) مو موجود بالإصدار", async () => {
+  assert.equal(fs.existsSync(path.join(ROOT, "supabase/migrations_pending/20261215_03_copier_guard.sql")), false);
+  await db.exec(M("20261215_01_signal_integrity.sql")); await db.exec(M("20261215_02_backfill_and_schedule.sql")); });
+await t("دوال الناسخ الحية ما تغيرت حرف بعد الإصدار", async () => { assert.deepEqual(await copierDefs(), C0); assert.equal((await q(`select to_regclass('public.copier_deliveries') r`))[0].r, null); });
 await t("بعد النشر: 02 رجّع مشغّل الإشعارات مفعّل، وما انحذف ولا صف", async () => {
   assert.equal((await q(`select tgenabled from pg_trigger where tgname = 'signal_push'`))[0].tgenabled, "O");
   assert.equal((await q(`select count(*)::int c from public.signals`))[0].c, N0);
   assert.ok((await evCount()) >= E0);
 });
-await t("نشاط بعد النشر: توصية جديدة تنشر وتوصل للناسخ مرة وحدة، والمستويات مقفولة، والإدارة مستمرة", async () => {
+await t("نشاط بعد النشر: توصية M5 منشورة توصل للناسخ الحالي مثل قبل، والمستويات مقفولة، وإدارة المفتوحة مستمرة", async () => {
   await db.query(`insert into public.signals (id, sym, tf, side, sig_time, entry, lo, hi, sl, tp1, tp2, tp3, order_type, status, tg_sent, pct, published_at) values
     ('NEW|1','XAU/USD','M5','buy', now() - interval '6 minutes', 4000, 4000, 4000, 3990, 4010, 4020, 4030, 'market', 'pending', 1, 80, now())`);
-  const p1 = (await q(`select public.copier_pull_txt($1,$2,'{"server":"INFINOX","balance":1000,"demo":true}') r`, [TOK, ACC]))[0].r;
-  assert.match(p1, /SIG\|NEW~1\|/); assert.doesNotMatch((await q(`select public.copier_pull_txt($1,$2,'{"server":"INFINOX","balance":1000,"demo":true}') r`, [TOK, ACC]))[0].r, /SIG\|/);
+  assert.match((await q(`select public.copier_pull_txt($1,$2,'{"server":"INFINOX","balance":1000,"demo":true}') r`, [TOK, ACC]))[0].r, /SIG\|NEW~1\|/);
   await db.query(`update public.signals set sl = 3995 where id = 'NEW|1'`);
   assert.equal((await q(`select sl from public.signals where id = 'NEW|1'`))[0].sl, 3990);
   await db.query(`select public.copier_report($1,$2,'[{"kind":"open","signal_id":"NEW~1","ticket":"1","sym":"XAUUSD","side":"buy","lot":0.01}]')`, [TOK, ACC]);
@@ -63,15 +68,19 @@ await t("نشاط بعد النشر: توصية جديدة تنشر وتوصل �
   await db.query(`select public.copier_report($1,$2,'[{"kind":"close","ticket":"1","pnl":-1,"reason":"close_all"}]')`, [TOK, ACC]);
   assert.equal((await q(`select count(*)::int c from public.copier_events where kind in ('open','close')`))[0].c, 2);
 });
-await t("تراجع 03 ثم 01: الكتالوج يرجع مطابق (عدا أعمدة signals الجديدة الموثّقة)", async () => {
-  await db.exec(M("20261215_03_copier_guard.rollback.sql")); await db.exec(M("20261215_01_signal_integrity.rollback.sql"));
+await t("أثر غير مباشر موثّق: توصية H1 تنتشر بعد إغلاق شمعتها فما توصل للناسخ الحالي (شرطه sig_time > now() - 30 دقيقة)", async () => {
+  await db.query(`insert into public.signals (id, sym, tf, side, sig_time, entry, lo, hi, sl, tp1, tp2, tp3, order_type, status, tg_sent, pct, published_at) values
+    ('BTC/USD|H1|X','BTC/USD','H1','buy', now() - interval '61 minutes', 90000, 90000, 90000, 89000, 91000, 92000, 93000, 'market', 'pending', 1, 80, now())`);
+  assert.doesNotMatch((await q(`select public.copier_pull_txt($1,$2,'{"server":"INFINOX","balance":1000,"demo":true}') r`, [TOK, ACC]))[0].r, /BTC\/USD~H1~X/);
+});
+await t("تراجع 01: الكتالوج يرجع مطابق (عدا أعمدة signals الجديدة الموثّقة)", async () => {
+  await db.exec(M("20261215_01_signal_integrity.rollback.sql"));
   const S1 = await catalog();
   for (const k of ["funcs", "triggers", "indexes", "rls", "policies"]) { const a = JSON.stringify(S1[k]), b = JSON.stringify(S0[k]);
     if (a !== b) console.log("DIFF", k, JSON.stringify(S1[k].filter(x => !S0[k].some(y => JSON.stringify(y) === JSON.stringify(x)))), "MISSING", JSON.stringify(S0[k].filter(x => !S1[k].some(y => JSON.stringify(y) === JSON.stringify(x)))));
     assert.deepEqual(S1[k], S0[k], k); }
   const extra = S1.columns.map(x => x.c).filter(c => !S0.columns.some(y => y.c === c));
   assert.deepEqual(extra.sort(), ["signals.closed_at", "signals.mgmt", "signals.published_at", "signals.r_net", "signals.r_open", "signals.track_tf", "signals.track_ver"]);
-  assert.equal((await q(`select to_regclass('public.copier_deliveries') r`))[0].r, null);
 });
 await t("بعد التراجع السلوك القديم رجع فعلاً (تعديل بعد النشر يمر، والناسخ القديم يسلّم غير المنشورة)", async () => {
   await db.query(`update public.signals set sl = 3995 where id = 'NEW|1'`);

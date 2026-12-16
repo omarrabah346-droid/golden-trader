@@ -1,0 +1,1 @@
+{"model": "timesfm25", "n": 3968, "load_sec": 1.59, "sec_per_signal_median": 0.311, "peak_rss_mb": 2443, "threads": 2, "device": "cpu (2 vCPU, no GPU)"}

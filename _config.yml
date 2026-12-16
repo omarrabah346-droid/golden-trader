@@ -23,6 +23,9 @@ exclude:
   - engine-v2/research
   - engine-v2/tests
   - engine-v2/data_audit
+  - engine-v3/research
+  - engine-v3/data_audit
+  - engine-v3/scorer
   # استثناءات Jekyll الافتراضية (تنكتب صراحة لأن قائمة exclude تحل محلها)
   - Gemfile
   - Gemfile.lock

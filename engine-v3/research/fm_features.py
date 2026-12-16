@@ -34,6 +34,7 @@ def feats_from_quantiles(c0, atr, side, q10, q50, q90):
 
 def main(model, from_ts=0):
     S = series(); sig = [x for x in load_signals() if x[1] >= from_ts]
+    if os.environ.get("VX_ENGINES"): sig = [x for x in sig if x[0] in os.environ["VX_ENGINES"].split(",")]   # Kronos-small: trend,precision فقط (زمن CPU)
     outp = f"/home/claude/data/v3_fm_{model}.pkl"
     done = pickle.load(open(outp, "rb")) if os.path.exists(outp) else {}
     todo = [x for x in sig if (x[0], x[1]) not in done]
@@ -43,7 +44,17 @@ def main(model, from_ts=0):
         lo = max(0, i - CTX + 1)
         return F_, i, d, lo
     t_load = time.time()
-    if model == "chronos3":
+    if model == "chronos3_mv":
+        from chronos import Chronos3Pipeline
+        pipe = Chronos3Pipeline.from_pretrained(f"{W}/amazon__chronos-3-small", device_map="cpu")
+        FX = {}
+        for sym in ("EURUSD", "USDJPY"):
+            for sec in (900, 3600):
+                a = np.loadtxt(f"/home/claude/data/csv/FX_{sym}_{'M15' if sec == 900 else 'H1'}.csv", delimiter=",")
+                FX[(sym, sec)] = (a[:, 0], a[:, 4])
+        fx_end = min(FX[(s_, 900)][0][-1] for s_ in ("EURUSD", "USDJPY"))
+        todo = [x for x in todo if x[1] <= fx_end]
+    elif model == "chronos3":
         from chronos import Chronos3Pipeline
         pipe = Chronos3Pipeline.from_pretrained(f"{W}/amazon__chronos-3-small", device_map="cpu")
     elif model == "timesfm25":
@@ -57,7 +68,7 @@ def main(model, from_ts=0):
         torch.manual_seed(7); np.random.seed(7)
         pipe = KronosPredictor(Kronos.from_pretrained(f"{W}/NeoQuasar__{name}"), KronosTokenizer.from_pretrained(f"{W}/NeoQuasar__{tok}"), device="cpu", max_context=CTX)
     t_load = time.time() - t_load
-    B = 16 if model in ("chronos3", "timesfm25") else 8
+    B = 16 if model in ("chronos3", "timesfm25", "chronos3_mv") else 8
     lat = []
     for b0 in range(0, len(todo), B):
         batch = todo[b0:b0 + B]; t0 = time.time()
@@ -68,8 +79,20 @@ def main(model, from_ts=0):
             H = HOR[sec]; cs = []; meta = []
             for (e, t, side, atr) in xs:
                 F_, i, d, lo = ctx(e, t); cs.append(d["c"][lo:i + 1].astype(np.float32)); meta.append((e, t, side, float(F_.atr[i]), float(d["c"][i]), F_, i, lo))
-            if model == "chronos3":
-                q, _ = pipe.predict_quantiles([torch.tensor(c) for c in cs], prediction_length=H, quantile_levels=[0.1, 0.5, 0.9])
+            if model == "chronos3_mv":
+                inp = []
+                for c_, m_ in zip(cs, meta):
+                    F_, i, lo = m_[5], m_[6], m_[7]; gt = F_.d["t"][lo:i + 1] + sec      # زمن إغلاق كل شمعة ذهب
+                    cov = {}
+                    for sym in ("EURUSD", "USDJPY"):
+                        ft, fc = FX[(sym, sec)]; k = np.searchsorted(ft + sec, gt, side="right") - 1   # آخر شمعة FX مكتملة لحد إغلاق شمعة الذهب
+                        v = np.where(k >= 0, fc[np.clip(k, 0, None)], np.nan).astype(np.float32); cov[sym] = v
+                    inp.append(dict(target=c_, past_covariates=cov))
+                q, _ = pipe.predict_quantiles(inp, prediction_length=H, quantile_levels=[0.1, 0.5, 0.9], cross_learning=False)  # مهم: True يخلّي الدفعة تتشارك المعلومات = تسرّب من إشارات لاحقة
+                Q = [qq[0].numpy() if qq.dim() == 3 else qq.numpy() for qq in q]
+                for m_, qq in zip(meta, Q): done[(m_[0], m_[1])] = feats_from_quantiles(m_[4], m_[3], m_[2], qq[:, 0], qq[:, 1], qq[:, 2])
+            elif model == "chronos3":
+                q, _ = pipe.predict_quantiles([torch.tensor(c) for c in cs], prediction_length=H, quantile_levels=[0.1, 0.5, 0.9], cross_learning=False)  # مهم: True يخلّي الدفعة تتشارك المعلومات = تسرّب من إشارات لاحقة
                 Q = [qq[0].numpy() if qq.dim() == 3 else qq.numpy() for qq in q]
                 for m_, qq in zip(meta, Q): done[(m_[0], m_[1])] = feats_from_quantiles(m_[4], m_[3], m_[2], qq[:, 0], qq[:, 1], qq[:, 2])
             elif model == "timesfm25":

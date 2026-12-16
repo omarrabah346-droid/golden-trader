@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>مختبر الذكاء الاصطناعي V3 · VEXORA</title>
+<style>
+:root{--bg:#08090D;--card:#17181d;--card2:#101114;--gold:#D4AF37;--tx:#F5F5F5;--mut:#aaa;--ok:#4cc38a;--bad:#e5645b;--warn:#e0a83a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 Tajawal,Cairo,system-ui,sans-serif;padding:18px;max-width:1150px;margin-inline:auto}
+h1{color:var(--gold);font-size:21px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}.m{color:var(--mut);font-size:13px}
+.banner{background:#2a1f05;border:1px solid var(--warn);color:#ffe2a8;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13.5px}
+.card{background:var(--card);border:1px solid rgba(212,175,55,.3);border-radius:14px;padding:14px;margin:12px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tabs button{background:#2a2b31;color:var(--tx);border:0;border-radius:10px;padding:7px 14px;font:700 13px inherit;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#111}
+.up{color:var(--ok)}.down{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{padding:5px;border-bottom:1px solid #26272c;text-align:right;vertical-align:top;white-space:nowrap}th{color:var(--gold);font-weight:700}
+.ltr{direction:ltr;unicode-bidi:plaintext;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.chip{display:inline-block;background:#24252b;border-radius:8px;padding:1px 8px;margin:1px;font-size:12px}
+</style></head><body>
+<h1>مختبر VEXORA AI ENGINE V3 (الذهب)</h1>
+<p class="m">صفحة مراجعة للمالك فقط. الذكاء الاصطناعي هنا ما يولّد توصيات؛ يقيّم كل إشارة من محركات V2 (تنشر أو تنحجب). كل الأرقام من اختبار تاريخي بوضع تجريبي.</p>
+<div class="banner">🧪 <b>للمراجعة فقط:</b> ما في أي رسالة تنرسل، ولا شي مفعّل على الإنتاج. الفترة الحاسمة = <b>2025-07 → 2026-12</b> (بعد تاريخ تدريب النماذج)، وهي سبق استُخدمت لتطوير V2 فهي <b>مو مستقلة تماماً</b>.</div>
+<div id="msg" class="m"></div>
+<div class="tabs" id="tabs"></div>
+<div id="root"></div>
+<script type="module">
+const $ = id => document.getElementById(id), el = (t, a, x) => { const e = document.createElement(t); if (a) for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; return e; };
+let D = null, tab = "verdict";
+try { D = await (await fetch("engine-v3/demo/v3_demo.json", { cache: "no-store" })).json(); }
+catch (e) { $("msg").textContent = "تعذّر تحميل بيانات المراجعة: " + e.message; $("msg").style.color = "#e5645b"; }
+const SYS = { intraday: "Intraday M15", trend: "Trend H1", precision: "Precision H1→M15", router: "موجّه حالة السوق", portfolio: "المحفظة" };
+const n = (v, d = 2) => v == null ? "—" : Number(v).toFixed(d), R = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(1) + "R";
+function table(head, rows) {
+  const w = el("div", { class: "scroll" }), t = el("table"), tr = el("tr"); head.forEach(h => tr.append(el("th", null, h))); t.append(tr);
+  rows.forEach(r => { const x = el("tr"); r.forEach(c => { const td = el("td", { class: "ltr" }); if (c && typeof c === "object") { td.textContent = c.t; if (c.c) td.className += " " + c.c; } else td.textContent = c ?? "—"; x.append(td); }); t.append(x); });
+  w.append(t); return w;
+}
+const cls = (a, b) => (a != null && b != null) ? { t: n(a), c: a > b ? "up" : a < b ? "down" : "" } : n(a);
+function variantRows(obj, sysKey) {
+  return Object.entries(obj).filter(([k]) => k.endsWith("|" + sysKey)).map(([k, v]) => [k.split("|").slice(0, -1).join(" | "), v.base.n, v.kept.n, n(v.share * 100, 0) + "%",
+    n(v.base.pf), cls(v.kept.pf, v.base.pf), R(v.base.net), { t: R(v.kept.net), c: v.kept.net > v.base.net ? "up" : "down" }, n(v.kept.wr * 100, 1) + "%", n(v.kept.maxdd, 1), v.kept.mls,
+    v.lb, v.we, n(v.p, 3), v.holm == null ? "—" : n(v.holm, 3)]);
+}
+const HEAD = ["المتغير", "صفقات قبل", "بعد", "نُشر", "PF قبل", "PF بعد", "صافي قبل", "صافي بعد", "نجاح بعد", "أقصى تراجع", "أطول خسائر", "خاسرة محجوبة", "رابحة مستبعدة", "p تبديل", "p بعد Holm"];
+function render() {
+  const root = $("root"); root.replaceChildren(); if (!D) return;
+  if (tab === "verdict") {
+    const c = el("div", { class: "card" }); c.append(el("h2", null, "الخلاصة حسب معيار القبول المسجّل مسبقاً (commit " + D.protocol_commit + ")"));
+    c.append(el("p", null, "اجتاز الخطوة 1 (PF أعلى وصافي ما نزل >10%، ≥30 صفقة): " + (D.passed_step1.length ? D.passed_step1.join("، ") : "ولا متغير")));
+    c.append(el("p", null, "اجتاز كل الشروط مع تصحيح Holm عبر " + D.n_tests + " اختبار: " + (D.passed_all.length ? D.passed_all.join("، ") : "ولا متغير")));
+    root.append(c);
+    const r = el("div", { class: "card" }); r.append(el("h2", null, "المتانة للمرشحين (نفس قرار النشر)"));
+    const rows = []; for (const [k, v] of Object.entries(D.robustness || {})) for (const [var_, x] of Object.entries(v)) rows.push([k, var_, n(x.base_pf), cls(x.kept_pf, x.base_pf), R(x.base_net), R(x.kept_net), x.n, x.holds ? "✓" : "✗"]);
+    r.append(rows.length ? table(["المتغير", "الاختبار", "PF قبل", "PF بعد", "صافي قبل", "صافي بعد", "صفقات", "يصمد"], rows) : el("p", { class: "m" }, "ما في مرشحين."));
+    root.append(r);
+  } else if (tab === "models") {
+    const c = el("div", { class: "card" }); c.append(el("h2", null, "دقة الاتجاه عند لحظات الإشارات"));
+    c.append(table(["النموذج", "الفترة", "عدد", "الدقة", "مجال 95%", "دقة اتجاه إشارة V2 نفسها"], Object.entries(D.diracc).flatMap(([m, v]) => Object.entries(v).map(([p, x]) => [m, p, x.n, n(x.acc * 100, 1) + "%", n(x.ci95[0] * 100, 1) + "–" + n(x.ci95[1] * 100, 1) + "%", n(x.v2_signal_dir_acc * 100, 1) + "%"]))));
+    root.append(c);
+    const r = el("div", { class: "card" }); r.append(el("h2", null, "الموارد (CPU فقط، 2 vCPU، بدون GPU)"));
+    r.append(table(["النموذج", "إشارات", "تحميل (ث)", "زمن التحليل لكل إشارة (ث)", "ذروة RAM (MB)"], Object.entries(D.resources).map(([m, x]) => [m, x.n, x.load_sec, x.sec_per_signal_median, x.peak_rss_mb])));
+    root.append(r);
+    const s = el("div", { class: "card" }); s.append(el("h2", null, "الوقف والأهداف من Chronos-3 (مع ضابط توسيع ثابت بـ ATR)"));
+    s.append(table(["المحرك", "صفقات أصلي", "PF أصلي", "صافي أصلي", "PF Chronos", "صافي Chronos", "PF ضابط ATR", "صافي ضابط"], Object.entries(D.sltp).map(([e, x]) => [SYS[e], x.original.n, n(x.original.pf), R(x.original.total), cls(x.chronos_sl.pf, x.original.pf), R(x.chronos_sl.total), cls(x.control_fixed_atr_sl.pf, x.original.pf), R(x.control_fixed_atr_sl.total)])));
+    root.append(s);
+  } else if (tab === "wf") {
+    for (const s of Object.keys(SYS)) { const c = el("div", { class: "card" }); c.append(el("h2", null, SYS[s] + " · ML بميزات V2 · walk-forward سنوي 2020→2026"));
+      c.append(table(HEAD.concat(["سنوات أفضل"]), variantRows(D.wf, s).map((r, i) => r.concat([Object.entries(D.wf).filter(([k]) => k.endsWith("|" + s))[i][1].yb + "/" + Object.entries(D.wf).filter(([k]) => k.endsWith("|" + s))[i][1].yt])))); root.append(c); }
+  } else {
+    const c = el("div", { class: "card" }); c.append(el("h2", null, SYS[tab] + " · قبل وبعد الذكاء الاصطناعي · الفترة النظيفة 2025-07 → 2026-12"));
+    c.append(table(HEAD, variantRows(D.clean, tab))); root.append(c);
+    const v = D.clean["none|" + tab]; if (v) { const m = el("div", { class: "card" }); m.append(el("h2", null, "النتائج الشهرية بدون فلتر (R)"));
+      m.append(table(["الشهر", "صفقات", "صافي"], Object.entries(v.base_months).map(([k, x]) => [k, x[0], { t: R(x[1]), c: x[1] > 0 ? "up" : "down" }]))); root.append(m); }
+  }
+}
+const TABS = { verdict: "الخلاصة", models: "النماذج والموارد", intraday: SYS.intraday, trend: SYS.trend, precision: SYS.precision, router: SYS.router, portfolio: SYS.portfolio, wf: "Walk-forward" };
+for (const [k, v] of Object.entries(TABS)) { const b = el("button", null, v); b.onclick = () => { tab = k; [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b)); render(); }; if (k === tab) b.classList.add("on"); $("tabs").append(b); }
+render();
+</script>
+</body></html>

@@ -19,6 +19,10 @@ exclude:
   - tools/mt5
   - tools/media
   - tools/preview
+  # محرك v2: البحث والاختبارات والتدقيق ما تنشر (core و demo يحتاجها v2-lab.html)
+  - engine-v2/research
+  - engine-v2/tests
+  - engine-v2/data_audit
   # استثناءات Jekyll الافتراضية (تنكتب صراحة لأن قائمة exclude تحل محلها)
   - Gemfile
   - Gemfile.lock

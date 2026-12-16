@@ -1,0 +1,212 @@
+{
+ "XAUOLD_H1": {
+  "bars": 33861,
+  "start": "2018-03-18 22:00:00+00:00",
+  "end": "2023-12-29 21:00:00+00:00",
+  "step_sec": 3600,
+  "duplicates": 0,
+  "non_monotonic": 0,
+  "bad_ohlc": 0,
+  "week_open_hours_utc": {
+   "22": 202,
+   "23": 99
+  },
+  "weekday_gaps_over_6h": 16,
+  "weekday_gap_examples": [
+   "2018-03-22 11:00:00+00:00 +7h",
+   "2018-03-28 11:00:00+00:00 +7h",
+   "2018-03-29 20:00:00+00:00 +74h",
+   "2018-04-11 10:00:00+00:00 +9h",
+   "2018-12-24 18:00:00+00:00 +29h"
+  ],
+  "open_eq_next_open": 73,
+  "bars_range_gt_15x_median": 3,
+  "median_range": 3.18,
+  "spread_median": 0.16,
+  "spread_p99": 0.71,
+  "spread_zero_share": 0.0853
+ },
+ "XAUNEW_H1": {
+  "bars": 17398,
+  "start": "2024-01-01 23:00:00+00:00",
+  "end": "2026-12-09 10:00:00+00:00",
+  "step_sec": 3600,
+  "duplicates": 0,
+  "non_monotonic": 0,
+  "bad_ohlc": 0,
+  "week_open_hours_utc": {
+   "23": 51,
+   "22": 102
+  },
+  "weekday_gaps_over_6h": 7,
+  "weekday_gap_examples": [
+   "2024-03-28 20:00:00+00:00 +74h",
+   "2024-12-24 18:00:00+00:00 +29h",
+   "2024-12-31 21:00:00+00:00 +26h",
+   "2025-04-17 20:00:00+00:00 +74h",
+   "2025-12-24 18:00:00+00:00 +29h"
+  ],
+  "open_eq_next_open": 17,
+  "bars_range_gt_15x_median": 19,
+  "median_range": 9.31,
+  "spread_median": 0.17,
+  "spread_p99": 0.33,
+  "spread_zero_share": 0.0
+ },
+ "XAUOLD_M15": {
+  "bars": 127379,
+  "start": "2018-03-18 22:00:00+00:00",
+  "end": "2023-12-29 21:45:00+00:00",
+  "step_sec": 900,
+  "duplicates": 0,
+  "non_monotonic": 0,
+  "bad_ohlc": 0,
+  "week_open_hours_utc": {
+   "22": 202,
+   "23": 99
+  },
+  "weekday_gaps_over_6h": 16,
+  "weekday_gap_examples": [
+   "2018-03-22 11:00:00+00:00 +7h",
+   "2018-03-28 11:00:00+00:00 +7h",
+   "2018-03-29 20:00:00+00:00 +74h",
+   "2018-04-11 10:00:00+00:00 +9h",
+   "2018-12-24 18:30:00+00:00 +28h"
+  ],
+  "open_eq_next_open": 609,
+  "bars_range_gt_15x_median": 33,
+  "median_range": 1.63,
+  "spread_median": 0.16,
+  "spread_p99": 0.71,
+  "spread_zero_share": 0.0279
+ },
+ "XAUNEW_M15": {
+  "bars": 69538,
+  "start": "2024-01-01 23:00:00+00:00",
+  "end": "2026-12-09 10:45:00+00:00",
+  "step_sec": 900,
+  "duplicates": 0,
+  "non_monotonic": 0,
+  "bad_ohlc": 0,
+  "week_open_hours_utc": {
+   "23": 51,
+   "22": 102
+  },
+  "weekday_gaps_over_6h": 7,
+  "weekday_gap_examples": [
+   "2024-03-28 20:45:00+00:00 +73h",
+   "2024-12-24 18:30:00+00:00 +28h",
+   "2024-12-31 21:45:00+00:00 +25h",
+   "2025-04-17 20:45:00+00:00 +73h",
+   "2025-12-24 18:30:00+00:00 +28h"
+  ],
+  "open_eq_next_open": 134,
+  "bars_range_gt_15x_median": 90,
+  "median_range": 4.495,
+  "spread_median": 0.17,
+  "spread_p99": 0.32,
+  "spread_zero_share": 0.0
+ },
+ "XAUPRIMA_H1": {
+  "bars": 17409,
+  "start": "2024-01-01 23:00:00+00:00",
+  "end": "2026-12-09 11:00:00+00:00",
+  "step_sec": 3600,
+  "duplicates": 0,
+  "non_monotonic": 0,
+  "bad_ohlc": 0,
+  "week_open_hours_utc": {
+   "23": 51,
+   "22": 102
+  },
+  "weekday_gaps_over_6h": 7,
+  "weekday_gap_examples": [
+   "2024-03-28 20:00:00+00:00 +74h",
+   "2024-12-24 18:00:00+00:00 +29h",
+   "2024-12-31 21:00:00+00:00 +26h",
+   "2025-04-17 20:00:00+00:00 +74h",
+   "2025-12-24 18:00:00+00:00 +29h"
+  ],
+  "open_eq_next_open": 20,
+  "bars_range_gt_15x_median": 19,
+  "median_range": 9.28,
+  "spread_median": 0.08,
+  "spread_p99": 0.23,
+  "spread_zero_share": 0.0007
+ },
+ "XAUPRIMAOLD_H1": {
+  "bars": 23619,
+  "start": "2020-01-01 23:00:00+00:00",
+  "end": "2023-12-29 21:00:00+00:00",
+  "step_sec": 3600,
+  "duplicates": 0,
+  "non_monotonic": 0,
+  "bad_ohlc": 0,
+  "week_open_hours_utc": {
+   "23": 72,
+   "21": 9,
+   "22": 127
+  },
+  "weekday_gaps_over_6h": 7,
+  "weekday_gap_examples": [
+   "2020-04-09 20:00:00+00:00 +74h",
+   "2020-12-24 18:00:00+00:00 +77h",
+   "2020-12-31 19:00:00+00:00 +76h",
+   "2021-04-01 20:00:00+00:00 +74h",
+   "2021-12-23 21:00:00+00:00 +74h"
+  ],
+  "open_eq_next_open": 46,
+  "bars_range_gt_15x_median": 2,
+  "median_range": 3.84,
+  "spread_median": 0.16,
+  "spread_p99": 1.02,
+  "spread_zero_share": 0.025
+ },
+ "XAUVT_H1": {
+  "bars": 15665,
+  "start": "2024-02-20 20:00:00+00:00",
+  "end": "2026-10-14 12:00:00+00:00",
+  "step_sec": 3600,
+  "duplicates": 0,
+  "non_monotonic": 0,
+  "bad_ohlc": 0,
+  "week_open_hours_utc": {
+   "23": 38,
+   "22": 100
+  },
+  "weekday_gaps_over_6h": 7,
+  "weekday_gap_examples": [
+   "2024-03-28 20:00:00+00:00 +74h",
+   "2024-12-24 18:00:00+00:00 +29h",
+   "2024-12-31 21:00:00+00:00 +26h",
+   "2025-04-17 20:00:00+00:00 +74h",
+   "2025-12-24 18:00:00+00:00 +29h"
+  ],
+  "open_eq_next_open": 21,
+  "bars_range_gt_15x_median": 19,
+  "median_range": 9.31,
+  "spread_median": 0.25,
+  "spread_p99": 0.34,
+  "spread_zero_share": 0.0
+ },
+ "agreement": {
+  "INFINOX~Prima 2024-26": {
+   "common_bars": 17397,
+   "close_absdiff_median": 0.08,
+   "close_absdiff_p99": 1.46,
+   "range_diff_median": 0.04
+  },
+  "INFINOX~Prima 2020-23": {
+   "common_bars": 23471,
+   "close_absdiff_median": 0.04,
+   "close_absdiff_p99": 4.47,
+   "range_diff_median": -0.01
+  },
+  "INFINOX~VT 2024-26": {
+   "common_bars": 15658,
+   "close_absdiff_median": 0.07,
+   "close_absdiff_p99": 0.42,
+   "range_diff_median": 0.07
+  }
+ }
+}

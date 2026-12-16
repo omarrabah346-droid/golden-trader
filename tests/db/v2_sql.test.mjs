@@ -1,0 +1,25 @@
+// جداول v2 التجريبية: الزوار والأعضاء ما يقرون، الأدمن يقرأ، المستويات مقفولة، والتراجع نظيف
+import { PGlite } from "@electric-sql/pglite"; import fs from "node:fs"; import assert from "node:assert/strict";
+const R = "/home/claude/golden-trader/", db = new PGlite();
+await db.exec(fs.readFileSync(R + "tests/db/fixtures/signals_base.sql", "utf8"));
+await db.exec(`create table if not exists public.profiles (id uuid primary key, role text);
+  create schema if not exists auth; create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+  create or replace function public.is_admin() returns boolean language sql stable security definer set search_path to 'public' as $$ select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin') $$;
+  insert into public.profiles values ('00000000-0000-0000-0000-00000000000a','admin'),('00000000-0000-0000-0000-00000000000b','member');
+  grant usage on schema public to anon, authenticated; grant select on public.profiles to authenticated;`);
+await db.exec(fs.readFileSync(R + "supabase/migrations_pending/20261216_v2_paper.sql", "utf8"));
+await db.exec(`insert into public.v2_paper_signals (engine, tf, side, entry, sl, tp1, tp2, tp3, status) values ('trend','H1',1,2000,1990,2010,2020,2030,'open')`);
+const as = async (role, uid, sql) => { await db.exec(`set role ${role}; select set_config('test.uid','${uid}',false)`); try { return (await db.query(sql)).rows; } catch (e) { return "ERR:" + e.message; } finally { await db.exec("reset role") } };
+assert.match(String(await as("anon", "", "select * from public.v2_paper_signals")), /ERR:.*permission/);
+assert.equal((await as("authenticated", "00000000-0000-0000-0000-00000000000b", "select * from public.v2_paper_signals")).length, 0);
+assert.equal((await as("authenticated", "00000000-0000-0000-0000-00000000000a", "select * from public.v2_paper_signals")).length, 1);
+assert.match(String(await as("authenticated", "00000000-0000-0000-0000-00000000000b", "select public.v2_set_engines('{\"trend\":true}')")), /FORBIDDEN/);
+const v = await as("authenticated", "00000000-0000-0000-0000-00000000000a", "select public.v2_set_engines('{\"trend\":true}') v"); assert.equal(v[0].v.trend, true);
+await assert.rejects(db.exec("update public.v2_paper_signals set sl = 1995"), /مقفولة/);
+await db.exec("update public.v2_paper_signals set status = 'closed', r = 0.5");
+await assert.rejects(db.exec("insert into public.v2_paper_signals (engine, side, mode) values ('trend', 1, 'live')"), /check/);
+const before = (await db.query("select count(*)::int c from public.signals")).rows[0].c;
+await db.exec(fs.readFileSync(R + "supabase/migrations_pending/20261216_v2_paper.rollback.sql", "utf8"));
+assert.equal((await db.query("select to_regclass('public.v2_paper_signals') r")).rows[0].r, null);
+assert.equal((await db.query("select count(*)::int c from public.signals")).rows[0].c, before);
+console.log("v2 SQL: 8 checks passed");

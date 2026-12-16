@@ -3,7 +3,7 @@ import * as T from "../../engine-core/tg-messages.mjs";
 import assert from "node:assert/strict";
 let n = 0; const t = (name, f) => { f(); n++; console.log("✓", name); };
 const P0 = 1765000800;                                     // لحظة النشر (= إغلاق شمعة الإشارة M15)
-const sig = (o = {}) => ({ sym: "XAU/USD", side: "buy", entry: 3300, sl: 3295, tp1: 3305, tp2: 3310, tp3: 3315, order_type: "market", sig_time: P0 - 900, tfSec: 900, published_at: P0, be_at: null, ...o });
+const sig = (o = {}) => ({ sym: "XAU/USD", side: "buy", entry: 3300, sl: 3295, tp1: 3305, tp2: 3310, tp3: 3315, order_type: "market", sig_time: P0 - 900, tfSec: 900, published_at: P0, be_alert_at: null, ...o });
 // path: مسار أسعار (Bid) لكل دقيقة [o,h,l,c]
 const bars = path => path.map((b, i) => ({ time: P0 + i * 60, open: b[0], high: b[1], low: b[2], close: b[3] }));
 const flat = (px, k) => Array.from({ length: k }, () => [px, px + 0.2, px - 0.2, px]);
@@ -31,15 +31,18 @@ t("التأمين ثم الرجوع للدخول: تنبيه تأمين ثم BRE
   const r1 = T.planUpdates(sig(), m1, opt({ nowS: P0 + 6 * 60 }));
   assert.deepEqual(kinds(r1), ["be_alert"]); assert.ok(r1.beAt);
   const m2 = bars([...flat(3300, 3), [3301, 3303.5, 3300.9, 3303.2], ...flat(3303, 2), [3302, 3302.2, 3299.5, 3299.8], ...flat(3299.5, 2)]);
-  const r2 = T.planUpdates(sig({ be_at: r1.beAt }), m2, opt({ nowS: P0 + 10 * 60, sent: new Set(["be_alert"]) }));
-  assert.deepEqual(kinds(r2), ["be_hit"]); assert.equal(r2.track.reason, "be"); assert.ok(r2.track.r < 0 && r2.track.r > -0.1, String(r2.track.r));
+  const r2 = T.planUpdates(sig({ be_alert_at: r1.beAt }), m2, opt({ nowS: P0 + 10 * 60, sent: new Set(["be_alert"]) }));
+  assert.deepEqual(kinds(r2), ["be_hit"]);
+  // التنبيه منفصل عن التنفيذ: السجل الرسمي ما يفترض إن المشترك أمّن (الصفقة لسه مفتوحة بالوقف الأصلي)، و«لو أمّن» = خسارة صغيرة بعد التكاليف
+  assert.equal(r2.track.state, "open"); assert.equal(r2.secured.reason, "be"); assert.ok(r2.secured.r < 0 && r2.secured.r > -0.1, String(r2.secured.r));
 });
 t("التأمين ثم تحقيق جميع الأهداف", () => {
   const m1 = bars([...flat(3300, 2), [3301, 3303.5, 3300.9, 3303.2], [3303, 3306, 3302.5, 3305.8], [3306, 3311, 3305.5, 3310.5], [3310, 3316, 3309.8, 3315.5]]);
   const r1 = T.planUpdates(sig(), m1.slice(0, 3), opt({ nowS: P0 + 3 * 60 }));
   assert.deepEqual(kinds(r1), ["be_alert"]);
-  const r = T.planUpdates(sig({ be_at: r1.beAt }), m1, opt({ nowS: P0 + 7 * 60, sent: new Set(["be_alert"]) }));
+  const r = T.planUpdates(sig({ be_alert_at: r1.beAt }), m1, opt({ nowS: P0 + 7 * 60, sent: new Set(["be_alert"]) }));
   assert.deepEqual(kinds(r), ["tp1", "tp2", "tp3"]); assert.equal(r.track.reason, "tp3"); assert.ok(r.track.r > 1.8);
+  assert.equal(r.actions[0].text, T.MSG.tp1(), "التأمين المبكر انرسل سابقاً: TP1 بدون تكرار طلب التأمين");
 });
 t("ضرب الوقف قبل التأمين: رسالة الوقف بس، بدون تنبيه تأمين", () => {
   const r = T.planUpdates(sig(), bars([...flat(3300, 2), [3300, 3301, 3294, 3294.5]]), opt({ nowS: P0 + 4 * 60 }));
@@ -81,5 +84,25 @@ t("Bid/Ask: صفقة بيع توقف على Ask (Bid + السبريد)، مو ع
 t("التأمين الديناميكي ATR محصور بين 0.2R و0.6R", () => {
   assert.equal(T.beDistance("atr", 10, 2), 0.2 * 10); assert.equal(T.beDistance("atr", 10, 100), 0.6 * 10); assert.equal(T.beDistance("atr", 10, 8), 4);
   assert.equal(T.beDistance(0, 10, 8), 0); assert.equal(T.beDistance(0.3, 10, 8), 3);
+});
+t("TP1 + تأمين بنفس الرسالة: جزء مفتوح والتأمين ممكن وما في تأمين مبكر سابق", () => {
+  const r = T.planUpdates(sig(), bars([...flat(3300, 2), [3300, 3306, 3299.8, 3305.5], ...flat(3305, 2)]), opt({ nowS: P0 + 5 * 60, beDist: 0 }));
+  assert.deepEqual(kinds(r), ["tp1"]); assert.equal(r.actions[0].text, "🥇 TP1 HIT ✅\n\n🔒 SECURE TRADE NOW\n\n✅ Move SL to Entry\n\u200Fحرّك الوقف إلى سعر دخولك.\u200F"); assert.equal(r.actions[0].secured, true);
+});
+t("TP1 + TP2 بحركة وحدة والصفقة مفتوحة: التأمين داخل رسالة TP1 مرة وحدة بس", () => {
+  const r = T.planUpdates(sig(), bars([...flat(3300, 2), [3300, 3311, 3299.8, 3310.5], ...flat(3310, 2)]), opt({ nowS: P0 + 5 * 60, beDist: 0 }));
+  assert.deepEqual(kinds(r), ["tp1", "tp2"]); assert.equal(r.actions[0].secured, true); assert.equal(r.actions[1].text, T.MSG.tp2());
+});
+t("TP1 بدون تأمين إذا كل الأهداف تحققت بنفس الحركة (ما بقى جزء مفتوح)", () => {
+  const r = T.planUpdates(sig(), bars([...flat(3300, 2), [3300, 3316, 3299.8, 3315.5]]), opt({ nowS: P0 + 3 * 60, beDist: 0 }));
+  assert.deepEqual(kinds(r), ["tp1", "tp2", "tp3"]); assert.equal(r.actions[0].text, T.MSG.tp1());
+});
+t("TP1 بدون تأمين إذا السعر رجع للدخول قبل ما نرسل (التأمين ما عاد ممكن) — وتنرسل BREAKEVEN HIT", () => {
+  const r = T.planUpdates(sig(), bars([...flat(3300, 2), [3300, 3306, 3299.8, 3305.5], [3305, 3305.2, 3299.0, 3299.5]]), opt({ nowS: P0 + 4 * 60, beDist: 0 }));
+  assert.deepEqual(kinds(r), ["tp1", "be_hit"]); assert.equal(r.actions[0].text, T.MSG.tp1());
+});
+t("التأمين المبكر مطفي افتراضياً: بدون مسافة ما ينرسل أي تنبيه مبكر", () => {
+  const r = T.planUpdates(sig(), bars([...flat(3300, 2), [3301, 3304.5, 3300.9, 3304.2], ...flat(3304, 3)]), opt({ nowS: P0 + 6 * 60, beDist: 0 }));
+  assert.deepEqual(kinds(r), []); assert.equal(r.skipped.length, 0);
 });
 console.log(`${n} passed`);

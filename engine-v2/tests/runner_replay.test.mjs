@@ -6,7 +6,7 @@ import * as V from "../core/v2-core.mjs"; import { runOnce, requestsPerDay } fro
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, "..", "..");
 globalThis.Deno = { env: { get: k => ({ SUPABASE_URL: "http://x", SUPABASE_SERVICE_ROLE_KEY: "x", ENGINE_TEST: "1" })[k] } };
 const tmp = path.join(here, `.engine.${process.pid}.mjs`);
-fs.writeFileSync(tmp, fs.readFileSync(path.join(ROOT, "supabase/functions/albasha-engine/index.ts"), "utf8").replace('from "./vx-signal-core.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "engine-core/vx-signal-core.mjs")).href)}`));
+fs.writeFileSync(tmp, fs.readFileSync(path.join(ROOT, "supabase/functions/albasha-engine/index.ts"), "utf8").replace('from "./vx-signal-core.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "engine-core/vx-signal-core.mjs")).href)}`).replace('from "./tg-messages.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "engine-core/tg-messages.mjs")).href)}`));
 const E = await import(pathToFileURL(tmp).href); fs.unlinkSync(tmp);
 // بيانات M1 (من ملف npy عبر Python، أسابيع محددة)
 const FROM = Date.UTC(2025, 9, 1) / 1000, TO = Date.UTC(2025, 10, 15) / 1000;

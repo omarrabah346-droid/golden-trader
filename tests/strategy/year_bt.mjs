@@ -8,7 +8,7 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath, 
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, "..", "..");
 globalThis.Deno = { env: { get: k => ({ SUPABASE_URL: "http://x", SUPABASE_SERVICE_ROLE_KEY: "x", ENGINE_TEST: "1" })[k] } };
 const tmp = path.join(here, `.engine.${process.pid}.mjs`);
-fs.writeFileSync(tmp, fs.readFileSync(path.join(ROOT, "supabase/functions/albasha-engine/index.ts"), "utf8").replace('from "./vx-signal-core.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "engine-core/vx-signal-core.mjs")).href)}`));
+fs.writeFileSync(tmp, fs.readFileSync(path.join(ROOT, "supabase/functions/albasha-engine/index.ts"), "utf8").replace('from "./vx-signal-core.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "engine-core/vx-signal-core.mjs")).href)}`).replace('from "./tg-messages.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "engine-core/tg-messages.mjs")).href)}`));
 const E = await import(pathToFileURL(tmp).href); fs.unlinkSync(tmp);
 const C = await import(path.join(ROOT, "engine-core/vx-signal-core.mjs"));
 const [, , CSV, SYM, TF, OUT] = process.argv;

@@ -146,7 +146,7 @@ globalThis.fetch = async (url, opt = {}) => {
 // ===== تشغيل =====
 const file = WHICH === "new" ? "supabase/functions/albasha-engine/index.ts" : "supabase/functions/albasha-engine/ROLLBACK-index.2026-12-15.ts";
 const tmp = path.join(here, `.run-${WHICH}.mjs`);
-fs.writeFileSync(tmp, fs.readFileSync(path.join(ROOT, file), "utf8").replace('from "./vx-signal-core.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "supabase/functions/albasha-engine/vx-signal-core.mjs")).href)}`));
+fs.writeFileSync(tmp, fs.readFileSync(path.join(ROOT, file), "utf8").replace('from "./vx-signal-core.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "supabase/functions/albasha-engine/vx-signal-core.mjs")).href)}`).replace('from "./tg-messages.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "supabase/functions/albasha-engine/tg-messages.mjs")).href)}`));
 const E = await import(pathToFileURL(tmp).href);
 if (process.env.VX_DEBUG) console.error('engine loaded', RealDate.now());
 const segs = SC.segments || [{ sym: null, from: SC.from, to: SC.to }];

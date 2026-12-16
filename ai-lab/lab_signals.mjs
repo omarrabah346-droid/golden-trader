@@ -6,7 +6,8 @@ const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(h
 // بيئة وهمية بدون أي اتصال: ENGINE_TEST يمنع تشغيل الخادم، والعنوان وهمي وما ينطلب أبداً (نفس year_bt.mjs)
 globalThis.Deno = { env: { get: k => ({ SUPABASE_URL: "http://x", SUPABASE_SERVICE_ROLE_KEY: "x", ENGINE_TEST: "1" })[k] } };
 const tmp = path.join(here, `.engine.${process.pid}.mjs`);
-fs.writeFileSync(tmp, fs.readFileSync(path.join(ROOT, "supabase/functions/albasha-engine/index.ts"), "utf8").replace('from "./vx-signal-core.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "engine-core/vx-signal-core.mjs")).href)}`));
+// نسخة مجمّدة من المحرك (لحظة تثبيت قواعد المختبر) — مستقلة عن أي تعديل لاحق على محرك الإنتاج
+fs.writeFileSync(tmp, fs.readFileSync(path.join(here, "vendor/engine/index.ts"), "utf8").replace('from "./vx-signal-core.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(here, "vendor/engine/vx-signal-core.mjs")).href)}`));
 const E = await import(pathToFileURL(tmp).href); fs.unlinkSync(tmp);
 const sym = E.SYMS.find(s => s.s === "XAU/USD");
 const cfg = { qf_min_rr: "1.5", qf_max_age_bars: "3", qf_max_active: "4", qf_spread: JSON.stringify({ "XAU/USD": 0.27 }), qf_market_only: "1" };

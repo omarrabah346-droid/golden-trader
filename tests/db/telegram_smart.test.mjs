@@ -2,7 +2,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import assert from "node:assert/strict";
 const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, "..", "..");
-const C = await import(path.join(ROOT, "engine-core/vx-signal-core.mjs"));
 const BASE = fs.readFileSync(path.join(here, "fixtures/signals_base.sql"), "utf8");
 const M1 = fs.readFileSync(path.join(ROOT, "supabase/migrations_pending/20261215_01_signal_integrity.sql"), "utf8");
 const M2 = fs.readFileSync(path.join(ROOT, "supabase/migrations_pending/20261216_01_telegram_smart.sql"), "utf8");
@@ -22,40 +21,36 @@ const base = { id: "S1", sym: "XAU/USD", tf: "M15", side: "buy", sig_time: "2026
 const ins = (db, s) => db.query(`insert into public.signals (id,sym,tf,side,sig_time,entry,sl,tp1,tp2,tp3,order_type,status,status_label,tg_sent,published_at) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'open','',$12,$13)`,
   [s.id, s.sym, s.tf, s.side, s.sig_time, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.order_type, s.tg_sent, s.published_at || "2026-12-01T10:15:00Z"]);
 
-await t("الـ Migration تنطبق فوق 20261215_01 وتحفظ التعريف القديم", async () => {
-  const db = await fresh(); assert.equal((await q(db, `select count(*)::int c from public.vx_migration_backup where mig = '20261216_01' and obj = 'vx_track'`))[0].c, 1);
-  assert.equal((await q(db, `select value from public.config where key = 'tg_be_on'`))[0].value, "0");
-  assert.equal((await q(db, `select value from public.config where key = 'tg_watch'`))[0].value, "0");
+await t("الـ Migration تنطبق فوق 20261215_01 وما تغيّر vx_track (السجل الرسمي على حاله)", async () => {
+  const db0 = new PGlite(); await db0.exec(BASE); await db0.exec(STUBS); await db0.exec(M1);
+  const before = (await q(db0, `select pg_get_functiondef('public.vx_track(public.signals, jsonb, int, double precision, int, boolean, bigint, int)'::regprocedure) d`))[0].d;
+  await db0.exec(M2);
+  const after = (await q(db0, `select pg_get_functiondef('public.vx_track(public.signals, jsonb, int, double precision, int, boolean, bigint, int)'::regprocedure) d`))[0].d;
+  assert.equal(after, before);
+  for (const [k, v] of [["tg_be_on", "0"], ["tg_watch", "0"], ["tg_feed_on", "0"], ["tf_independent", "0"]]) assert.equal((await q(db0, `select value from public.config where key = $1`, [k]))[0].value, v, k);
 });
-// تطابق SQL مع engine-core بعشوائية: بدون be_at وبه
-function rnd(seed) { let x = seed; return () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648; }
-await t("vx_track (SQL) = C.track (JS): 400 سيناريو عشوائي، بدون وبه تأمين مبكر", async () => {
-  const db = await fresh(); const R = rnd(7); let cnt = 0;
-  for (let k = 0; k < 400; k++) {
-    const side = R() < 0.5 ? "buy" : "sell", d = side === "buy" ? 1 : -1, e = 4000, risk = 5 + R() * 10;
-    const s = { ...base, id: "R" + k, side, entry: e, sl: e - d * risk, tp1: e + d * risk, tp2: e + d * 2 * risk, tp3: e + d * 3 * risk };
-    const t0 = Date.parse(s.sig_time) / 1000 + 900; let px = e; const bars = [];
-    for (let j = 0; j < 120; j++) { const o = px, c = o + (R() - 0.5) * risk * 0.6; bars.push([t0 + j * 900, o, Math.max(o, c) + R() * risk * 0.3, Math.min(o, c) - R() * risk * 0.3, c]); px = c; }
-    const beAt = R() < 0.6 ? t0 + Math.floor(R() * 20) * 900 + 300 : null;
-    await ins(db, { ...s, published_at: new Date((t0 - 60) * 1000).toISOString() });
-    if (beAt) await db.query(`update public.signals set be_at = to_timestamp($2) where id = $1`, [s.id, beAt]);
-    const sq = (await q(db, `select public.vx_track(g, $2::jsonb, 900, 0.27, 12, false, null, 900) r from public.signals g where id = $1`, [s.id, JSON.stringify(bars)]))[0].r;
-    const js = C.track({ side, order_type: "market", entry: s.entry, sl: s.sl, tp1: s.tp1, tp2: s.tp2, tp3: s.tp3, sig_time: t0 - 900, tfSec: 900 }, bars.map(b => ({ time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] })), { spread: 0.27, beAt });
-    assert.equal(sq.state, js.state, s.id); assert.equal(sq.best, js.best, s.id); assert.equal(sq.reason, js.reason, s.id);
-    if (js.r != null) assert.ok(Math.abs(Number(sq.r) - js.r) < 0.002, `${s.id} ${sq.r} vs ${js.r}`); else assert.equal(sq.r, null);
-    if (beAt && js.reason === "be" && js.best === 0) cnt++;
-  }
-  assert.ok(cnt > 10, "سيناريوهات خروج تأمين مبكر قليلة: " + cnt);
-});
-await t("be_at: مرة وحدة، ما يسبق النشر، ما ينكتب لغير المنشورة، وينسجّل حدث", async () => {
+await t("be_alert_at: تنبيه فقط — مرة وحدة، ما يسبق النشر، ما ينكتب لغير المنشورة، وحدثه منفصل (be_alert_sent)", async () => {
   const db = await fresh(); await ins(db, base); await ins(db, { ...base, id: "U", tg_sent: 0 });
-  await db.query(`update public.signals set be_at = '2026-12-01T10:30:00Z' where id = 'S1'`);
-  await assert.rejects(db.query(`update public.signals set be_at = '2026-12-01T11:00:00Z' where id = 'S1'`), /BE_AT_LOCKED/);
-  await assert.rejects(db.query(`update public.signals set be_at = null where id = 'S1'`), /BE_AT_LOCKED/);
-  await assert.rejects(db.query(`update public.signals set be_at = '2026-12-01T10:30:00Z' where id = 'U'`), /BE_AT_UNPUBLISHED/);
+  await db.query(`update public.signals set be_alert_at = '2026-12-01T10:30:00Z' where id = 'S1'`);
+  await assert.rejects(db.query(`update public.signals set be_alert_at = '2026-12-01T11:00:00Z' where id = 'S1'`), /BE_ALERT_LOCKED/);
+  await assert.rejects(db.query(`update public.signals set be_alert_at = null where id = 'S1'`), /BE_ALERT_LOCKED/);
+  await assert.rejects(db.query(`update public.signals set be_alert_at = '2026-12-01T10:30:00Z' where id = 'U'`), /BE_ALERT_UNPUBLISHED/);
   await ins(db, { ...base, id: "S2" });
-  await assert.rejects(db.query(`update public.signals set be_at = '2026-12-01T10:00:00Z' where id = 'S2'`), /BE_AT_BEFORE_PUBLISH/);
-  assert.equal((await q(db, `select count(*)::int c from public.signal_events where signal_id = 'S1' and kind = 'be_alert'`))[0].c, 1);
+  await assert.rejects(db.query(`update public.signals set be_alert_at = '2026-12-01T10:00:00Z' where id = 'S2'`), /BE_ALERT_BEFORE_PUBLISH/);
+  assert.equal((await q(db, `select count(*)::int c from public.signal_events where signal_id = 'S1' and kind = 'be_alert_sent'`))[0].c, 1);
+  assert.equal((await q(db, `select count(*)::int c from public.be_executions`))[0].c, 0, "التنبيه ما ينشئ تأكيد تنفيذ");
+});
+await t("تأكيد التنفيذ الفعلي: منفصل، للمدير فقط، للمنشورة فقط، سجل ما يتعدّل ولا ينحذف", async () => {
+  const db = await fresh(); await ins(db, base); await ins(db, { ...base, id: "U", tg_sent: 0 });
+  await assert.rejects(db.query(`select public.admin_record_be_execution('S1', '2026-12-01T10:31:00Z', 'owner')`), /FORBIDDEN/);
+  await db.exec(`set vx.admin = '1'`);
+  await assert.rejects(db.query(`select public.admin_record_be_execution('U', '2026-12-01T10:31:00Z', 'owner')`), /NOT_PUBLISHED/);
+  await assert.rejects(db.query(`select public.admin_record_be_execution('S1', now() + interval '1 hour', 'owner')`), /FUTURE/);
+  await db.query(`select public.admin_record_be_execution('S1', '2026-12-01T10:31:00Z', 'member_report', 'عضو أكد')`);
+  assert.equal((await q(db, `select count(*)::int c from public.signal_events where kind = 'be_executed'`))[0].c, 1);
+  await assert.rejects(db.query(`update public.be_executions set note = 'x'`), /APPEND_ONLY/);
+  await assert.rejects(db.query(`delete from public.be_executions`), /APPEND_ONLY/);
+  assert.equal((await q(db, `select be_alert_at from public.signals where id = 'S1'`))[0].be_alert_at, null, "التأكيد ما يكتب تنبيه");
 });
 await t("tg_messages: الحجز فريد (ما في تكرار)، المرسل ما يتعدّل، والحذف ممنوع", async () => {
   const db = await fresh();
@@ -76,12 +71,11 @@ await t("admin_tg_test: للمدير فقط، ويحتاج قناة تجريبي
   await db.query(`select public.admin_tg_test()`);
   const c = await q(db, `select body from net.calls`); assert.equal(c.length, 1); assert.equal(c[0].body.tgtest, true);
 });
-await t("التراجع يرجّع vx_track حرفياً ويطفي الإعدادات بدون حذف بيانات", async () => {
-  const db = await fresh(); await ins(db, base); await db.query(`update public.signals set be_at = '2026-12-01T10:30:00Z'`);
-  const before = (await q(db, `select def from public.vx_migration_backup where mig = '20261216_01'`))[0].def;
-  await db.exec(RB);
-  const now = (await q(db, `select pg_get_functiondef('public.vx_track(public.signals, jsonb, int, double precision, int, boolean, bigint, int)'::regprocedure) d`))[0].d;
-  assert.equal(now.trim(), before.trim());
-  assert.equal((await q(db, `select count(*)::int c from public.signals where be_at is not null`))[0].c, 1);
+await t("التراجع: يشيل الدوال والمشغّلات ويطفي الإعدادات بدون حذف بيانات", async () => {
+  const db = await fresh(); await ins(db, base); await db.query(`update public.signals set be_alert_at = '2026-12-01T10:30:00Z'`);
+  await db.exec(`update public.config set value = '1' where key in ('tg_watch','tg_feed_on')`); await db.exec(RB);
+  assert.equal((await q(db, `select count(*)::int c from public.signals where be_alert_at is not null`))[0].c, 1);
+  assert.equal((await q(db, `select count(*)::int c from public.config where key in ('tg_watch','tg_feed_on','tg_be_on','tf_independent') and value = '1'`))[0].c, 0);
+  assert.equal((await q(db, `select count(*)::int c from pg_proc where proname in ('admin_tg_test','admin_record_be_execution','signal_be_guard')`))[0].c, 0);
 });
 console.log(`${n} passed`);

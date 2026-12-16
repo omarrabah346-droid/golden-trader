@@ -13,6 +13,6 @@ async function send(text, reply) {
   const j = await r.json(); if (!j.ok) throw new Error(j.description); await new Promise(r => setTimeout(r, 1200)); return j.result.message_id;
 }
 const e = +(process.env.TG_SAMPLE_ENTRY || 3300), R = 5, S = (side, tf) => { const d = side === "buy" ? 1 : -1; return { sym: "XAU/USD", side, entry: e, tp1: e + d * R, tp2: e + d * 2 * R, tp3: e + d * 3 * R, sl: e - d * R, tf, dec: 2 }; };
-const flows = [["buy", "M15", ["be_alert", "tp1", "tp2", "tp3"]], ["sell", "H1", ["be_alert", "be_hit"]], ["buy", "M15", ["sl"]], ["sell", "M15", ["tp1", "be_hit"]], ["buy", "H1", ["cancel"]]];
+const flows = [["buy", "M15", ["tp1_secure", "tp2", "tp3"]], ["sell", "H1", ["tp1_secure", "be_hit"]], ["buy", "M15", ["sl"]], ["sell", "M15", ["be_alert", "tp1", "tp2", "tp3"]], ["buy", "H1", ["cancel"]]];
 for (const [side, tf, ks] of flows) { const id = await send(msgSignal(S(side, tf))); for (const k of ks) await send(MSG[k](), id); }
 console.log("تم: انرسلت المعاينة للقناة التجريبية", chat);

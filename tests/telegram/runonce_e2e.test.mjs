@@ -9,7 +9,7 @@ const UNIQ = { config: ["key"], tg_messages: ["signal_id", "kind", "chat"], mark
 function filt(rows, params) {
   return rows.filter(r => [...params].every(([k, v]) => {
     if (["select", "on_conflict", "order", "limit"].includes(k)) return true;
-    if (k === "or") { const m = /status\.in\.\(([^)]*)\),closed_at\.gte\.(.*)\)$/.exec(v); return m && (m[1].split(",").includes(r.status) || (r.closed_at && r.closed_at >= m[2])); }
+    if (k === "or") { const m = /status\.in\.\(([^)]*)\),(\w+)\.gte\.(.*)\)$/.exec(v); return !!m && (m[1].split(",").includes(r.status) || (r[m[2]] != null && String(r[m[2]]) >= m[3])); }
     const [op, ...rest] = v.split("."), val = rest.join(".");
     if (op === "eq") return String(r[k]) === val;
     if (op === "lt") return Number(r[k]) < Number(val);
@@ -56,7 +56,8 @@ let n = 0; const t = async (name, f) => { await f(); n++; console.log("✓", nam
 if (!fs.existsSync("/home/claude/data/E15m_all.json")) { console.log("تخطّي: بيانات الذهب التاريخية مو موجودة بهذا الجهاز (اختبار بيئة البحث)"); process.exit(0); }
 const rows = fs.readFileSync("/home/claude/data/csv/XAUALL_M15.csv", "utf8").trim().split("\n").map(l => l.split(",").map(Number));
 const sigs = JSON.parse(fs.readFileSync("/home/claude/data/E15m_all.json", "utf8")).trades;
-const S0 = sigs[sigs.length - 3], k = rows.findIndex(r => r[0] === S0.t);
+const H1all = JSON.parse(fs.readFileSync("/home/claude/data/E_all.json", "utf8")).trades, SH0 = H1all[H1all.length - 5];
+const S0 = [...sigs].reverse().find(x => x.t < SH0.t - 86400), k = rows.findIndex(r => r[0] === S0.t);   // قبل سيناريو H1 (الساعة المثبتة تتقدم بس)
 SERIES["15min"] = rows.slice(k - 1100, k + 1).map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }));
 const NOW = (S0.t + 900 + 60) * 1000, realNow = Date.now; Date.now = () => NOW;
 M1 = []; 
@@ -80,5 +81,27 @@ await t("إيقاف فريم M15 من لوحة التحكم: الإشارة تن
   assert.equal(tgSent.length, b); assert.equal(r.sent, 0);
   assert.ok(T.signal_rejections.some(x => x.reasons.some(y => /موقوف/.test(y))));
 });
+// ===== M15 و H1 بنفس الدورة: مستقلين (tf_independent=1) مقابل السلوك الحالي =====
+{
+  const H1rows = fs.readFileSync("/home/claude/data/csv/XAUALL_H1.csv", "utf8").trim().split("\n").map(l => l.split(",").map(Number));
+  const H = JSON.parse(fs.readFileSync("/home/claude/data/E_all.json", "utf8")).trades, SH = SH0, kh = H1rows.findIndex(r => r[0] === SH.t);   // الساعة المثبتة لازم تتقدم (مو ترجع) حتى ما يعلق موزّع الطلبات
+  SERIES["1h"] = H1rows.slice(kh - 1100, kh + 1).map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }));
+  const km = rows.findIndex(r => r[0] >= SH.t + 3600) - 1; SERIES["15min"] = rows.slice(km - 1100, km + 1).map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }));
+  const NOW2 = (SH.t + 3600 + 60) * 1000; Date.now = () => NOW2;
+  const multi = { ...base, scan_tf_map: JSON.stringify({ "XAU/USD": ["M15", "H1"] }), qf_on: "1", qf_min_rr: "1.5", qf_max_age_bars: "3", qf_max_active: "4", qf_market_only: "1" };
+  const m15open = { id: "XAU/USD|M15|OPEN", sym: "XAU/USD", tf: "M15", side: SH.side === "buy" ? "sell" : "buy", sig_time: new Date((SH.t - 1800) * 1000).toISOString(), entry: 4000, sl: 4010, tp1: 3990, tp2: 3980, tp3: 3970, order_type: "market", status: "open", tg_sent: 1, published_at: new Date((SH.t - 900) * 1000).toISOString(), created_at: new Date((SH.t - 900) * 1000).toISOString(), closed_at: null };
+  const reset = () => { T.signals.length = 0; T.tg_messages.length = 0; T.signal_rejections.length = 0; T.signals.push({ ...m15open }); };
+  await t("السلوك الحالي (tf_independent=0): توصية M15 فعّالة تحجب H1 على نفس الزوج", async () => {
+    reset(); setCfgAll(multi); const b = tgSent.length, r = await E.runOnce({ force: true });
+    assert.ok(r.syms.some(x => x.tf === "H1") && r.syms.some(x => x.tf === "M15"), "لازم يحلل الفريمين بنفس الدورة: " + JSON.stringify(r.syms));
+    assert.ok(!tgSent.slice(b).some(m => m.text.endsWith("⏱ H1")));
+    assert.ok(T.signal_rejections.some(x => x.tf === "H1" && x.reasons.some(y => /فعّالة/.test(y))), JSON.stringify(T.signal_rejections));
+  });
+  await t("مستقل (tf_independent=1): H1 ينرسل حتى مع M15 فعّالة، والفريمين يتحللون بنفس الدورة", async () => {
+    reset(); setCfgAll({ ...multi, tf_independent: "1" }); const b = tgSent.length, r = await E.runOnce({ force: true });
+    const h = tgSent.slice(b).filter(m => m.text.endsWith("⏱ H1")); assert.equal(h.length, 2, JSON.stringify(r).slice(0, 300));
+    assert.ok(T.signals.some(x => x.tf === "H1" && x.tg_sent === 1));
+  });
+}
 Date.now = realNow;
 console.log(`${n} passed`);

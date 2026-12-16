@@ -20,6 +20,8 @@ export function msgSignal(sig) {
 export const MSG = {
   be_alert: () => "🔒 SECURE TRADE NOW\n\n✅ Move SL to Entry\n\u200Fحرّك الوقف إلى سعر دخولك.\u200F",
   tp1: () => "🥇 TP1 HIT ✅",
+  // TP1 + تأمين بنفس الرسالة: لما يبقى جزء مفتوح والتأمين لسه ممكن، وما سبق إرسال تأمين مبكر
+  tp1_secure: () => "🥇 TP1 HIT ✅\n\n🔒 SECURE TRADE NOW\n\n✅ Move SL to Entry\n\u200Fحرّك الوقف إلى سعر دخولك.\u200F",
   tp2: () => "🥈 TP2 HIT ✅",
   tp3: () => "🥉 TP3 HIT ✅\n\n🏆 ALL TARGETS HIT",
   sl: () => "❌ STOP LOSS HIT",
@@ -37,10 +39,12 @@ export function beDistance(dist, risk, atr) {
 
 /**
  * يخطط الرسائل المطلوبة الآن لصفقة منشورة. نقي: ما يرسل شي.
- * sig: صف التوصية {sym, side, entry, sl, tp1..3, order_type, sig_time(sec), tf, tfSec, published_at(sec), be_at(sec|null)}
+ * sig: صف التوصية {sym, side, entry, sl, tp1..3, order_type, sig_time(sec), tf, tfSec, published_at(sec), be_alert_at(sec|null)}
+ * be_alert_at = لحظة إرسال تنبيه التأمين المبكر. **ما يغيّر السجل الرسمي**: الرسائل بعده تتبع مسار «اللي أمّن» (الوقف على الدخول)،
+ *   والنتيجة الرسمية (track) تبقى على الخطة المنشورة؛ secured = النتيجة لو المشترك نفّذ التأمين لحظة التنبيه (للعرض فقط).
  * m1: شموع دقيقة (أسعار وسطية mid) من لحظة النشر لحد الآن (آخر شمعة ممكن تكون قيد التكوين — لمساتها صارت فعلاً، فما ننتظر الإغلاق)
  * opt: {spread, nowS, beDist (لفريم الصفقة), atr, tpMsgs, maxLagSec, sent:Set(kind)}
- * يرجّع {actions:[{kind, text, at, reason?}], skipped:[{kind, why, at}], beAt, track}
+ * يرجّع {actions:[{kind, text, at, reason?, secured?}], skipped:[{kind, why, at}], beAt, track, secured, events}
  */
 export function planUpdates(sig, m1, opt) {
   const sent = opt.sent || new Set(), out = { actions: [], skipped: [], beAt: null, track: null };
@@ -52,9 +56,9 @@ export function planUpdates(sig, m1, opt) {
   const exitSide = m1.map(b => ({ time: b.time, open: b.open - d * half, high: b.high - d * half, low: b.low - d * half, close: b.close - d * half }));
   const evOpts = { ...base, spread: 2 * (opt.spread || 0) };
   const record = be => C.track(plan, m1, { ...base, beAt: be });          // نتيجة السجل الرسمية (نفس نموذج المحرك وSQL)
-  let t = C.track(plan, exitSide, { ...evOpts, beAt: sig.be_at ?? null });
+  let t = C.track(plan, exitSide, { ...evOpts, beAt: sig.be_alert_at ?? null });
   // (1) التأمين المبكر: بعد التفعيل فقط، قبل الهدف الأول، وما يكون متأخر (السعر ما رجع للدخول من لحظة اللمس لحد الآن)
-  if (sig.be_at == null && !sent.has("be_alert") && t.fillTime != null && t.fillPx != null) {
+  if (sig.be_alert_at == null && !sent.has("be_alert") && t.fillTime != null && t.fillPx != null) {
     const risk = Math.abs(t.fillPx - sig.sl), dist = beDistance(opt.beDist, risk, opt.atr);
     if (dist > 0) {
       const i0 = m1.findIndex(b => b.time >= t.fillTime);
@@ -79,19 +83,29 @@ export function planUpdates(sig, m1, opt) {
       }
     }
   }
-  out.track = record(out.beAt ?? sig.be_at ?? null); out.events = t;
+  const alertAt = out.beAt ?? sig.be_alert_at ?? null;
+  out.track = record(null);                                   // السجل الرسمي: الخطة المنشورة (ثلث بكل هدف، والوقف للدخول بعد TP1)، بدون افتراض تنفيذ التنبيه
+  out.secured = alertAt != null ? record(alertAt) : null;     // لو نفّذ المشترك التأمين المبكر لحظة التنبيه
+  out.events = t;
   // (2) الأهداف / الوقف / التعادل / الإلغاء من نفس قاعدة السجل (C.track على M1، Bid/Ask بنصف السبريد)
   const ev = [];
   for (const l of t.legs) {
     if (l.k === "tp1" || l.k === "tp2" || l.k === "tp3") ev.push({ kind: l.k, at: l.t });
     else if (l.k === "be") ev.push({ kind: "be_hit", at: l.t });
-    else if (l.k === "sl") ev.push({ kind: (sig.be_at != null || out.beAt != null) && Math.abs(l.px - t.fillPx) < 1e-9 ? "be_hit" : "sl", at: l.t });
+    else if (l.k === "sl") ev.push({ kind: (sig.be_alert_at != null || out.beAt != null) && Math.abs(l.px - t.fillPx) < 1e-9 ? "be_hit" : "sl", at: l.t });
   }
   if (t.state === "expired") ev.push({ kind: "cancel", at: t.exitTime });
   for (const e of ev) {
     if (sent.has(e.kind)) continue;
     if ((e.kind === "tp1" || e.kind === "tp2" || e.kind === "tp3") && opt.tpMsgs === false) { out.skipped.push({ kind: e.kind, why: "رسائل الأهداف موقوفة", at: e.at }); continue; }
     if (!lagOk(e.at)) { out.skipped.push({ kind: e.kind, why: "حدث قديم (انقطاع أطول من الحد) — ما ينرسل متأخر", at: e.at }); continue; }
+    if (e.kind === "tp1") {
+      // تأمين ضمن رسالة TP1: (1) ما سبق تأمين مبكر، (2) الصفقة لسه مفتوحة لحظة الإرسال (ما سكرت بـ TP3 أو بالرجوع للدخول)، (3) السعر القابل للتنفيذ الحالي لسه بجهة الربح من الدخول
+      const last = m1[m1.length - 1], px = last ? last.close - d * half : null;
+      const can = alertAt == null && !sent.has("be_alert") && t.state === "open" && px != null && d * (px - t.fillPx) > 0;
+      out.actions.push({ kind: "tp1", text: can ? MSG.tp1_secure() : MSG.tp1(), at: e.at, secured: can, reason: can ? "TP1 + طلب تأمين (جزء مفتوح والتأمين ممكن)" : alertAt != null || sent.has("be_alert") ? "TP1 بدون تكرار التأمين (التأمين المبكر انرسل سابقاً)" : "TP1 بدون تأمين (الصفقة سكرت أو السعر رجع للدخول)" });
+      continue;
+    }
     out.actions.push({ kind: e.kind, text: MSG[e.kind](), at: e.at });
   }
   out.actions.sort((a, b) => a.at - b.at || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));

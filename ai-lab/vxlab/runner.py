@@ -11,7 +11,7 @@ from .signals import SignalWorker, precision_trigger
 from .store import Store
 from .sources import SourceDown
 
-RULES_FILE = LAB / "rules" / "lab_rules.v1.json"
+RULES_FILE = LAB / "rules" / "lab_rules.v2.json"   # v1 ما اشتغل مباشرة؛ v2 = نفس القواعد + محرك مجمّد داخل ai-lab
 PRI = {"precision": 0, "trend": 1, "intraday": 2}
 SLIP, COMM, FLOOR = 0.10, 0.07, 0.10
 N_M15, N_H1 = 20000, 8000

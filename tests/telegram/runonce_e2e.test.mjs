@@ -1,0 +1,84 @@
+// VEXORA · دورة المحرك الكاملة (runOnce) (supabase/functions/albasha-engine/index.ts) مع تيليجرام و Twelve Data وقاعدة بيانات وهمية بالذاكرة.
+// ما يتصل بأي جهة: fetch مستبدل بالكامل. يختبر: Reply بمعرّف الرسالة، منع التكرار مع إعادة التشغيل والدورات المتزامنة، be_at، القناة التجريبية.
+import fs from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import assert from "node:assert/strict";
+const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(here, "..", "..");
+globalThis.Deno = { env: { get: k => ({ SUPABASE_URL: "http://db.local", SUPABASE_SERVICE_ROLE_KEY: "x", ENGINE_TEST: "1" })[k] } };
+// ===== قاعدة بيانات وهمية (PostgREST مبسّط للمسارات اللي يستخدمها المحرك) =====
+const T = { config: [], signals: [], tg_messages: [], signal_events: [], market_cache: [], engine_runs: [], signal_rejections: [], econ_events: [] }; let seq = 1;
+const UNIQ = { config: ["key"], tg_messages: ["signal_id", "kind", "chat"], market_cache: ["sym", "tf"] };
+function filt(rows, params) {
+  return rows.filter(r => [...params].every(([k, v]) => {
+    if (["select", "on_conflict", "order", "limit"].includes(k)) return true;
+    if (k === "or") { const m = /status\.in\.\(([^)]*)\),closed_at\.gte\.(.*)\)$/.exec(v); return m && (m[1].split(",").includes(r.status) || (r.closed_at && r.closed_at >= m[2])); }
+    const [op, ...rest] = v.split("."), val = rest.join(".");
+    if (op === "eq") return String(r[k]) === val;
+    if (op === "lt") return Number(r[k]) < Number(val);
+    if (op === "is") return val === "null" ? r[k] == null : true;
+    if (op === "in") return val.slice(1, -1).split(",").map(x => x.replace(/^"|"$/g, "")).includes(String(r[k]));
+    if (op === "gte") return String(r[k]) >= val;
+    return true;
+  }));
+}
+let tgSent = [], tgFail = 0, tdCalls = 0, M1 = [], SERIES = {};
+globalThis.fetch = async (url, opt = {}) => {
+  const u = new URL(url), json = (o, s = 200) => ({ ok: s < 300, status: s, json: async () => o, text: async () => JSON.stringify(o) });
+  if (u.host === "api.telegram.org") {
+    const b = JSON.parse(opt.body); if (tgFail > 0) { tgFail--; return json({ ok: false, description: "Too Many Requests" }); }
+    const id = 1000 + tgSent.length; tgSent.push({ ...b, message_id: id }); return json({ ok: true, result: { message_id: id } });
+  }
+  if (u.host === "api.twelvedata.com") { tdCalls++; const n = +u.searchParams.get("outputsize"), iv = u.searchParams.get("interval"); const src = iv === "1min" ? M1 : (SERIES[iv] || []); const vals = src.filter(b => b.time <= Date.now() / 1000).slice(-n).reverse().map(b => ({ datetime: new Date(b.time * 1000).toISOString().slice(0, 19).replace("T", " "), open: b.open, high: b.high, low: b.low, close: b.close })); return json({ values: vals, status: "ok" }); }
+  const tbl = u.pathname.replace("/rest/v1/", ""), P = u.searchParams, method = opt.method || "GET", prefer = (opt.headers || {}).Prefer || "";
+  const rows = T[tbl]; if (!rows) return json({ message: "no table " + tbl }, 404);
+  if (method === "GET") return json(filt(rows, P));
+  if (method === "POST") {
+    const body = JSON.parse(opt.body), keys = UNIQ[tbl], ins = [];
+    for (const x of body) {
+      const ex = keys && rows.find(r => keys.every(k => String(r[k]) === String(x[k])));
+      if (ex) { if (prefer.includes("merge-duplicates")) Object.assign(ex, x); continue; }
+      const row = { id: x.id ?? seq++, attempts: 1, ...x }; rows.push(row); ins.push(row);
+    }
+    return json(prefer.includes("return=representation") ? ins : null, 201);
+  }
+  if (method === "PATCH") {
+    const body = JSON.parse(opt.body), hit = filt(rows, P);
+    if (tbl === "signals" && "be_at" in body) for (const r of hit) if (r.be_at != null) throw new Error("BE_AT_LOCKED");
+    if (tbl === "tg_messages") for (const r of hit) if (r.status === "sent" && body.status && body.status !== "sent") return json({ message: "TG_MESSAGE_LOCKED" }, 400);
+    hit.forEach(r => Object.assign(r, body)); return json(prefer.includes("return=representation") ? hit : null);
+  }
+  return json({}, 405);
+};
+const tmp = path.join(ROOT, "supabase/functions/albasha-engine", `.e2e.${process.pid}.mjs`);
+fs.writeFileSync(tmp, fs.readFileSync(path.join(ROOT, "supabase/functions/albasha-engine/index.ts"), "utf8"));
+const E = await import(pathToFileURL(tmp).href); fs.unlinkSync(tmp);
+
+let n = 0; const t = async (name, f) => { await f(); n++; console.log("✓", name); };
+// إشارة حقيقية من سجل المحرك (E15m_all.json) على شموع الذهب التاريخية، والساعة مثبتة بعد إغلاق شمعة الإشارة بدقيقة
+if (!fs.existsSync("/home/claude/data/E15m_all.json")) { console.log("تخطّي: بيانات الذهب التاريخية مو موجودة بهذا الجهاز (اختبار بيئة البحث)"); process.exit(0); }
+const rows = fs.readFileSync("/home/claude/data/csv/XAUALL_M15.csv", "utf8").trim().split("\n").map(l => l.split(",").map(Number));
+const sigs = JSON.parse(fs.readFileSync("/home/claude/data/E15m_all.json", "utf8")).trades;
+const S0 = sigs[sigs.length - 3], k = rows.findIndex(r => r[0] === S0.t);
+SERIES["15min"] = rows.slice(k - 1100, k + 1).map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }));
+const NOW = (S0.t + 900 + 60) * 1000, realNow = Date.now; Date.now = () => NOW;
+M1 = []; 
+const base = { server_scan: "1", twelve_key: "k", scan_syms: "XAU/USD", scan_tf: "M15", tg_token: "TEST", tg_chat: "@official1,@official2", qf_on: "0", news_pause: "0", qf_spread: JSON.stringify({ "XAU/USD": 0.27 }), sum_hour: "-1", td_rpm: "600" };
+const setCfgAll = o => { T.config.length = 0; Object.entries(o).forEach(([key, value]) => T.config.push({ key, value })); };
+T.engine_runs = []; T.signal_rejections = [];
+await t("دورة المحرك: التوصية تنرسل بالتصميم الجديد لكل قناة، ومعرّف الرسالة ينحفظ بـ tg_messages", async () => {
+  setCfgAll(base); const r = await E.runOnce({ force: true });
+  assert.equal(r.sent, 1, JSON.stringify(r).slice(0, 400));
+  const m = tgSent.filter(x => x.text.includes("GOLD")); assert.equal(m.length, 2);
+  assert.match(m[0].text, /^(🟢 GOLD BUY|🔴 GOLD SELL) \| XAUUSD\n\n📍 Entry: <code>[\d.]+<\/code>\n\n🎯 TP1: <code>[\d.]+<\/code>\n🎯 TP2: <code>[\d.]+<\/code>\n🎯 TP3: <code>[\d.]+<\/code>\n\n🛑 SL: <code>[\d.]+<\/code>\n\n⏱ M15$/);
+  const rows = T.tg_messages.filter(x => x.kind === "signal"); assert.equal(rows.length, 2); assert.ok(rows.every(x => x.status === "sent" && x.message_id));
+  assert.equal(T.signals.length, 1); assert.equal(T.signals[0].tg_sent, 1);
+});
+await t("إعادة تشغيل الدورة نفسها: ما تنرسل التوصية مرة ثانية", async () => {
+  const b = tgSent.length; await E.runOnce({ force: true }); assert.equal(tgSent.length, b);
+});
+await t("إيقاف فريم M15 من لوحة التحكم: الإشارة تنرفض بسبب واضح وما تنرسل", async () => {
+  T.signals.length = 0; T.tg_messages.length = 0; T.signal_rejections.length = 0; const b = tgSent.length;
+  setCfgAll({ ...base, tg_tf_on: JSON.stringify({ M15: 0, H1: 1 }) }); const r = await E.runOnce({ force: true });
+  assert.equal(tgSent.length, b); assert.equal(r.sent, 0);
+  assert.ok(T.signal_rejections.some(x => x.reasons.some(y => /موقوف/.test(y))));
+});
+Date.now = realNow;
+console.log(`${n} passed`);

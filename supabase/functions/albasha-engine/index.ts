@@ -741,7 +741,8 @@ export async function runOnce(opts = {}) {
   }
   // السوق مسكّر (عطلة نهاية الأسبوع) = الكاش طبيعي يكون قديم، فما نعتبره خطأ
   const wd = new Date().getUTCDay(), weekend = wd === 6 || (wd === 0 && new Date().getUTCHours() < 22) || (wd === 5 && new Date().getUTCHours() >= 22);
-  if (staleKeys.size && !weekend) out.errors.push("متابعة مؤجلة (أسعار قديمة بالكاش): " + [...staleKeys].join(", "));
+  // تنبيه معلوماتي (مو خطأ): صفقات قديمة على أزواج/فريمات ما عاد تنفحص. ما يوقف ملخص اليوم ولا يعلّم الدورة كفاشلة.
+  out.warn = staleKeys.size && !weekend ? ["متابعة مؤجلة (أسعار قديمة بالكاش): " + [...staleKeys].join(", ")] : [];
   try { const w = await watchOnce({ fromRun: true, cfg }); out.updates += w.sent || 0; } catch (e) { out.errors.push("watch: " + e.message); }
   // فريمات إضافية للمنصة (التحليل متعدد الفريمات): فريم وحدة بكل دورة حتى نوفر الرصيد
   const now = new Date(), mi = now.getUTCMinutes(), hr = now.getUTCHours();
@@ -769,9 +770,10 @@ export async function runOnce(opts = {}) {
   }
   out.rejected = rejects.length;
   if (rejects.length) { try { await db("signal_rejections", { method: "POST", body: JSON.stringify(rejects) }); } catch (_) {} }
-  try { await db("engine_runs", { method: "POST", body: JSON.stringify([{ ok: !out.errors.length, tf, syms: out.syms.length, sent: out.sent, updates: out.updates, rejected: rejects.length, ms: Date.now() - t0, note: out.errors.join(" · ").slice(0, 300) }]) }); } catch (_) {}
+  try { await db("engine_runs", { method: "POST", body: JSON.stringify([{ ok: !out.errors.length, tf, syms: out.syms.length, sent: out.sent, updates: out.updates, rejected: rejects.length, ms: Date.now() - t0, note: [...out.errors, ...(out.warn || [])].join(" · ").slice(0, 300) }]) }); } catch (_) {}
   await setCfg("engine_last", new Date().toISOString());
   await setCfg("engine_err", [tgErr && "تيليجرام: " + tgErr, ...out.errors].filter(Boolean).join(" · "));
+  await setCfg("engine_note", (out.warn || []).join(" · ")).catch(() => {});
   return out;
   } finally { await setCfg("engine_lock", "").catch(() => {}); }
 }

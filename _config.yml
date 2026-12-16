@@ -26,6 +26,17 @@ exclude:
   - engine-v3/research
   - engine-v3/data_audit
   - engine-v3/scorer
+  - ai-lab/vxlab
+  - ai-lab/tests
+  - ai-lab/vendor
+  - ai-lab/windows
+  - ai-lab/models
+  - ai-lab/rules
+  - ai-lab/run_lab.py
+  - ai-lab/train_models.py
+  - ai-lab/freeze_rules.py
+  - ai-lab/lab_signals.mjs
+  - ai-lab/README_AR.md
   # استثناءات Jekyll الافتراضية (تنكتب صراحة لأن قائمة exclude تحل محلها)
   - Gemfile
   - Gemfile.lock

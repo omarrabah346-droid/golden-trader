@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>VEXORA AI LAB</title>
+<style>
+:root{--bg:#08090D;--card:#17181d;--card2:#101114;--gold:#D4AF37;--tx:#F5F5F5;--mut:#aaa;--ok:#4cc38a;--bad:#e5645b;--warn:#e0a83a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 Tajawal,Cairo,system-ui,sans-serif;padding:18px;max-width:1200px;margin-inline:auto}
+h1{color:var(--gold);font-size:21px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}.m{color:var(--mut);font-size:13px}
+.banner{background:#2a1f05;border:1px solid var(--warn);color:#ffe2a8;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13.5px}
+.err{background:#2a0c0a;border-color:var(--bad);color:#ffc9c4}
+.card{background:var(--card);border:1px solid rgba(212,175,55,.3);border-radius:14px;padding:14px;margin:12px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tabs button,.seg button{background:#2a2b31;color:var(--tx);border:0;border-radius:10px;padding:7px 14px;font:700 13px inherit;cursor:pointer}
+.tabs button.on,.seg button.on{background:var(--gold);color:#111}.seg{display:flex;gap:6px;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.kpi{background:var(--card2);border-radius:10px;padding:6px 8px}.kpi b{display:block;font-size:16px}.kpi span{color:var(--mut);font-size:11.5px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{padding:5px;border-bottom:1px solid #26272c;text-align:right;vertical-align:top}th{color:var(--gold);white-space:nowrap}
+.ltr{direction:ltr;unicode-bidi:plaintext;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.chip{display:inline-block;background:#24252b;border-radius:8px;padding:1px 8px;margin:1px;font-size:12px;white-space:nowrap}
+.pub{background:#103322;color:#8be3b6}.blk{background:#3a1512;color:#ffb3ab}.skp{background:#2b2b2b;color:#bbb}
+.why{font-size:12px;color:#ccc;max-width:520px}
+</style></head><body>
+<h1>VEXORA AI LAB</h1>
+<p class="m">مراقبة تجريبية مستقلة لستة مسارات بالتوازي. القرار ينسجّل قبل النتيجة بسلسلة بصمات ما تقبل التعديل. صفحة المالك فقط.</p>
+<div class="banner">🧪 <b>وضع تجريبي (paper):</b> ما تنرسل أي توصية للمشتركين، ولا تُنفّذ أي صفقة، ولا اتصال بالإنتاج. البيانات من جهازك المحلي.</div>
+<div id="src" class="m"></div><div id="msg"></div>
+<div class="tabs" id="tabs"></div>
+<div id="root"></div>
+<script>
+(() => {
+const $ = id => document.getElementById(id), el = (t, a, x) => { const e = document.createElement(t); if (a) for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; return e; };
+const LOCAL = "http://127.0.0.1:8787/api/state", SAME = location.port === "8787" ? "/api/state" : null;
+let S = null, tab = "overview", period = "day", trackSel = null;
+const fmtT = t => t ? new Date(t * 1000).toISOString().slice(0, 16).replace("T", " ") : "—";
+const R = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "R";
+const DEC = { publish: ["نُشرت (تجريبياً)", "pub"], block: ["محجوبة", "blk"], skip_busy: ["تخطّي: المسار مشغول", "skp"], skip_risk: ["تخطّي: مخاطرة غير صالحة", "skp"], error: ["خطأ", "blk"] };
+function table(head, rows) { const w = el("div", { class: "scroll" }), t = el("table"), h = el("tr"); head.forEach(x => h.append(el("th", null, x))); t.append(h);
+  rows.forEach(r => { const tr = el("tr"); r.forEach(c => { const td = el("td"); if (c instanceof Node) td.append(c); else if (c && typeof c === "object") { td.textContent = c.t; td.className = (c.c || "") + " ltr"; } else { td.textContent = c ?? "—"; td.className = "ltr"; } tr.append(td); }); t.append(tr); }); w.append(t); return w; }
+const rc = v => ({ t: R(v), c: v > 0 ? "up" : v < 0 ? "down" : "" });
+function kpis(s) { const k = el("div", { class: "kpis" }), add = (l, v, c) => { const d = el("div", { class: "kpi" }), b = el("b", { class: (c || "") + " ltr" }, v); d.append(b, el("span", null, l)); k.append(d); };
+  add("صفقات مغلقة", s.n || 0); add("نسبة النجاح", s.n ? (s.wr * 100).toFixed(1) + "%" : "—"); add("معامل الربح", s.pf ?? "—", s.pf > 1 ? "up" : s.pf ? "down" : "");
+  add("صافي", R(s.net), s.net > 0 ? "up" : s.net < 0 ? "down" : ""); add("أقصى تراجع", s.n ? s.maxdd + "R" : "—"); add("أطول خسائر", s.max_loss_streak ?? "—"); return k; }
+function render() {
+  const root = $("root"); root.replaceChildren(); if (!S) return;
+  const T = S.tracks, ids = Object.keys(T); trackSel = trackSel || ids[0];
+  if (tab === "overview") {
+    const g = el("div", { class: "grid" });
+    for (const id of ids) { const t = T[id], c = el("div", { class: "card" }); c.append(el("h2", null, t.name), kpis(t.summary));
+      const n = t.counts; c.append(el("p", { class: "m" }, `إشارات ${n.signals} · نُشرت ${n.published} · محجوبة ${n.blocked} · مشغول ${n.skip_busy} · مفتوحة الآن ${t.open.length}` + (n.catchup ? ` · بعد انقطاع ${n.catchup}` : "")));
+      if (t.filter !== "none") c.append(el("p", { class: "m" }, `المحجوبة (ظل): خاسرة منعها ${t.blocked.losers_blocked} · رابحة فوّتها ${t.blocked.winners_excluded} · صافيها ${R(t.blocked.shadow_net)}`));
+      g.append(c); }
+    root.append(g);
+  } else if (tab === "live") {
+    const rows = []; for (const id of ids) for (const o of T[id].open) rows.push([T[id].name, o.side > 0 ? "شراء" : "بيع", fmtT(o.decision_ts), o.entry_ref, o.sl, (o.tps || []).join(" / ") || "1R/2R/3R", el("div", { class: "why" }, o.reasons.join(" · "))]);
+    const c = el("div", { class: "card" }); c.append(el("h2", null, "الصفقات التجريبية المفتوحة الآن")); c.append(rows.length ? table(["المسار", "الاتجاه", "القرار (UTC)", "الدخول المرجعي", "الوقف", "الأهداف", "الأسباب"], rows) : el("p", { class: "m" }, "ما في صفقات مفتوحة.")); root.append(c);
+  } else if (tab === "results") {
+    const seg = el("div", { class: "seg" }); for (const [k, v] of [["day", "يومي"], ["week", "أسبوعي"], ["month", "شهري"]]) { const b = el("button", { class: period === k ? "on" : "" }, v); b.onclick = () => { period = k; render(); }; seg.append(b); }
+    root.append(seg);
+    const keys = [...new Set(ids.flatMap(id => Object.keys(T[id].periods[period])))].sort().reverse();
+    const c = el("div", { class: "card" }); c.append(el("h2", null, "صافي R حسب الفترة (تاريخ الإغلاق) — صفقات/صافي"));
+    c.append(table(["الفترة", ...ids.map(id => T[id].name)], keys.map(k => [k, ...ids.map(id => { const a = T[id].periods[period][k]; return a ? { t: `${a.n} / ${R(a.net)}`, c: a.net > 0 ? "up" : a.net < 0 ? "down" : "" } : "—"; })])));
+    root.append(c);
+    const s = el("div", { class: "card" }); s.append(el("h2", null, "الملخص: كل القرارات مقابل القرارات المباشرة فقط (بدون فترات الاسترجاع)"));
+    s.append(table(["المسار", "صفقات", "نجاح", "PF", "صافي", "مباشر فقط: صفقات", "صافي"], ids.map(id => { const a = T[id].summary, b = T[id].summary_live_only; return [T[id].name, a.n || 0, a.n ? (a.wr * 100).toFixed(1) + "%" : "—", a.pf ?? "—", rc(a.net), b.n || 0, rc(b.net)]; }))); root.append(s);
+  } else if (tab === "compare") {
+    const c = el("div", { class: "card" }); c.append(el("h2", null, "الفلاتر مقابل المسار بدون فلتر"));
+    c.append(table(["المسار", "منشورة: صافي", "محجوبة مغلقة", "خاسرة منعها", "رابحة فوّتها", "صافي المحجوبة (ظل)", "بديلة*", "صافي البديلة", "محجوبة لسه مفتوحة"],
+      ids.filter(id => T[id].filter !== "none").map(id => { const t = T[id]; return [t.name, rc(t.summary.net), t.blocked.closed, t.blocked.losers_blocked, t.blocked.winners_excluded, rc(t.blocked.shadow_net), t.substitutes.n, rc(t.substitutes.net), t.blocked.pending]; })));
+    c.append(el("p", { class: "m" }, "* البديلة = صفقة نشرها المسار المفلتر لأن الحجب السابق فرّغ المكان، بينما المسار بدون فلتر كان مشغول وما أخذها. صافي المحجوبة السالب = خسارة منعها الفلتر، والموجب = ربح فوّته."));
+    root.append(c);
+    const raw = T.intraday_raw; if (raw) { const r = el("div", { class: "card" }); r.append(el("h2", null, "Intraday: نفس الفترة بالمسارات الثلاثة"));
+      r.append(table(["", "صفقات", "نجاح", "PF", "صافي", "أقصى تراجع"], ["intraday_raw", "intraday_xgb", "intraday_chronos"].filter(i => T[i]).map(i => { const a = T[i].summary; return [T[i].name, a.n || 0, a.n ? (a.wr * 100).toFixed(1) + "%" : "—", a.pf ?? "—", rc(a.net), a.maxdd ?? "—"]; }))); root.append(r); }
+  } else if (tab === "log") {
+    const sel = el("div", { class: "seg" }); for (const id of ["all", ...ids]) { const b = el("button", { class: trackSel === id ? "on" : "" }, id === "all" ? "الكل" : T[id].name); b.onclick = () => { trackSel = id; render(); }; sel.append(b); } root.append(sel);
+    const rows = S.recent.filter(d => trackSel === "all" || d.track === trackSel).map(d => { const [lbl, cls] = DEC[d.decision] || [d.decision, "skp"];
+      return ["#" + d.seq, T[d.track]?.name || d.track, fmtT(d.decision_ts), d.side > 0 ? "شراء" : "بيع", el("span", { class: "chip " + cls }, lbl + (d.catchup ? " · بعد انقطاع" : "")), el("div", { class: "why" }, d.reasons.join(" · ")), d.r == null ? (d.outcome_status && d.outcome_status !== "closed" ? d.outcome_status : (d.decision === "publish" || d.decision === "block" ? "مفتوحة" : "—")) : rc(d.r), d.hash]; });
+    const c = el("div", { class: "card" }); c.append(el("h2", null, "سجل القرارات (آخر 300) — القرار مسجّل قبل النتيجة"), table(["#", "المسار", "لحظة القرار UTC", "الاتجاه", "القرار", "الأسباب", "النتيجة", "البصمة"], rows)); root.append(c);
+  } else if (tab === "health") {
+    const c = el("div", { class: "card" }), hb = S.heartbeat || {}, ch = S.chain;
+    c.append(el("h2", null, "الحالة والسلامة"));
+    c.append(table(["البند", "القيمة"], [
+      ["سلسلة البصمات", { t: ch.ok ? `سليمة ✓ (${ch.n} سجل)` : `مكسورة عند السجل ${ch.broken_at} ✗`, c: ch.ok ? "up" : "down" }],
+      ["رأس السلسلة", ch.head ? ch.head.slice(0, 24) + "…" : "—"],
+      ["نسخة القواعد", `${S.rules.version} · مثبتة ${S.rules.frozen_at} · ${String(S.rules.hash || "").slice(0, 16)}…`],
+      ["آخر شمعة معالجة (UTC)", fmtT(S.last_close)],
+      ["آخر نبضة", fmtT(hb.real)],
+      ["المصدر", hb.source ? JSON.stringify(hb.source) : "—"]]));
+    root.append(c);
+    const e = el("div", { class: "card" }); e.append(el("h2", null, "الأحداث (انقطاع، استرجاع، أخطاء، تشغيل)"));
+    const EV = { source_down: "انقطاع المصدر", source_up: "رجوع المصدر", runner_start: "تشغيل", start_fresh: "بداية جديدة", error: "خطأ" };
+    e.append(table(["#", "الحدث", "الوقت", "تفاصيل"], S.events.map(x => ["#" + x.seq, EV[x.type] || x.type, fmtT(x.at || x.up_at), JSON.stringify(Object.fromEntries(Object.entries(x).filter(([k]) => !["seq", "type", "at"].includes(k))))]))); root.append(e);
+  }
+}
+const TABS = { overview: "نظرة عامة", live: "الصفقات المباشرة", results: "النتائج اليومية/الأسبوعية/الشهرية", compare: "المحجوبة والبديلة", log: "سجل القرارات والأسباب", health: "الحالة والسلامة" };
+for (const [k, v] of Object.entries(TABS)) { const b = el("button", { class: k === tab ? "on" : "" }, v); b.onclick = () => { tab = k; [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b)); render(); }; $("tabs").append(b); }
+async function load() {
+  const tries = SAME ? [SAME] : [LOCAL, "ai-lab/demo/state_demo.json"];
+  for (const u of tries) {
+    try { const r = await fetch(u, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); const j = await r.json(); if (j.error) throw new Error(j.error); S = j;
+      $("src").textContent = j.demo ? "" : "متصل بالمشغّل المحلي · تحديث كل 30 ثانية";
+      $("msg").replaceChildren(); if (j.demo) $("msg").append(el("div", { class: "banner err" }, "⚠️ " + j.note));
+      render(); return; } catch (e) { var last = e; }
+  }
+  $("msg").replaceChildren(el("div", { class: "banner err" }, "تعذّر الوصول للمشغّل المحلي: " + (last?.message || last) + ". شغّل VEXORA AI LAB على جهازك."));
+}
+load(); setInterval(load, 30000);
+})();
+</script>
+</body></html>

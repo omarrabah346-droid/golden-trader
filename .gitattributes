@@ -1,0 +1,2 @@
+ai-lab/** text eol=lf
+ai-lab/models/** -text

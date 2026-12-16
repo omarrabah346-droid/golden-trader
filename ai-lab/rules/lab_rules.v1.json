@@ -1,0 +1,90 @@
+{
+ "version": "v1",
+ "frozen_at": "2026-12-16T15:23:45Z",
+ "mode": "paper",
+ "tracks": [
+  {
+   "id": "intraday_raw",
+   "name": "Intraday M15 بدون فلتر",
+   "engine": "intraday",
+   "filter": "none"
+  },
+  {
+   "id": "intraday_xgb",
+   "name": "Intraday M15 + XGBoost",
+   "engine": "intraday",
+   "filter": "xgboost",
+   "rule": "publish if p >= threshold (median of training p)",
+   "threshold": 0.4701472520828247
+  },
+  {
+   "id": "intraday_chronos",
+   "name": "Intraday M15 + Chronos",
+   "engine": "intraday",
+   "filter": "chronos",
+   "rule": "publish if Chronos-3 median forecast at horizon (16 M15 bars) is in the signal direction (dir > 0)"
+  },
+  {
+   "id": "trend_raw",
+   "name": "Trend H1 بدون فلتر",
+   "engine": "trend",
+   "filter": "none"
+  },
+  {
+   "id": "precision_raw",
+   "name": "Precision H1→M15 بدون فلتر",
+   "engine": "precision",
+   "filter": "none"
+  },
+  {
+   "id": "router_lgbm",
+   "name": "Router + LightGBM",
+   "engine": "router",
+   "filter": "lightgbm",
+   "rule": "publish if p >= threshold (30th percentile of training p)",
+   "threshold": 0.4014832460855369
+  }
+ ],
+ "router_picks": {
+  "up": "precision",
+  "down": "trend",
+  "range": "trend"
+ },
+ "execution": {
+  "model": "V2 exec_model (Bid/Ask, spread floor 0.10, slippage 0.10/side, commission 0.07, M1 bar magnifier, stop first)",
+  "management": "thirds: TP 1R/2R/3R (engine targets for trend/intraday; 1/2/3R for precision), stop to entry after TP1",
+  "one_position_per_track": true,
+  "blocked_signals": "tracked as shadow trades for comparison, never published",
+  "catchup": "decisions made after an outage are flagged catchup=1 and reported separately"
+ },
+ "data": {
+  "source": "MetaTrader 5 terminal on the owner's PC (XAUUSD, INFINOX demo by default), converted to UTC (GMT+2/+3 US-DST)",
+  "no_paid_services": true,
+  "no_external_messages": true
+ },
+ "acceptance_note": "لا يُفعّل أي فلتر للمشتركين قبل 12–18 شهر من البيانات المستقبلية ومراجعة المالك. النتائج تُقارن بالمسار بدون فلتر لنفس الفترة.",
+ "frozen_files": {
+  "ai-lab/run_lab.py": "1a17fdd5e72521a819a33ee7c990c5d7c61efbfc8cbc4affe9675f222a5255ab",
+  "ai-lab/lab_signals.mjs": "ff8d137cd8b6140c9ec6bdc250f3ac4776fd99e907a5bc0e18296dee2ca49990",
+  "ai-lab/vxlab/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "ai-lab/vxlab/common.py": "b0b22e25ea3882e93c8fab533720ad2f58ee58e03b9802da603da8e528e2f406",
+  "ai-lab/vxlab/feats.py": "fbb33665b1222a73d7f4b4e20c8396d623123e6d6dd6eb49949963934efa1f85",
+  "ai-lab/vxlab/fm.py": "6ea85c9cfa5d2840b6f787130c0ed9aafa311e14b785d2510ded173ba8e7c478",
+  "ai-lab/vxlab/runner.py": "013bef2f2d4e235dd760279cc5131a846fdacf458a9fb60a7522ef51b09d17bf",
+  "ai-lab/vxlab/signals.py": "79954ddc8f79c66bde51bafb3d9244584d8922ba7edef716c1f81b8ac65de2fe",
+  "ai-lab/vxlab/sources.py": "82f116caa07220d8a1494b13f0a7a9fea9f1a31b6b71876ae20f213404d46144",
+  "ai-lab/vxlab/store.py": "f78409a3dda78235f10421b3a0248366dc288920ca7c23cb1710e6b4ab3c0faf",
+  "ai-lab/models/xgb_intraday.json": "cc974bcb7b618b17181a2c3e63fd9762b713c6a6f8030b2bd814bb7632079993",
+  "ai-lab/models/lgbm_router.txt": "ad66696fa7877e43faa787a9a25859fef68883fa53de0ddaf6a36167c9b3cba7",
+  "ai-lab/models/models_meta.json": "a6d648d3c0f5b5bb5888d6892f6c558fb444b6b5dbe4b12d4168a996d884532b",
+  "ai-lab/vendor/kronos/model/__init__.py": "fd7bb571b7b3904d0b683194f79a2b5dc982da13bffc448d171ed953ad767a00",
+  "ai-lab/vendor/kronos/model/kronos.py": "0a5f90282e2039c2de0771473419715c845def154896dbd0f5747837e6241032",
+  "ai-lab/vendor/kronos/model/module.py": "a4df669998fa8115ac219b06687abaff2fac0fce9da762007dd142038949eee5",
+  "supabase/functions/albasha-engine/index.ts": "e6db0b34c8d89541962815ea3903d21910dc6ce68256260b3765ca53010253fe",
+  "engine-core/vx-signal-core.mjs": "e3edc4cdbcd096af0a104df926666a6c3cac2d29b6ffc9577dbbec5c6a3e6677",
+  "engine-v2/research/features.py": "8700e70f76f588fcb3e19c339827089d3a9995b859ba8a69897959a30da2a03f",
+  "engine-v2/research/exec_model.py": "082f1df8b627651e793dcaa8cc8f2fd36e301df0cd8825255618ad395e11de8d",
+  "tests/strategy/research/lab.py": "d4da0a2292f326f9301af5143e0d1bfe8d4407d70db19948a5e24ba5abe10859",
+  "tests/strategy/research/strategies.py": "f19e96bd2a7944f84ac54181a473bcdfa9b7e423e0ba829df120b5d4cf120c76"
+ }
+}

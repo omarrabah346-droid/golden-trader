@@ -1,0 +1,686 @@
+system,variant,period,trades,net_R
+intraday,none,2025-07,17,-4.84
+intraday,none,2025-08,15,-4.77
+intraday,none,2025-09,20,1.05
+intraday,none,2025-10,20,11.41
+intraday,none,2025-11,15,-1.27
+intraday,none,2025-12,19,-11.23
+intraday,none,2026-01,15,18.21
+intraday,none,2026-02,14,5.48
+intraday,none,2026-03,21,-3.76
+intraday,none,2026-04,16,-13.92
+intraday,none,2026-05,20,4.69
+intraday,none,2026-06,15,15.22
+intraday,none,2026-07,21,-11.01
+intraday,none,2026-08,17,8.84
+intraday,none,2026-09,12,2.75
+intraday,none,2026-10,19,-3.05
+intraday,none,2026-11,11,-0.32
+intraday,none,2026-12,5,-1.09
+intraday,none,Y2025,106,-9.66
+intraday,none,Y2026,186,22.06
+intraday,FM chronos3 dir>0,2025-07,9,0.36
+intraday,FM chronos3 dir>0,2025-08,4,-2.72
+intraday,FM chronos3 dir>0,2025-09,12,-0.93
+intraday,FM chronos3 dir>0,2025-10,12,13.17
+intraday,FM chronos3 dir>0,2025-11,6,1.63
+intraday,FM chronos3 dir>0,2025-12,8,-3.65
+intraday,FM chronos3 dir>0,2026-01,11,12.34
+intraday,FM chronos3 dir>0,2026-02,7,2.73
+intraday,FM chronos3 dir>0,2026-03,7,2.78
+intraday,FM chronos3 dir>0,2026-04,9,-5.73
+intraday,FM chronos3 dir>0,2026-05,8,4.85
+intraday,FM chronos3 dir>0,2026-06,11,5.07
+intraday,FM chronos3 dir>0,2026-07,12,-9.26
+intraday,FM chronos3 dir>0,2026-08,12,5.42
+intraday,FM chronos3 dir>0,2026-09,10,-3.06
+intraday,FM chronos3 dir>0,2026-10,6,-0.61
+intraday,FM chronos3 dir>0,2026-11,10,2.5
+intraday,FM chronos3 dir>0,2026-12,3,-1.7
+intraday,FM chronos3 dir>0,Y2025,51,7.86
+intraday,FM chronos3 dir>0,Y2026,106,15.33
+intraday,FM timesfm25 dir>0,2025-07,7,2.46
+intraday,FM timesfm25 dir>0,2025-08,4,-4.09
+intraday,FM timesfm25 dir>0,2025-09,9,-1.6
+intraday,FM timesfm25 dir>0,2025-10,12,0.65
+intraday,FM timesfm25 dir>0,2025-11,7,2.3
+intraday,FM timesfm25 dir>0,2025-12,7,-2.66
+intraday,FM timesfm25 dir>0,2026-01,9,11.31
+intraday,FM timesfm25 dir>0,2026-02,6,3.73
+intraday,FM timesfm25 dir>0,2026-03,8,-2.45
+intraday,FM timesfm25 dir>0,2026-04,8,-4.83
+intraday,FM timesfm25 dir>0,2026-05,10,0.57
+intraday,FM timesfm25 dir>0,2026-06,8,1.93
+intraday,FM timesfm25 dir>0,2026-07,11,-6.85
+intraday,FM timesfm25 dir>0,2026-08,9,4.62
+intraday,FM timesfm25 dir>0,2026-09,10,1.12
+intraday,FM timesfm25 dir>0,2026-10,7,-3.72
+intraday,FM timesfm25 dir>0,2026-11,10,1.87
+intraday,FM timesfm25 dir>0,2026-12,3,-1.7
+intraday,FM timesfm25 dir>0,Y2025,46,-2.94
+intraday,FM timesfm25 dir>0,Y2026,99,5.61
+intraday,FM kronos_mini dir>0,2025-07,8,3.37
+intraday,FM kronos_mini dir>0,2025-08,8,-4.73
+intraday,FM kronos_mini dir>0,2025-09,5,2.09
+intraday,FM kronos_mini dir>0,2025-10,4,3.96
+intraday,FM kronos_mini dir>0,2025-11,9,-3.44
+intraday,FM kronos_mini dir>0,2025-12,8,-0.47
+intraday,FM kronos_mini dir>0,2026-01,7,4.03
+intraday,FM kronos_mini dir>0,2026-02,5,2.96
+intraday,FM kronos_mini dir>0,2026-03,11,0.06
+intraday,FM kronos_mini dir>0,2026-04,9,-5.83
+intraday,FM kronos_mini dir>0,2026-05,9,-0.44
+intraday,FM kronos_mini dir>0,2026-06,9,9.42
+intraday,FM kronos_mini dir>0,2026-07,10,-5.01
+intraday,FM kronos_mini dir>0,2026-08,12,-0.59
+intraday,FM kronos_mini dir>0,2026-09,8,-0.08
+intraday,FM kronos_mini dir>0,2026-10,13,-2.83
+intraday,FM kronos_mini dir>0,2026-11,5,1.96
+intraday,FM kronos_mini dir>0,2026-12,2,-0.65
+intraday,FM kronos_mini dir>0,Y2025,42,0.78
+intraday,FM kronos_mini dir>0,Y2026,100,2.98
+intraday,E2 all3,2025-07,3,5.02
+intraday,E2 all3,2025-08,2,-2.05
+intraday,E2 all3,2025-09,2,0.16
+intraday,E2 all3,2025-10,3,1.35
+intraday,E2 all3,2025-12,2,2.42
+intraday,E2 all3,2026-01,4,6.06
+intraday,E2 all3,2026-02,1,1.96
+intraday,E2 all3,2026-03,3,0.62
+intraday,E2 all3,2026-04,1,-1.01
+intraday,E2 all3,2026-05,2,-0.73
+intraday,E2 all3,2026-06,1,1.02
+intraday,E2 all3,2026-07,1,-1.01
+intraday,E2 all3,2026-08,4,1.02
+intraday,E2 all3,2026-09,3,-1.64
+intraday,E2 all3,2026-11,3,1.57
+intraday,E2 all3,Y2025,12,6.89
+intraday,E2 all3,Y2026,23,7.87
+intraday,ML xgboost base+fm,2025-07,7,2.22
+intraday,ML xgboost base+fm,2025-08,10,-3.07
+intraday,ML xgboost base+fm,2025-09,11,-0.73
+intraday,ML xgboost base+fm,2025-10,11,13.78
+intraday,ML xgboost base+fm,2025-11,9,-1.49
+intraday,ML xgboost base+fm,2025-12,11,-6.46
+intraday,ML xgboost base+fm,2026-01,9,13.36
+intraday,ML xgboost base+fm,2026-02,8,2.69
+intraday,ML xgboost base+fm,2026-03,12,-3.51
+intraday,ML xgboost base+fm,2026-04,10,-7.86
+intraday,ML xgboost base+fm,2026-05,13,3.57
+intraday,ML xgboost base+fm,2026-06,8,1.98
+intraday,ML xgboost base+fm,2026-07,9,-4.46
+intraday,ML xgboost base+fm,2026-08,8,10.99
+intraday,ML xgboost base+fm,2026-09,8,0.71
+intraday,ML xgboost base+fm,2026-10,6,2.22
+intraday,ML xgboost base+fm,2026-11,5,3.29
+intraday,ML xgboost base+fm,2026-12,2,-0.65
+intraday,ML xgboost base+fm,Y2025,59,4.26
+intraday,ML xgboost base+fm,Y2026,98,22.32
+intraday,ML random_forest base,2025-07,9,-2.71
+intraday,ML random_forest base,2025-08,9,-0.76
+intraday,ML random_forest base,2025-09,12,5.05
+intraday,ML random_forest base,2025-10,13,8.54
+intraday,ML random_forest base,2025-11,9,0.66
+intraday,ML random_forest base,2025-12,8,-4.74
+intraday,ML random_forest base,2026-01,9,7.12
+intraday,ML random_forest base,2026-02,8,1.37
+intraday,ML random_forest base,2026-03,6,-2.53
+intraday,ML random_forest base,2026-04,10,-7.87
+intraday,ML random_forest base,2026-05,16,-1.98
+intraday,ML random_forest base,2026-06,10,5.08
+intraday,ML random_forest base,2026-07,6,-0.85
+intraday,ML random_forest base,2026-08,10,10.24
+intraday,ML random_forest base,2026-09,7,0.36
+intraday,ML random_forest base,2026-10,9,3.32
+intraday,ML random_forest base,2026-11,4,4.29
+intraday,ML random_forest base,2026-12,3,2.75
+intraday,ML random_forest base,Y2025,60,6.04
+intraday,ML random_forest base,Y2026,98,21.3
+intraday,E6 avg3 base+fm,2025-07,9,0.19
+intraday,E6 avg3 base+fm,2025-08,13,-6.12
+intraday,E6 avg3 base+fm,2025-09,12,-0.35
+intraday,E6 avg3 base+fm,2025-10,10,8.63
+intraday,E6 avg3 base+fm,2025-11,10,-0.32
+intraday,E6 avg3 base+fm,2025-12,11,-4.59
+intraday,E6 avg3 base+fm,2026-01,11,12.8
+intraday,E6 avg3 base+fm,2026-02,11,1.01
+intraday,E6 avg3 base+fm,2026-03,10,-2.82
+intraday,E6 avg3 base+fm,2026-04,11,-8.88
+intraday,E6 avg3 base+fm,2026-05,12,3.1
+intraday,E6 avg3 base+fm,2026-06,10,1.31
+intraday,E6 avg3 base+fm,2026-07,10,-5.47
+intraday,E6 avg3 base+fm,2026-08,11,8.82
+intraday,E6 avg3 base+fm,2026-09,10,1.75
+intraday,E6 avg3 base+fm,2026-10,8,0.2
+intraday,E6 avg3 base+fm,2026-11,4,2.46
+intraday,E6 avg3 base+fm,2026-12,2,-0.65
+intraday,E6 avg3 base+fm,Y2025,65,-2.56
+intraday,E6 avg3 base+fm,Y2026,110,13.64
+trend,none,2025-07,7,-0.87
+trend,none,2025-08,3,2.11
+trend,none,2025-10,4,-1.03
+trend,none,2025-11,3,-1.7
+trend,none,2025-12,7,0.71
+trend,none,2026-01,3,-0.37
+trend,none,2026-02,3,-1.64
+trend,none,2026-03,6,-0.64
+trend,none,2026-04,3,1.79
+trend,none,2026-05,6,5.24
+trend,none,2026-06,6,-0.99
+trend,none,2026-07,6,-3.89
+trend,none,2026-08,3,0.15
+trend,none,2026-09,5,-1.45
+trend,none,2026-10,5,-1.65
+trend,none,2026-11,8,6.57
+trend,none,2026-12,1,-1.0
+trend,none,Y2025,24,-0.77
+trend,none,Y2026,55,2.13
+trend,FM chronos3 dir>0,2025-07,3,-0.93
+trend,FM chronos3 dir>0,2025-08,2,2.89
+trend,FM chronos3 dir>0,2025-10,1,0.62
+trend,FM chronos3 dir>0,2025-11,1,-1.0
+trend,FM chronos3 dir>0,2025-12,1,-1.0
+trend,FM chronos3 dir>0,2026-01,3,-0.37
+trend,FM chronos3 dir>0,2026-02,2,-2.0
+trend,FM chronos3 dir>0,2026-03,3,-1.11
+trend,FM chronos3 dir>0,2026-05,2,0.81
+trend,FM chronos3 dir>0,2026-06,2,-2.01
+trend,FM chronos3 dir>0,2026-07,1,-1.0
+trend,FM chronos3 dir>0,2026-08,1,0.33
+trend,FM chronos3 dir>0,2026-09,3,-3.01
+trend,FM chronos3 dir>0,2026-10,3,-1.45
+trend,FM chronos3 dir>0,2026-11,4,-0.31
+trend,FM chronos3 dir>0,2026-12,1,-1.0
+trend,FM chronos3 dir>0,Y2025,8,0.57
+trend,FM chronos3 dir>0,Y2026,25,-11.13
+trend,FM timesfm25 dir>0,2025-07,4,-1.93
+trend,FM timesfm25 dir>0,2025-08,2,2.89
+trend,FM timesfm25 dir>0,2025-10,2,-0.39
+trend,FM timesfm25 dir>0,2025-11,2,-0.69
+trend,FM timesfm25 dir>0,2025-12,3,1.4
+trend,FM timesfm25 dir>0,2026-01,3,-1.71
+trend,FM timesfm25 dir>0,2026-02,1,-1.0
+trend,FM timesfm25 dir>0,2026-03,2,-0.11
+trend,FM timesfm25 dir>0,2026-05,1,1.46
+trend,FM timesfm25 dir>0,2026-06,3,-0.09
+trend,FM timesfm25 dir>0,2026-07,2,0.13
+trend,FM timesfm25 dir>0,2026-09,3,-3.01
+trend,FM timesfm25 dir>0,2026-10,2,1.36
+trend,FM timesfm25 dir>0,2026-11,3,1.53
+trend,FM timesfm25 dir>0,Y2025,13,1.27
+trend,FM timesfm25 dir>0,Y2026,20,-1.44
+trend,FM kronos_mini dir>0,2025-07,2,0.08
+trend,FM kronos_mini dir>0,2025-08,1,0.32
+trend,FM kronos_mini dir>0,2025-10,1,-1.01
+trend,FM kronos_mini dir>0,2025-11,2,-0.69
+trend,FM kronos_mini dir>0,2025-12,3,3.56
+trend,FM kronos_mini dir>0,2026-01,1,0.34
+trend,FM kronos_mini dir>0,2026-02,2,-0.64
+trend,FM kronos_mini dir>0,2026-03,3,2.46
+trend,FM kronos_mini dir>0,2026-04,2,1.48
+trend,FM kronos_mini dir>0,2026-05,1,0.35
+trend,FM kronos_mini dir>0,2026-06,2,0.11
+trend,FM kronos_mini dir>0,2026-07,1,-1.0
+trend,FM kronos_mini dir>0,2026-08,1,-1.0
+trend,FM kronos_mini dir>0,2026-09,1,-1.0
+trend,FM kronos_mini dir>0,2026-10,2,-0.2
+trend,FM kronos_mini dir>0,2026-11,3,-1.1
+trend,FM kronos_mini dir>0,Y2025,9,2.26
+trend,FM kronos_mini dir>0,Y2026,19,-0.22
+trend,E2 all3,2025-07,1,1.08
+trend,E2 all3,2025-08,1,0.32
+trend,E2 all3,2025-12,1,-1.0
+trend,E2 all3,2026-02,1,-1.0
+trend,E2 all3,2026-03,1,0.98
+trend,E2 all3,2026-06,1,-1.0
+trend,E2 all3,2026-09,1,-1.0
+trend,E2 all3,Y2025,3,0.4
+trend,E2 all3,Y2026,4,-2.03
+trend,ML xgboost base+fm,2025-07,4,-2.1
+trend,ML xgboost base+fm,2025-08,2,-2.03
+trend,ML xgboost base+fm,2025-10,1,0.62
+trend,ML xgboost base+fm,2025-11,2,-2.01
+trend,ML xgboost base+fm,2025-12,2,1.32
+trend,ML xgboost base+fm,2026-01,2,-0.71
+trend,ML xgboost base+fm,2026-02,3,-3.0
+trend,ML xgboost base+fm,2026-03,3,-1.11
+trend,ML xgboost base+fm,2026-04,2,0.64
+trend,ML xgboost base+fm,2026-05,2,0.69
+trend,ML xgboost base+fm,2026-07,1,-1.0
+trend,ML xgboost base+fm,2026-09,3,-3.02
+trend,ML xgboost base+fm,2026-10,2,-2.01
+trend,ML xgboost base+fm,2026-11,3,-1.1
+trend,ML xgboost base+fm,Y2025,11,-4.2
+trend,ML xgboost base+fm,Y2026,21,-10.63
+trend,ML random_forest base,2025-07,5,-1.05
+trend,ML random_forest base,2025-08,1,2.8
+trend,ML random_forest base,2025-10,2,0.98
+trend,ML random_forest base,2025-11,1,-1.0
+trend,ML random_forest base,2025-12,4,0.68
+trend,ML random_forest base,2026-01,3,-0.37
+trend,ML random_forest base,2026-02,2,-2.0
+trend,ML random_forest base,2026-03,3,-1.11
+trend,ML random_forest base,2026-04,2,0.64
+trend,ML random_forest base,2026-05,3,2.15
+trend,ML random_forest base,2026-07,4,-1.88
+trend,ML random_forest base,2026-08,2,1.16
+trend,ML random_forest base,2026-09,4,-0.67
+trend,ML random_forest base,2026-10,3,-1.2
+trend,ML random_forest base,2026-11,2,-0.1
+trend,ML random_forest base,2026-12,1,-1.0
+trend,ML random_forest base,Y2025,13,2.4
+trend,ML random_forest base,Y2026,29,-4.38
+trend,E6 avg3 base+fm,2025-07,5,-0.9
+trend,E6 avg3 base+fm,2025-08,3,0.54
+trend,E6 avg3 base+fm,2025-10,1,0.62
+trend,E6 avg3 base+fm,2025-11,3,-3.01
+trend,E6 avg3 base+fm,2025-12,2,1.32
+trend,E6 avg3 base+fm,2026-01,3,-0.37
+trend,E6 avg3 base+fm,2026-02,2,-0.14
+trend,E6 avg3 base+fm,2026-03,3,-1.11
+trend,E6 avg3 base+fm,2026-04,2,0.64
+trend,E6 avg3 base+fm,2026-05,3,2.86
+trend,E6 avg3 base+fm,2026-06,1,3.14
+trend,E6 avg3 base+fm,2026-07,2,-2.01
+trend,E6 avg3 base+fm,2026-08,2,1.16
+trend,E6 avg3 base+fm,2026-09,3,0.32
+trend,E6 avg3 base+fm,2026-10,2,-2.01
+trend,E6 avg3 base+fm,2026-11,4,1.6
+trend,E6 avg3 base+fm,2026-12,1,-1.0
+trend,E6 avg3 base+fm,Y2025,14,-1.44
+trend,E6 avg3 base+fm,Y2026,28,3.08
+precision,none,2025-07,5,-0.7
+precision,none,2025-08,2,2.33
+precision,none,2025-10,2,1.32
+precision,none,2025-11,3,-1.68
+precision,none,2025-12,6,1.98
+precision,none,2026-01,1,0.33
+precision,none,2026-02,4,-1.34
+precision,none,2026-03,5,-0.75
+precision,none,2026-04,2,-0.67
+precision,none,2026-05,5,4.95
+precision,none,2026-06,4,1.98
+precision,none,2026-07,3,-1.68
+precision,none,2026-08,2,-0.67
+precision,none,2026-09,4,-1.02
+precision,none,2026-10,4,-0.69
+precision,none,2026-11,5,6.65
+precision,none,Y2025,18,3.26
+precision,none,Y2026,39,7.11
+precision,FM chronos3 dir>0,2025-07,3,-1.69
+precision,FM chronos3 dir>0,2025-08,1,0.33
+precision,FM chronos3 dir>0,2025-10,1,1.0
+precision,FM chronos3 dir>0,2025-11,2,-0.67
+precision,FM chronos3 dir>0,2025-12,2,3.0
+precision,FM chronos3 dir>0,2026-01,1,0.33
+precision,FM chronos3 dir>0,2026-02,3,-1.67
+precision,FM chronos3 dir>0,2026-03,4,-2.74
+precision,FM chronos3 dir>0,2026-05,3,0.95
+precision,FM chronos3 dir>0,2026-06,3,2.99
+precision,FM chronos3 dir>0,2026-07,1,-1.01
+precision,FM chronos3 dir>0,2026-08,2,-0.67
+precision,FM chronos3 dir>0,2026-09,2,-2.01
+precision,FM chronos3 dir>0,2026-10,1,0.99
+precision,FM chronos3 dir>0,2026-11,3,2.99
+precision,FM chronos3 dir>0,Y2025,9,1.97
+precision,FM chronos3 dir>0,Y2026,23,0.16
+precision,FM timesfm25 dir>0,2025-07,3,-1.69
+precision,FM timesfm25 dir>0,2025-08,1,0.33
+precision,FM timesfm25 dir>0,2025-10,1,1.0
+precision,FM timesfm25 dir>0,2025-11,1,-1.0
+precision,FM timesfm25 dir>0,2025-12,1,2.0
+precision,FM timesfm25 dir>0,2026-01,1,0.33
+precision,FM timesfm25 dir>0,2026-02,1,0.33
+precision,FM timesfm25 dir>0,2026-03,1,-1.0
+precision,FM timesfm25 dir>0,2026-06,2,0.99
+precision,FM timesfm25 dir>0,2026-07,1,-1.0
+precision,FM timesfm25 dir>0,2026-09,1,-1.0
+precision,FM timesfm25 dir>0,2026-10,1,0.99
+precision,FM timesfm25 dir>0,2026-11,2,4.0
+precision,FM timesfm25 dir>0,Y2025,7,0.64
+precision,FM timesfm25 dir>0,Y2026,10,3.63
+precision,FM kronos_mini dir>0,2025-07,1,0.33
+precision,FM kronos_mini dir>0,2025-10,1,0.33
+precision,FM kronos_mini dir>0,2025-12,4,-1.02
+precision,FM kronos_mini dir>0,2026-03,1,-1.07
+precision,FM kronos_mini dir>0,2026-05,1,0.33
+precision,FM kronos_mini dir>0,2026-08,1,0.33
+precision,FM kronos_mini dir>0,2026-09,1,2.0
+precision,FM kronos_mini dir>0,2026-10,2,-2.01
+precision,FM kronos_mini dir>0,2026-11,1,0.33
+precision,FM kronos_mini dir>0,Y2025,6,-0.36
+precision,FM kronos_mini dir>0,Y2026,7,-0.1
+precision,ML xgboost base+fm,2025-07,4,0.31
+precision,ML xgboost base+fm,2025-10,1,1.0
+precision,ML xgboost base+fm,2025-11,1,-1.0
+precision,ML xgboost base+fm,2025-12,5,2.99
+precision,ML xgboost base+fm,2026-01,1,0.33
+precision,ML xgboost base+fm,2026-02,2,0.66
+precision,ML xgboost base+fm,2026-03,4,0.26
+precision,ML xgboost base+fm,2026-04,2,-0.67
+precision,ML xgboost base+fm,2026-05,4,4.62
+precision,ML xgboost base+fm,2026-06,1,2.0
+precision,ML xgboost base+fm,2026-07,1,-1.0
+precision,ML xgboost base+fm,2026-09,3,-0.01
+precision,ML xgboost base+fm,2026-10,2,-0.68
+precision,ML xgboost base+fm,2026-11,1,0.33
+precision,ML xgboost base+fm,Y2025,11,3.29
+precision,ML xgboost base+fm,Y2026,21,5.85
+precision,ML random_forest base,2025-07,4,0.31
+precision,ML random_forest base,2025-08,1,2.0
+precision,ML random_forest base,2025-10,1,1.0
+precision,ML random_forest base,2025-11,2,-2.01
+precision,ML random_forest base,2025-12,5,2.99
+precision,ML random_forest base,2026-01,1,0.33
+precision,ML random_forest base,2026-02,3,-0.34
+precision,ML random_forest base,2026-03,3,1.26
+precision,ML random_forest base,2026-04,1,-1.0
+precision,ML random_forest base,2026-05,4,2.95
+precision,ML random_forest base,2026-06,2,0.99
+precision,ML random_forest base,2026-07,2,-2.01
+precision,ML random_forest base,2026-08,2,-0.67
+precision,ML random_forest base,2026-09,3,-0.01
+precision,ML random_forest base,2026-10,3,0.32
+precision,ML random_forest base,2026-11,2,2.33
+precision,ML random_forest base,Y2025,13,4.28
+precision,ML random_forest base,Y2026,26,4.15
+precision,E6 avg3 base+fm,2025-07,5,-0.7
+precision,E6 avg3 base+fm,2025-10,1,1.0
+precision,E6 avg3 base+fm,2025-11,2,-0.67
+precision,E6 avg3 base+fm,2025-12,6,1.98
+precision,E6 avg3 base+fm,2026-01,1,0.33
+precision,E6 avg3 base+fm,2026-02,3,-0.34
+precision,E6 avg3 base+fm,2026-03,3,-0.07
+precision,E6 avg3 base+fm,2026-04,2,-0.67
+precision,E6 avg3 base+fm,2026-05,4,4.62
+precision,E6 avg3 base+fm,2026-06,1,2.0
+precision,E6 avg3 base+fm,2026-07,1,-1.0
+precision,E6 avg3 base+fm,2026-09,3,-0.01
+precision,E6 avg3 base+fm,2026-10,2,-0.68
+precision,E6 avg3 base+fm,2026-11,1,0.33
+precision,E6 avg3 base+fm,Y2025,14,1.61
+precision,E6 avg3 base+fm,Y2026,21,4.51
+router,none,2025-07,7,-0.87
+router,none,2025-08,3,2.11
+router,none,2025-10,2,1.32
+router,none,2025-11,4,-2.68
+router,none,2025-12,6,1.98
+router,none,2026-01,1,0.33
+router,none,2026-02,4,-1.34
+router,none,2026-03,6,-0.64
+router,none,2026-04,3,1.79
+router,none,2026-05,6,5.24
+router,none,2026-06,6,-0.99
+router,none,2026-07,6,-3.89
+router,none,2026-08,3,0.15
+router,none,2026-09,5,-2.02
+router,none,2026-10,5,-1.65
+router,none,2026-11,8,6.57
+router,none,2026-12,1,-1.0
+router,none,Y2025,22,1.86
+router,none,Y2026,54,2.56
+router,FM chronos3 dir>0,2025-07,3,-0.93
+router,FM chronos3 dir>0,2025-08,2,2.89
+router,FM chronos3 dir>0,2025-10,1,1.0
+router,FM chronos3 dir>0,2025-11,2,-0.67
+router,FM chronos3 dir>0,2025-12,2,3.0
+router,FM chronos3 dir>0,2026-01,1,0.33
+router,FM chronos3 dir>0,2026-02,3,-1.67
+router,FM chronos3 dir>0,2026-03,3,-1.11
+router,FM chronos3 dir>0,2026-05,2,0.81
+router,FM chronos3 dir>0,2026-06,2,-2.01
+router,FM chronos3 dir>0,2026-07,1,-1.0
+router,FM chronos3 dir>0,2026-08,1,0.33
+router,FM chronos3 dir>0,2026-09,3,-3.01
+router,FM chronos3 dir>0,2026-10,3,-1.45
+router,FM chronos3 dir>0,2026-11,4,-0.31
+router,FM chronos3 dir>0,2026-12,1,-1.0
+router,FM chronos3 dir>0,Y2025,10,5.28
+router,FM chronos3 dir>0,Y2026,24,-10.1
+router,FM timesfm25 dir>0,2025-07,4,-1.93
+router,FM timesfm25 dir>0,2025-08,2,2.89
+router,FM timesfm25 dir>0,2025-10,1,1.0
+router,FM timesfm25 dir>0,2025-11,1,-1.0
+router,FM timesfm25 dir>0,2025-12,1,2.0
+router,FM timesfm25 dir>0,2026-01,1,0.33
+router,FM timesfm25 dir>0,2026-02,2,-0.67
+router,FM timesfm25 dir>0,2026-03,2,-0.11
+router,FM timesfm25 dir>0,2026-05,1,1.46
+router,FM timesfm25 dir>0,2026-06,3,-0.09
+router,FM timesfm25 dir>0,2026-07,2,0.13
+router,FM timesfm25 dir>0,2026-09,2,-2.01
+router,FM timesfm25 dir>0,2026-10,2,1.36
+router,FM timesfm25 dir>0,2026-11,3,1.53
+router,FM timesfm25 dir>0,Y2025,9,2.94
+router,FM timesfm25 dir>0,Y2026,18,1.94
+router,FM kronos_mini dir>0,2025-07,2,0.08
+router,FM kronos_mini dir>0,2025-08,1,0.32
+router,FM kronos_mini dir>0,2025-10,1,0.33
+router,FM kronos_mini dir>0,2025-12,4,-1.02
+router,FM kronos_mini dir>0,2026-03,3,2.46
+router,FM kronos_mini dir>0,2026-04,2,1.48
+router,FM kronos_mini dir>0,2026-05,1,0.35
+router,FM kronos_mini dir>0,2026-06,2,0.11
+router,FM kronos_mini dir>0,2026-07,1,-1.0
+router,FM kronos_mini dir>0,2026-08,1,-1.0
+router,FM kronos_mini dir>0,2026-09,1,2.0
+router,FM kronos_mini dir>0,2026-10,2,-0.2
+router,FM kronos_mini dir>0,2026-11,3,-1.1
+router,FM kronos_mini dir>0,Y2025,8,-0.29
+router,FM kronos_mini dir>0,Y2026,16,3.08
+router,E2 all3,2025-07,1,1.08
+router,E2 all3,2025-08,1,0.32
+router,E2 all3,2026-03,1,0.98
+router,E2 all3,2026-06,1,-1.0
+router,E2 all3,Y2025,2,1.4
+router,E2 all3,Y2026,2,-0.03
+router,ML xgboost base+fm,2025-07,4,-2.1
+router,ML xgboost base+fm,2025-08,2,-2.03
+router,ML xgboost base+fm,2025-10,1,1.0
+router,ML xgboost base+fm,2025-11,1,-1.0
+router,ML xgboost base+fm,2025-12,5,2.99
+router,ML xgboost base+fm,2026-01,1,0.33
+router,ML xgboost base+fm,2026-02,3,-0.34
+router,ML xgboost base+fm,2026-03,3,-1.11
+router,ML xgboost base+fm,2026-04,2,0.64
+router,ML xgboost base+fm,2026-05,2,0.69
+router,ML xgboost base+fm,2026-07,1,-1.0
+router,ML xgboost base+fm,2026-09,4,-1.02
+router,ML xgboost base+fm,2026-10,2,-2.01
+router,ML xgboost base+fm,2026-11,3,-1.1
+router,ML xgboost base+fm,Y2025,13,-1.15
+router,ML xgboost base+fm,Y2026,21,-4.92
+router,ML random_forest base,2025-07,5,-1.05
+router,ML random_forest base,2025-08,1,2.8
+router,ML random_forest base,2025-10,1,1.0
+router,ML random_forest base,2025-11,2,-2.01
+router,ML random_forest base,2025-12,5,2.99
+router,ML random_forest base,2026-01,1,0.33
+router,ML random_forest base,2026-02,3,-0.34
+router,ML random_forest base,2026-03,3,-1.11
+router,ML random_forest base,2026-04,2,0.64
+router,ML random_forest base,2026-05,3,2.15
+router,ML random_forest base,2026-07,4,-1.88
+router,ML random_forest base,2026-08,2,1.16
+router,ML random_forest base,2026-09,4,-1.01
+router,ML random_forest base,2026-10,3,-1.2
+router,ML random_forest base,2026-11,2,-0.1
+router,ML random_forest base,2026-12,1,-1.0
+router,ML random_forest base,Y2025,14,3.72
+router,ML random_forest base,Y2026,28,-2.36
+router,E6 avg3 base+fm,2025-07,5,-0.9
+router,E6 avg3 base+fm,2025-08,3,0.54
+router,E6 avg3 base+fm,2025-10,1,1.0
+router,E6 avg3 base+fm,2025-11,3,-1.68
+router,E6 avg3 base+fm,2025-12,6,1.98
+router,E6 avg3 base+fm,2026-01,1,0.33
+router,E6 avg3 base+fm,2026-02,3,-0.34
+router,E6 avg3 base+fm,2026-03,3,-1.11
+router,E6 avg3 base+fm,2026-04,2,0.64
+router,E6 avg3 base+fm,2026-05,3,2.86
+router,E6 avg3 base+fm,2026-06,1,3.14
+router,E6 avg3 base+fm,2026-07,2,-2.01
+router,E6 avg3 base+fm,2026-08,2,1.16
+router,E6 avg3 base+fm,2026-09,3,-0.01
+router,E6 avg3 base+fm,2026-10,2,-2.01
+router,E6 avg3 base+fm,2026-11,4,1.6
+router,E6 avg3 base+fm,2026-12,1,-1.0
+router,E6 avg3 base+fm,Y2025,18,0.93
+router,E6 avg3 base+fm,Y2026,27,3.24
+portfolio,none,2025-07,16,-1.4
+portfolio,none,2025-08,16,-5.78
+portfolio,none,2025-09,20,1.05
+portfolio,none,2025-10,21,9.79
+portfolio,none,2025-11,10,-0.6
+portfolio,none,2025-12,13,-3.77
+portfolio,none,2026-01,17,15.89
+portfolio,none,2026-02,15,4.48
+portfolio,none,2026-03,25,-1.93
+portfolio,none,2026-04,15,-8.08
+portfolio,none,2026-05,20,3.95
+portfolio,none,2026-06,18,15.2
+portfolio,none,2026-07,22,-9.86
+portfolio,none,2026-08,15,10.12
+portfolio,none,2026-09,15,-0.27
+portfolio,none,2026-10,17,-3.02
+portfolio,none,2026-11,11,3.52
+portfolio,none,2026-12,6,-2.09
+portfolio,none,Y2025,96,-0.72
+portfolio,none,Y2026,196,27.93
+portfolio,FM chronos3 dir>0,2025-07,10,1.47
+portfolio,FM chronos3 dir>0,2025-08,5,1.2
+portfolio,FM chronos3 dir>0,2025-09,12,-0.93
+portfolio,FM chronos3 dir>0,2025-10,12,12.56
+portfolio,FM chronos3 dir>0,2025-11,7,0.62
+portfolio,FM chronos3 dir>0,2025-12,8,-1.63
+portfolio,FM chronos3 dir>0,2026-01,11,12.6
+portfolio,FM chronos3 dir>0,2026-02,10,-0.27
+portfolio,FM chronos3 dir>0,2026-03,11,0.67
+portfolio,FM chronos3 dir>0,2026-04,8,-4.72
+portfolio,FM chronos3 dir>0,2026-05,11,5.72
+portfolio,FM chronos3 dir>0,2026-06,13,7.05
+portfolio,FM chronos3 dir>0,2026-07,11,-8.25
+portfolio,FM chronos3 dir>0,2026-08,10,6.29
+portfolio,FM chronos3 dir>0,2026-09,11,-4.06
+portfolio,FM chronos3 dir>0,2026-10,7,-0.26
+portfolio,FM chronos3 dir>0,2026-11,13,1.6
+portfolio,FM chronos3 dir>0,2026-12,4,-2.7
+portfolio,FM chronos3 dir>0,Y2025,54,13.29
+portfolio,FM chronos3 dir>0,Y2026,120,13.66
+portfolio,FM timesfm25 dir>0,2025-07,11,0.53
+portfolio,FM timesfm25 dir>0,2025-08,4,0.85
+portfolio,FM timesfm25 dir>0,2025-09,9,-1.6
+portfolio,FM timesfm25 dir>0,2025-10,13,-0.35
+portfolio,FM timesfm25 dir>0,2025-11,5,2.67
+portfolio,FM timesfm25 dir>0,2025-12,8,0.77
+portfolio,FM timesfm25 dir>0,2026-01,10,10.0
+portfolio,FM timesfm25 dir>0,2026-02,8,1.73
+portfolio,FM timesfm25 dir>0,2026-03,10,-2.55
+portfolio,FM timesfm25 dir>0,2026-04,7,-3.81
+portfolio,FM timesfm25 dir>0,2026-05,10,0.57
+portfolio,FM timesfm25 dir>0,2026-06,12,3.83
+portfolio,FM timesfm25 dir>0,2026-07,13,-6.72
+portfolio,FM timesfm25 dir>0,2026-08,9,4.62
+portfolio,FM timesfm25 dir>0,2026-09,11,0.12
+portfolio,FM timesfm25 dir>0,2026-10,8,-1.35
+portfolio,FM timesfm25 dir>0,2026-11,8,2.57
+portfolio,FM timesfm25 dir>0,2026-12,3,-1.7
+portfolio,FM timesfm25 dir>0,Y2025,50,2.86
+portfolio,FM timesfm25 dir>0,Y2026,109,7.3
+portfolio,FM kronos_mini dir>0,2025-07,9,4.46
+portfolio,FM kronos_mini dir>0,2025-08,8,-4.73
+portfolio,FM kronos_mini dir>0,2025-09,5,2.09
+portfolio,FM kronos_mini dir>0,2025-10,6,3.28
+portfolio,FM kronos_mini dir>0,2025-11,10,-5.3
+portfolio,FM kronos_mini dir>0,2025-12,11,-0.46
+portfolio,FM kronos_mini dir>0,2026-01,8,4.37
+portfolio,FM kronos_mini dir>0,2026-02,5,4.32
+portfolio,FM kronos_mini dir>0,2026-03,15,1.42
+portfolio,FM kronos_mini dir>0,2026-04,10,-3.35
+portfolio,FM kronos_mini dir>0,2026-05,10,-0.37
+portfolio,FM kronos_mini dir>0,2026-06,9,8.17
+portfolio,FM kronos_mini dir>0,2026-07,10,-5.01
+portfolio,FM kronos_mini dir>0,2026-08,12,-0.67
+portfolio,FM kronos_mini dir>0,2026-09,8,-0.38
+portfolio,FM kronos_mini dir>0,2026-10,13,-4.93
+portfolio,FM kronos_mini dir>0,2026-11,8,0.28
+portfolio,FM kronos_mini dir>0,2026-12,2,-0.65
+portfolio,FM kronos_mini dir>0,Y2025,49,-0.67
+portfolio,FM kronos_mini dir>0,Y2026,110,3.2
+portfolio,E2 all3,2025-07,4,6.11
+portfolio,E2 all3,2025-08,2,-0.7
+portfolio,E2 all3,2025-09,2,0.16
+portfolio,E2 all3,2025-10,3,1.35
+portfolio,E2 all3,2025-12,3,1.41
+portfolio,E2 all3,2026-01,4,6.06
+portfolio,E2 all3,2026-02,2,0.95
+portfolio,E2 all3,2026-03,4,1.6
+portfolio,E2 all3,2026-04,1,-1.01
+portfolio,E2 all3,2026-05,2,-0.73
+portfolio,E2 all3,2026-06,2,0.01
+portfolio,E2 all3,2026-07,1,-1.01
+portfolio,E2 all3,2026-08,4,1.02
+portfolio,E2 all3,2026-09,4,-2.65
+portfolio,E2 all3,2026-11,3,1.57
+portfolio,E2 all3,Y2025,14,8.32
+portfolio,E2 all3,Y2026,27,5.84
+portfolio,ML xgboost base+fm,2025-07,9,2.94
+portfolio,ML xgboost base+fm,2025-08,11,-4.08
+portfolio,ML xgboost base+fm,2025-09,11,-0.73
+portfolio,ML xgboost base+fm,2025-10,12,14.4
+portfolio,ML xgboost base+fm,2025-11,11,-3.5
+portfolio,ML xgboost base+fm,2025-12,9,-3.75
+portfolio,ML xgboost base+fm,2026-01,10,12.61
+portfolio,ML xgboost base+fm,2026-02,8,1.94
+portfolio,ML xgboost base+fm,2026-03,15,-4.68
+portfolio,ML xgboost base+fm,2026-04,12,-7.22
+portfolio,ML xgboost base+fm,2026-05,15,5.65
+portfolio,ML xgboost base+fm,2026-06,8,1.98
+portfolio,ML xgboost base+fm,2026-07,9,-4.46
+portfolio,ML xgboost base+fm,2026-08,8,10.99
+portfolio,ML xgboost base+fm,2026-09,10,0.39
+portfolio,ML xgboost base+fm,2026-10,5,1.01
+portfolio,ML xgboost base+fm,2026-11,7,1.27
+portfolio,ML xgboost base+fm,2026-12,2,-0.65
+portfolio,ML xgboost base+fm,Y2025,63,5.28
+portfolio,ML xgboost base+fm,Y2026,109,18.83
+portfolio,ML random_forest base,2025-07,11,-2.35
+portfolio,ML random_forest base,2025-08,9,-0.76
+portfolio,ML random_forest base,2025-09,12,5.05
+portfolio,ML random_forest base,2025-10,15,9.52
+portfolio,ML random_forest base,2025-11,11,-1.35
+portfolio,ML random_forest base,2025-12,7,-0.36
+portfolio,ML random_forest base,2026-01,10,7.98
+portfolio,ML random_forest base,2026-02,9,-0.38
+portfolio,ML random_forest base,2026-03,8,-2.55
+portfolio,ML random_forest base,2026-04,11,-6.22
+portfolio,ML random_forest base,2026-05,19,-0.35
+portfolio,ML random_forest base,2026-06,11,7.08
+portfolio,ML random_forest base,2026-07,10,-2.73
+portfolio,ML random_forest base,2026-08,11,11.07
+portfolio,ML random_forest base,2026-09,8,-0.94
+portfolio,ML random_forest base,2026-10,10,3.91
+portfolio,ML random_forest base,2026-11,6,5.28
+portfolio,ML random_forest base,2026-12,4,1.75
+portfolio,ML random_forest base,Y2025,65,9.76
+portfolio,ML random_forest base,Y2026,117,23.9
+portfolio,E6 avg3 base+fm,2025-07,10,-1.08
+portfolio,E6 avg3 base+fm,2025-08,14,-7.13
+portfolio,E6 avg3 base+fm,2025-09,12,-0.35
+portfolio,E6 avg3 base+fm,2025-10,11,9.25
+portfolio,E6 avg3 base+fm,2025-11,14,-5.18
+portfolio,E6 avg3 base+fm,2025-12,8,-1.53
+portfolio,E6 avg3 base+fm,2026-01,13,10.48
+portfolio,E6 avg3 base+fm,2026-02,11,0.26
+portfolio,E6 avg3 base+fm,2026-03,12,-3.08
+portfolio,E6 avg3 base+fm,2026-04,13,-8.24
+portfolio,E6 avg3 base+fm,2026-05,14,4.43
+portfolio,E6 avg3 base+fm,2026-06,10,1.31
+portfolio,E6 avg3 base+fm,2026-07,10,-5.47
+portfolio,E6 avg3 base+fm,2026-08,11,9.49
+portfolio,E6 avg3 base+fm,2026-09,11,-0.61
+portfolio,E6 avg3 base+fm,2026-10,6,0.0
+portfolio,E6 avg3 base+fm,2026-11,7,3.15
+portfolio,E6 avg3 base+fm,2026-12,3,-1.65
+portfolio,E6 avg3 base+fm,Y2025,69,-6.02
+portfolio,E6 avg3 base+fm,Y2026,121,10.07

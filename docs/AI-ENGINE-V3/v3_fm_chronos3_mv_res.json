@@ -1,0 +1,1 @@
+{"model": "chronos3_mv", "n": 745, "load_sec": 5.58, "sec_per_signal_median": 0.772, "peak_rss_mb": 1815, "threads": 2, "device": "cpu (2 vCPU, no GPU)"}

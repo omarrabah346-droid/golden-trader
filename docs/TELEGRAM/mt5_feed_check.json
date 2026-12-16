@@ -1,0 +1,58 @@
+{
+ "INF_vs_PRI_minutes": {
+  "n": 1039552,
+  "close_median": 0.07,
+  "close_p95": 0.23,
+  "close_p99": 0.54,
+  "high_p95": 0.19,
+  "low_p95": 0.23,
+  "spread_median": [
+   0.17,
+   0.08
+  ]
+ },
+ "INF_vs_VT_minutes": {
+  "n": 936756,
+  "close_median": 0.07,
+  "close_p95": 0.21,
+  "close_p99": 0.37,
+  "high_p95": 0.21,
+  "low_p95": 0.19,
+  "spread_median": [
+   0.17,
+   0.25
+  ]
+ },
+ "M15_INF_vs_PRI_signals": {
+  "n": 738,
+  "same_targets": 0.989,
+  "same_win_loss": 0.993,
+  "same_outcome": 0.988,
+  "exit_time_diff_min_median": 0.0,
+  "exit_time_diff_min_p90": 1.0
+ },
+ "M15_INF_vs_VT_signals": {
+  "n": 682,
+  "same_targets": 0.994,
+  "same_win_loss": 0.999,
+  "same_outcome": 0.994,
+  "exit_time_diff_min_median": 0.0,
+  "exit_time_diff_min_p90": 1.0
+ },
+ "H1_INF_vs_PRI_signals": {
+  "n": 168,
+  "same_targets": 0.994,
+  "same_win_loss": 0.994,
+  "same_outcome": 0.994,
+  "exit_time_diff_min_median": 0.0,
+  "exit_time_diff_min_p90": 0.0
+ },
+ "H1_INF_vs_VT_signals": {
+  "n": 151,
+  "same_targets": 1.0,
+  "same_win_loss": 1.0,
+  "same_outcome": 1.0,
+  "exit_time_diff_min_median": 0.0,
+  "exit_time_diff_min_p90": 0.0
+ }
+}

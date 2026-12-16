@@ -1,0 +1,87 @@
+{
+ "which": "new",
+ "scenario": "historical",
+ "runs": 1726,
+ "runsWithErrors": 0,
+ "tdCalls": 1225,
+ "telegram": 19,
+ "telegramByKind": {
+  "summary": 6,
+  "new": 8,
+  "tp": 2,
+  "close": 3
+ },
+ "rejections": {},
+ "signals": 8,
+ "published": 8,
+ "perSym": {
+  "BTC/USD": {
+   "published": 1,
+   "recorded": {
+    "n": 1,
+    "win": 1,
+    "loss": 0,
+    "rate": 100,
+    "total": 1.045,
+    "exp": 1.045,
+    "pf": null,
+    "avgW": 1.045,
+    "avgL": null,
+    "maxDD": 0,
+    "maxLossRun": 0
+   },
+   "truth": {
+    "n": 1,
+    "win": 1,
+    "loss": 0,
+    "rate": 100,
+    "total": 1.045,
+    "exp": 1.045,
+    "pf": null,
+    "avgW": 1.045,
+    "avgL": null,
+    "maxDD": 0,
+    "maxLossRun": 0
+   }
+  },
+  "XAU/USD": {
+   "published": 7,
+   "recorded": {
+    "n": 2,
+    "win": 1,
+    "loss": 1,
+    "rate": 50,
+    "total": 1.406,
+    "exp": 0.703,
+    "pf": 2.389,
+    "avgW": 2.418,
+    "avgL": -1.012,
+    "maxDD": 1.012,
+    "maxLossRun": 1
+   },
+   "truth": {
+    "n": 2,
+    "win": 1,
+    "loss": 1,
+    "rate": 50,
+    "total": 1.406,
+    "exp": 0.703,
+    "pf": 2.389,
+    "avgW": 2.418,
+    "avgL": -1.012,
+    "maxDD": 1.012,
+    "maxLossRun": 1
+   }
+  }
+ },
+ "editsAfterPublish": 0,
+ "publishedSignalsEdited": 0,
+ "statusFlipsToPending": 0,
+ "publishedFromFormingCandle": 0,
+ "frozenButActuallyClosed": 0,
+ "openCountedAsWin": 0,
+ "duplicatesPublished": 0,
+ "recordVsTruthMismatch": 0,
+ "editBlocked": 0,
+ "ms": 11679
+}

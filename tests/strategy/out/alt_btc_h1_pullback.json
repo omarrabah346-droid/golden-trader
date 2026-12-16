@@ -1,0 +1,5495 @@
+{
+ "sym": "BTC/USD",
+ "tf": "H1",
+ "strat": "pullback",
+ "from": "2025-01-07",
+ "to": "2026-12-14",
+ "net": {
+  "n": 673,
+  "win": 340,
+  "loss": 333,
+  "rate": 50.5,
+  "total": -27.499,
+  "exp": -0.041,
+  "pf": 0.92,
+  "avgW": 0.929,
+  "avgL": -1.031,
+  "maxDD": 37.453,
+  "maxLossRun": 9
+ },
+ "gross": {
+  "n": 673,
+  "win": 340,
+  "loss": 333,
+  "rate": 50.5,
+  "total": 15.278,
+  "exp": 0.023,
+  "pf": 1.046,
+  "avgW": 1.024,
+  "avgL": -1,
+  "maxDD": 17.345,
+  "maxLossRun": 9
+ },
+ "inSample2025": {
+  "n": 347,
+  "win": 179,
+  "loss": 168,
+  "rate": 51.6,
+  "total": -10.21,
+  "exp": -0.029,
+  "pf": 0.941,
+  "avgW": 0.907,
+  "avgL": -1.027,
+  "maxDD": 21.085,
+  "maxLossRun": 5
+ },
+ "outOfSample2026": {
+  "n": 326,
+  "win": 161,
+  "loss": 165,
+  "rate": 49.4,
+  "total": -17.289,
+  "exp": -0.053,
+  "pf": 0.899,
+  "avgW": 0.954,
+  "avgL": -1.036,
+  "maxDD": 32.093,
+  "maxLossRun": 9
+ },
+ "quarters": {
+  "2025Q1": {
+   "n": 62,
+   "rate": 50,
+   "total": -6.91,
+   "pf": 0.782
+  },
+  "2025Q2": {
+   "n": 93,
+   "rate": 49.5,
+   "total": -2.64,
+   "pf": 0.945
+  },
+  "2025Q3": {
+   "n": 98,
+   "rate": 52,
+   "total": -3.25,
+   "pf": 0.933
+  },
+  "2025Q4": {
+   "n": 94,
+   "rate": 54.3,
+   "total": 2.59,
+   "pf": 1.059
+  },
+  "2026Q1": {
+   "n": 86,
+   "rate": 50,
+   "total": -0.89,
+   "pf": 0.98
+  },
+  "2026Q2": {
+   "n": 87,
+   "rate": 50.6,
+   "total": -4.13,
+   "pf": 0.908
+  },
+  "2026Q3": {
+   "n": 88,
+   "rate": 43.2,
+   "total": -20.57,
+   "pf": 0.606
+  },
+  "2026Q4": {
+   "n": 65,
+   "rate": 55.4,
+   "total": 8.29,
+   "pf": 1.276
+  }
+ },
+ "trades": [
+  {
+   "t": 1737198000,
+   "side": "buy",
+   "r": 0.302,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1737219600,
+   "side": "buy",
+   "r": 0.306,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1737288000,
+   "side": "buy",
+   "r": 0.304,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1737352800,
+   "side": "buy",
+   "r": -1.009,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1737388800,
+   "side": "buy",
+   "r": -1.008,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1737453600,
+   "side": "buy",
+   "r": 0.316,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1737644400,
+   "side": "buy",
+   "r": -1.012,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1737669600,
+   "side": "buy",
+   "r": 0.317,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1737993600,
+   "side": "sell",
+   "r": -1.013,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1738080000,
+   "side": "sell",
+   "r": 0.304,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1738152000,
+   "side": "sell",
+   "r": -1.024,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1738180800,
+   "side": "buy",
+   "r": 0.305,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1738321200,
+   "side": "buy",
+   "r": 0.289,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1738350000,
+   "side": "sell",
+   "r": 1.923,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1738645200,
+   "side": "sell",
+   "r": -1.013,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1738699200,
+   "side": "sell",
+   "r": 0.312,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1738756800,
+   "side": "sell",
+   "r": 0.305,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1738850400,
+   "side": "sell",
+   "r": 0.943,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1738908000,
+   "side": "sell",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1738947600,
+   "side": "sell",
+   "r": 0.954,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1739350800,
+   "side": "sell",
+   "r": 0.924,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1739462400,
+   "side": "sell",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1739534400,
+   "side": "sell",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1739566800,
+   "side": "buy",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1739797200,
+   "side": "sell",
+   "r": -1.043,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1739804400,
+   "side": "sell",
+   "r": -1.035,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1739829600,
+   "side": "sell",
+   "r": 0.281,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1739887200,
+   "side": "sell",
+   "r": 0.921,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1739937600,
+   "side": "sell",
+   "r": -1.026,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1739988000,
+   "side": "sell",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1740067200,
+   "side": "buy",
+   "r": 0.917,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1740229200,
+   "side": "sell",
+   "r": 1.861,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1740409200,
+   "side": "sell",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1740524400,
+   "side": "sell",
+   "r": 1.948,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1740664800,
+   "side": "sell",
+   "r": 1.939,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1740834000,
+   "side": "sell",
+   "r": -1.018,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1740920400,
+   "side": "sell",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1740985200,
+   "side": "buy",
+   "r": -1.013,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1741100400,
+   "side": "sell",
+   "r": -1.011,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1741190400,
+   "side": "buy",
+   "r": 0.968,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1741352400,
+   "side": "buy",
+   "r": 0.312,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1741363200,
+   "side": "sell",
+   "r": 1.958,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1741586400,
+   "side": "sell",
+   "r": -1.018,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1741600800,
+   "side": "sell",
+   "r": 1.939,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1741701600,
+   "side": "sell",
+   "r": -1.013,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1741752000,
+   "side": "sell",
+   "r": -1.016,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1741788000,
+   "side": "sell",
+   "r": -1.015,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1741852800,
+   "side": "sell",
+   "r": 0.945,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1742036400,
+   "side": "buy",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1742151600,
+   "side": "sell",
+   "r": 0.29,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1742176800,
+   "side": "sell",
+   "r": 0.29,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1742288400,
+   "side": "sell",
+   "r": 0.927,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1742468400,
+   "side": "buy",
+   "r": 0.293,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1742518800,
+   "side": "buy",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1742583600,
+   "side": "sell",
+   "r": -1.026,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1742857200,
+   "side": "buy",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1742893200,
+   "side": "buy",
+   "r": 0.284,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1742947200,
+   "side": "buy",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1743019200,
+   "side": "buy",
+   "r": -1.026,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1743084000,
+   "side": "buy",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1743310800,
+   "side": "sell",
+   "r": 0.903,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1743447600,
+   "side": "sell",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1743519600,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1743580800,
+   "side": "buy",
+   "r": 1.91,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1743728400,
+   "side": "sell",
+   "r": -1.022,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1743760800,
+   "side": "sell",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1743822000,
+   "side": "sell",
+   "r": 0.298,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1743919200,
+   "side": "sell",
+   "r": 1.836,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1744041600,
+   "side": "sell",
+   "r": -1.011,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1744099200,
+   "side": "sell",
+   "r": 1.94,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1744192800,
+   "side": "sell",
+   "r": 0.305,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1744207200,
+   "side": "sell",
+   "r": -1.015,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1744297200,
+   "side": "sell",
+   "r": -1.015,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1744340400,
+   "side": "buy",
+   "r": 1.927,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1744534800,
+   "side": "buy",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1744563600,
+   "side": "buy",
+   "r": -1.026,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1744588800,
+   "side": "buy",
+   "r": 0.3,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1744617600,
+   "side": "buy",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1744650000,
+   "side": "buy",
+   "r": 0.303,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1744801200,
+   "side": "buy",
+   "r": 0.282,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1744830000,
+   "side": "buy",
+   "r": 0.298,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1745010000,
+   "side": "buy",
+   "r": 0.842,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1745179200,
+   "side": "buy",
+   "r": -1.053,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1745190000,
+   "side": "buy",
+   "r": 1.8,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1745262000,
+   "side": "buy",
+   "r": 1.901,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1745420400,
+   "side": "buy",
+   "r": -1.019,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1745499600,
+   "side": "buy",
+   "r": 1.89,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1745643600,
+   "side": "buy",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1745776800,
+   "side": "buy",
+   "r": -1.046,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1745812800,
+   "side": "buy",
+   "r": 0.903,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1745848800,
+   "side": "buy",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1745866800,
+   "side": "buy",
+   "r": -1.026,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1745982000,
+   "side": "buy",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1746043200,
+   "side": "buy",
+   "r": 1.895,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1746172800,
+   "side": "buy",
+   "r": 0.278,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1746284400,
+   "side": "buy",
+   "r": -1.049,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1746388800,
+   "side": "buy",
+   "r": -1.056,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1746399600,
+   "side": "sell",
+   "r": -1.043,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1746471600,
+   "side": "sell",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1746493200,
+   "side": "sell",
+   "r": 0.281,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1746547200,
+   "side": "sell",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1746640800,
+   "side": "buy",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1746648000,
+   "side": "buy",
+   "r": 1.888,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1746810000,
+   "side": "buy",
+   "r": 0.947,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1747126800,
+   "side": "buy",
+   "r": 0.296,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1747198800,
+   "side": "buy",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1747216800,
+   "side": "buy",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1747256400,
+   "side": "buy",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1747321200,
+   "side": "buy",
+   "r": 0.295,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1747386000,
+   "side": "buy",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1747454400,
+   "side": "buy",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1747512000,
+   "side": "buy",
+   "r": 1.843,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1747602000,
+   "side": "buy",
+   "r": 1.893,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1747666800,
+   "side": "buy",
+   "r": 0.301,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1747753200,
+   "side": "buy",
+   "r": 0.295,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1747825200,
+   "side": "buy",
+   "r": 1.913,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1747854000,
+   "side": "buy",
+   "r": 0.964,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1748080800,
+   "side": "buy",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1748199600,
+   "side": "buy",
+   "r": 1.882,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1748289600,
+   "side": "buy",
+   "r": -1.026,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1748329200,
+   "side": "buy",
+   "r": 0.294,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1748358000,
+   "side": "buy",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1748487600,
+   "side": "sell",
+   "r": 0.288,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1748613600,
+   "side": "sell",
+   "r": 0.939,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1748833200,
+   "side": "sell",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1748854800,
+   "side": "sell",
+   "r": 0.276,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1748923200,
+   "side": "sell",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1748962800,
+   "side": "buy",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1748977200,
+   "side": "buy",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1748988000,
+   "side": "buy",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1749056400,
+   "side": "sell",
+   "r": 0.281,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1749128400,
+   "side": "sell",
+   "r": 1.881,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1749362400,
+   "side": "buy",
+   "r": -1.051,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1749380400,
+   "side": "buy",
+   "r": 0.249,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1749456000,
+   "side": "buy",
+   "r": 1.809,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1749578400,
+   "side": "buy",
+   "r": 0.29,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1749621600,
+   "side": "buy",
+   "r": 0.282,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1749751200,
+   "side": "sell",
+   "r": 1.902,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1749837600,
+   "side": "sell",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1750125600,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1750226400,
+   "side": "sell",
+   "r": 0.288,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1750262400,
+   "side": "sell",
+   "r": 0.291,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1750294800,
+   "side": "sell",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1750406400,
+   "side": "buy",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1750510800,
+   "side": "sell",
+   "r": 1.833,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1750554000,
+   "side": "sell",
+   "r": 1.908,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1750676400,
+   "side": "sell",
+   "r": -1.024,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1750690800,
+   "side": "sell",
+   "r": 0.299,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1750903200,
+   "side": "buy",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1750946400,
+   "side": "buy",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1750960800,
+   "side": "buy",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1750989600,
+   "side": "buy",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1751036400,
+   "side": "buy",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1751054400,
+   "side": "buy",
+   "r": 0.923,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1751310000,
+   "side": "buy",
+   "r": -1.035,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1751547600,
+   "side": "buy",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1751558400,
+   "side": "buy",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1751695200,
+   "side": "buy",
+   "r": 0.88,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1751958000,
+   "side": "buy",
+   "r": 0.264,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1751990400,
+   "side": "buy",
+   "r": 0.27,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1752037200,
+   "side": "buy",
+   "r": 0.261,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1752073200,
+   "side": "buy",
+   "r": 1.842,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1752156000,
+   "side": "buy",
+   "r": 1.858,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1752253200,
+   "side": "buy",
+   "r": 1.922,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1752613200,
+   "side": "buy",
+   "r": 0.307,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1752760800,
+   "side": "buy",
+   "r": 0.297,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1752786000,
+   "side": "buy",
+   "r": -1.019,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1752800400,
+   "side": "buy",
+   "r": -1.018,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1752840000,
+   "side": "buy",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1752890400,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753066800,
+   "side": "buy",
+   "r": 0.286,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1753102800,
+   "side": "buy",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753149600,
+   "side": "sell",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753174800,
+   "side": "buy",
+   "r": 0.299,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1753282800,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753308000,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753340400,
+   "side": "buy",
+   "r": 0.295,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1753376400,
+   "side": "buy",
+   "r": -1.022,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753610400,
+   "side": "buy",
+   "r": 1.773,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1753689600,
+   "side": "buy",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753750800,
+   "side": "sell",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753786800,
+   "side": "buy",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753801200,
+   "side": "sell",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753855200,
+   "side": "buy",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1753887600,
+   "side": "sell",
+   "r": 0.927,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1753974000,
+   "side": "buy",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1754053200,
+   "side": "sell",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1754060400,
+   "side": "sell",
+   "r": 0.953,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1754355600,
+   "side": "sell",
+   "r": 0.273,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1754395200,
+   "side": "sell",
+   "r": 0.282,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1754427600,
+   "side": "sell",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1754481600,
+   "side": "sell",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1754492400,
+   "side": "buy",
+   "r": -1.026,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1754535600,
+   "side": "sell",
+   "r": -1.034,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1754632800,
+   "side": "buy",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1754672400,
+   "side": "buy",
+   "r": 0.282,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1754784000,
+   "side": "buy",
+   "r": 1.819,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1754859600,
+   "side": "buy",
+   "r": 1.867,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1755000000,
+   "side": "buy",
+   "r": 0.29,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1755021600,
+   "side": "buy",
+   "r": 0.295,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1755068400,
+   "side": "buy",
+   "r": 1.894,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1755237600,
+   "side": "buy",
+   "r": -1.022,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1755309600,
+   "side": "sell",
+   "r": -1.026,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1755446400,
+   "side": "sell",
+   "r": 0.254,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1755471600,
+   "side": "sell",
+   "r": 1.824,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1755565200,
+   "side": "sell",
+   "r": 0.291,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1755612000,
+   "side": "sell",
+   "r": 0.293,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1755680400,
+   "side": "sell",
+   "r": 0.285,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1755702000,
+   "side": "sell",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1755712800,
+   "side": "sell",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1755741600,
+   "side": "sell",
+   "r": 0.94,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1755874800,
+   "side": "buy",
+   "r": -1.018,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1755982800,
+   "side": "sell",
+   "r": -1.038,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1756011600,
+   "side": "sell",
+   "r": 1.838,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1756148400,
+   "side": "sell",
+   "r": 0.302,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1756213200,
+   "side": "sell",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1756274400,
+   "side": "sell",
+   "r": -1.026,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1756328400,
+   "side": "sell",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1756396800,
+   "side": "sell",
+   "r": 1.905,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1756472400,
+   "side": "sell",
+   "r": 0.298,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1756612800,
+   "side": "sell",
+   "r": 0.267,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1756681200,
+   "side": "sell",
+   "r": 0.264,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1756720800,
+   "side": "sell",
+   "r": -1.026,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1756760400,
+   "side": "sell",
+   "r": -1.024,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1756814400,
+   "side": "sell",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1756839600,
+   "side": "buy",
+   "r": 0.3,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1757034000,
+   "side": "buy",
+   "r": 0.932,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1757098800,
+   "side": "buy",
+   "r": -1.022,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1757170800,
+   "side": "sell",
+   "r": -1.041,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1757268000,
+   "side": "buy",
+   "r": 0.243,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1757296800,
+   "side": "buy",
+   "r": 1.825,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1757390400,
+   "side": "buy",
+   "r": 0.905,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1757430000,
+   "side": "sell",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1757480400,
+   "side": "buy",
+   "r": 1.861,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1757595600,
+   "side": "buy",
+   "r": 1.877,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1757728800,
+   "side": "buy",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1757790000,
+   "side": "buy",
+   "r": -1.043,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1757880000,
+   "side": "buy",
+   "r": -1.051,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1757908800,
+   "side": "buy",
+   "r": 0.265,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1757959200,
+   "side": "buy",
+   "r": 0.282,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1758024000,
+   "side": "buy",
+   "r": -1.04,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1758034800,
+   "side": "buy",
+   "r": 0.911,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1758142800,
+   "side": "buy",
+   "r": 0.932,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1758351600,
+   "side": "buy",
+   "r": -1.052,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1758438000,
+   "side": "buy",
+   "r": -1.078,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1758459600,
+   "side": "sell",
+   "r": 0.208,
+   "rGross": 2,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1758481200,
+   "side": "sell",
+   "r": 1.724,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1758636000,
+   "side": "sell",
+   "r": 0.912,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1758758400,
+   "side": "sell",
+   "r": 1.862,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1758895200,
+   "side": "sell",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1758913200,
+   "side": "sell",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1759240800,
+   "side": "buy",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1759255200,
+   "side": "buy",
+   "r": 1.879,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1759478400,
+   "side": "buy",
+   "r": 1.885,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1759579200,
+   "side": "buy",
+   "r": 1.863,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1759662000,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1759701600,
+   "side": "buy",
+   "r": 0.29,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1759716000,
+   "side": "buy",
+   "r": 0.938,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1759834800,
+   "side": "buy",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1759910400,
+   "side": "buy",
+   "r": 0.301,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1760007600,
+   "side": "buy",
+   "r": 0.294,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1760054400,
+   "side": "buy",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1760108400,
+   "side": "sell",
+   "r": 1.924,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1760256000,
+   "side": "sell",
+   "r": -1.016,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1760353200,
+   "side": "sell",
+   "r": -1.019,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1760364000,
+   "side": "sell",
+   "r": -1.017,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1760400000,
+   "side": "sell",
+   "r": 1.918,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1760457600,
+   "side": "sell",
+   "r": 1.938,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1760727600,
+   "side": "sell",
+   "r": -1.014,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1760918400,
+   "side": "sell",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1760983200,
+   "side": "buy",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1761012000,
+   "side": "sell",
+   "r": 0.939,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1761058800,
+   "side": "buy",
+   "r": -1.015,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1761087600,
+   "side": "sell",
+   "r": 0.312,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1761145200,
+   "side": "sell",
+   "r": 0.309,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1761231600,
+   "side": "buy",
+   "r": 0.3,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1761256800,
+   "side": "buy",
+   "r": 0.301,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1761328800,
+   "side": "buy",
+   "r": 1.913,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1761577200,
+   "side": "buy",
+   "r": 0.289,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1761638400,
+   "side": "buy",
+   "r": 0.284,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1761667200,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1761721200,
+   "side": "buy",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1761811200,
+   "side": "sell",
+   "r": 1.939,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1761926400,
+   "side": "sell",
+   "r": -1.016,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1761940800,
+   "side": "sell",
+   "r": -1.017,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1762081200,
+   "side": "buy",
+   "r": -1.036,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1762095600,
+   "side": "sell",
+   "r": 1.862,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1762228800,
+   "side": "sell",
+   "r": 1.931,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1762336800,
+   "side": "sell",
+   "r": -1.015,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1762405200,
+   "side": "sell",
+   "r": 1.924,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1762578000,
+   "side": "sell",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1762794000,
+   "side": "buy",
+   "r": 0.298,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1762930800,
+   "side": "sell",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1762959600,
+   "side": "sell",
+   "r": 0.301,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1763006400,
+   "side": "sell",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1763038800,
+   "side": "sell",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1763046000,
+   "side": "sell",
+   "r": 1.934,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1763179200,
+   "side": "sell",
+   "r": 1.945,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1763470800,
+   "side": "sell",
+   "r": -1.018,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1763510400,
+   "side": "sell",
+   "r": 1.931,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1763589600,
+   "side": "sell",
+   "r": -1.016,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1763643600,
+   "side": "sell",
+   "r": 1.921,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1763737200,
+   "side": "sell",
+   "r": -1.01,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1763748000,
+   "side": "sell",
+   "r": -1.01,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1763956800,
+   "side": "sell",
+   "r": 0.301,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1764054000,
+   "side": "sell",
+   "r": 0.295,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1764093600,
+   "side": "sell",
+   "r": 0.298,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1764104400,
+   "side": "sell",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1764126000,
+   "side": "sell",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1764255600,
+   "side": "buy",
+   "r": 0.288,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1764298800,
+   "side": "buy",
+   "r": 0.912,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1764428400,
+   "side": "buy",
+   "r": -1.039,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1764446400,
+   "side": "buy",
+   "r": 0.272,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1764630000,
+   "side": "sell",
+   "r": -1.019,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1764781200,
+   "side": "buy",
+   "r": 0.302,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1764810000,
+   "side": "buy",
+   "r": -1.019,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1764860400,
+   "side": "buy",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1765033200,
+   "side": "sell",
+   "r": 0.278,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1765080000,
+   "side": "sell",
+   "r": 1.837,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1765148400,
+   "side": "buy",
+   "r": 0.299,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1765263600,
+   "side": "buy",
+   "r": 1.904,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1765328400,
+   "side": "buy",
+   "r": 0.946,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1765404000,
+   "side": "buy",
+   "r": -1.019,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1765468800,
+   "side": "sell",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1765551600,
+   "side": "sell",
+   "r": 0.945,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1765803600,
+   "side": "sell",
+   "r": 1.858,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1765890000,
+   "side": "sell",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1765940400,
+   "side": "sell",
+   "r": 0.292,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1765983600,
+   "side": "sell",
+   "r": 0.306,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1766077200,
+   "side": "sell",
+   "r": 0.305,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1766163600,
+   "side": "sell",
+   "r": -1.018,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1766271600,
+   "side": "buy",
+   "r": -1.051,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1766296800,
+   "side": "sell",
+   "r": -1.06,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1766343600,
+   "side": "buy",
+   "r": 0.893,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1766372400,
+   "side": "buy",
+   "r": 0.914,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1766509200,
+   "side": "sell",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1766516400,
+   "side": "sell",
+   "r": 0.293,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1766649600,
+   "side": "sell",
+   "r": -1.045,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1766696400,
+   "side": "buy",
+   "r": -1.048,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1766703600,
+   "side": "sell",
+   "r": -1.041,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1766761200,
+   "side": "sell",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1766898000,
+   "side": "sell",
+   "r": -1.075,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1766941200,
+   "side": "sell",
+   "r": 0.193,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1766962800,
+   "side": "buy",
+   "r": 0.221,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1767106800,
+   "side": "buy",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1767128400,
+   "side": "buy",
+   "r": 0.282,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1767193200,
+   "side": "sell",
+   "r": 0.272,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1767236400,
+   "side": "sell",
+   "r": -1.046,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1767369600,
+   "side": "buy",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1767441600,
+   "side": "buy",
+   "r": 1.849,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1767535200,
+   "side": "buy",
+   "r": 1.812,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1767625200,
+   "side": "buy",
+   "r": 0.282,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1767693600,
+   "side": "buy",
+   "r": 0.275,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1767733200,
+   "side": "buy",
+   "r": -1.022,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1767934800,
+   "side": "buy",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1767967200,
+   "side": "sell",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1767974400,
+   "side": "buy",
+   "r": -1.024,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1767985200,
+   "side": "sell",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1768230000,
+   "side": "buy",
+   "r": 1.881,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1768392000,
+   "side": "buy",
+   "r": 1.894,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1768449600,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1768593600,
+   "side": "buy",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1768780800,
+   "side": "sell",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1768842000,
+   "side": "sell",
+   "r": 1.829,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1768975200,
+   "side": "sell",
+   "r": 0.29,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1769011200,
+   "side": "sell",
+   "r": -1.019,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1769036400,
+   "side": "sell",
+   "r": -1.018,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1769198400,
+   "side": "sell",
+   "r": 1.908,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1769392800,
+   "side": "sell",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1769418000,
+   "side": "sell",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1769439600,
+   "side": "sell",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1769457600,
+   "side": "sell",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1769500800,
+   "side": "sell",
+   "r": 0.278,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1769626800,
+   "side": "sell",
+   "r": 1.903,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1769785200,
+   "side": "sell",
+   "r": -1.018,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1769839200,
+   "side": "sell",
+   "r": 1.901,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1769994000,
+   "side": "sell",
+   "r": 0.309,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1770084000,
+   "side": "sell",
+   "r": -1.018,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1770109200,
+   "side": "sell",
+   "r": 1.923,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1770170400,
+   "side": "sell",
+   "r": 1.942,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1770357600,
+   "side": "sell",
+   "r": -1.009,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1770444000,
+   "side": "sell",
+   "r": -1.012,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1770591600,
+   "side": "sell",
+   "r": 0.3,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1770678000,
+   "side": "sell",
+   "r": 1.924,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1770822000,
+   "side": "sell",
+   "r": -1.019,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1770850800,
+   "side": "sell",
+   "r": -1.018,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1770908400,
+   "side": "sell",
+   "r": 0.941,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1771124400,
+   "side": "buy",
+   "r": 0.277,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1771236000,
+   "side": "sell",
+   "r": -1.035,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1771246800,
+   "side": "sell",
+   "r": 0.29,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1771297200,
+   "side": "sell",
+   "r": 0.927,
+   "rGross": 2,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1771408800,
+   "side": "sell",
+   "r": 0.279,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1771430400,
+   "side": "sell",
+   "r": 0.288,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1771488000,
+   "side": "sell",
+   "r": 0.906,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1771585200,
+   "side": "sell",
+   "r": 0.276,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1771642800,
+   "side": "sell",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1771725600,
+   "side": "sell",
+   "r": 1.809,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1771840800,
+   "side": "sell",
+   "r": 1.875,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1772096400,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1772161200,
+   "side": "buy",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1772287200,
+   "side": "sell",
+   "r": -1.022,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1772366400,
+   "side": "sell",
+   "r": -1.024,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1772391600,
+   "side": "sell",
+   "r": -1.022,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1772420400,
+   "side": "buy",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1772452800,
+   "side": "sell",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1772463600,
+   "side": "buy",
+   "r": -1.017,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1772521200,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1772550000,
+   "side": "buy",
+   "r": 0.302,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1772560800,
+   "side": "buy",
+   "r": 1.93,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1772697600,
+   "side": "buy",
+   "r": 0.299,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1772719200,
+   "side": "buy",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1772971200,
+   "side": "sell",
+   "r": 0.905,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1773104400,
+   "side": "buy",
+   "r": 0.937,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1773172800,
+   "side": "buy",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1773234000,
+   "side": "buy",
+   "r": 0.296,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1773302400,
+   "side": "buy",
+   "r": 0.284,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1773327600,
+   "side": "buy",
+   "r": 1.905,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1773518400,
+   "side": "buy",
+   "r": 1.818,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1773680400,
+   "side": "buy",
+   "r": 0.938,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1773730800,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1773957600,
+   "side": "sell",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1774004400,
+   "side": "sell",
+   "r": 0.286,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1774108800,
+   "side": "sell",
+   "r": 1.816,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1774245600,
+   "side": "sell",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1774256400,
+   "side": "sell",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1774332000,
+   "side": "buy",
+   "r": 0.288,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1774393200,
+   "side": "buy",
+   "r": 0.291,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1774684800,
+   "side": "sell",
+   "r": -1.042,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1774731600,
+   "side": "sell",
+   "r": 0.254,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1774821600,
+   "side": "sell",
+   "r": -1.038,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1774890000,
+   "side": "sell",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1774944000,
+   "side": "sell",
+   "r": 0.284,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1774965600,
+   "side": "sell",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1775012400,
+   "side": "buy",
+   "r": 0.289,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1775052000,
+   "side": "buy",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1775142000,
+   "side": "sell",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1775548800,
+   "side": "buy",
+   "r": -1.038,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1775581200,
+   "side": "buy",
+   "r": 1.874,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1775660400,
+   "side": "buy",
+   "r": 0.931,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1776081600,
+   "side": "buy",
+   "r": 1.815,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1776211200,
+   "side": "buy",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1776250800,
+   "side": "buy",
+   "r": 0.279,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1776351600,
+   "side": "buy",
+   "r": 0.288,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1776398400,
+   "side": "buy",
+   "r": 1.874,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1776603600,
+   "side": "buy",
+   "r": -1.042,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1776664800,
+   "side": "buy",
+   "r": 0.276,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1776675600,
+   "side": "buy",
+   "r": 0.28,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1776740400,
+   "side": "buy",
+   "r": 0.279,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1776812400,
+   "side": "buy",
+   "r": 1.896,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1776902400,
+   "side": "buy",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1776924000,
+   "side": "buy",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1776952800,
+   "side": "buy",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1776981600,
+   "side": "buy",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1777028400,
+   "side": "buy",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1777104000,
+   "side": "buy",
+   "r": -1.055,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1777150800,
+   "side": "buy",
+   "r": 1.737,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1777244400,
+   "side": "buy",
+   "r": 0.268,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1777302000,
+   "side": "sell",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1777510800,
+   "side": "sell",
+   "r": 0.278,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1777543200,
+   "side": "sell",
+   "r": -1.036,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1777586400,
+   "side": "sell",
+   "r": -1.041,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1777701600,
+   "side": "buy",
+   "r": 0.261,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1777791600,
+   "side": "buy",
+   "r": 1.74,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1777856400,
+   "side": "buy",
+   "r": 0.271,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1777903200,
+   "side": "buy",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1777939200,
+   "side": "buy",
+   "r": 1.888,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1778079600,
+   "side": "buy",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1778133600,
+   "side": "buy",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1778234400,
+   "side": "buy",
+   "r": -1.039,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1778248800,
+   "side": "buy",
+   "r": 1.86,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1778454000,
+   "side": "buy",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1778497200,
+   "side": "buy",
+   "r": -1.04,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1778511600,
+   "side": "buy",
+   "r": 0.275,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1778612400,
+   "side": "buy",
+   "r": -1.038,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1778749200,
+   "side": "sell",
+   "r": -1.039,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1778770800,
+   "side": "buy",
+   "r": 0.281,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1778997600,
+   "side": "sell",
+   "r": -1.059,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1779022800,
+   "side": "sell",
+   "r": 0.229,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1779055200,
+   "side": "sell",
+   "r": 1.783,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1779109200,
+   "side": "sell",
+   "r": 0.274,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1779134400,
+   "side": "sell",
+   "r": 0.279,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1779213600,
+   "side": "sell",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1779343200,
+   "side": "sell",
+   "r": -1.042,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1779354000,
+   "side": "sell",
+   "r": 0.263,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1779386400,
+   "side": "sell",
+   "r": 1.866,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1779552000,
+   "side": "sell",
+   "r": -1.045,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1779631200,
+   "side": "sell",
+   "r": -1.041,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1779742800,
+   "side": "buy",
+   "r": -1.052,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1779804000,
+   "side": "sell",
+   "r": 1.868,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1779994800,
+   "side": "sell",
+   "r": 0.279,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1780077600,
+   "side": "sell",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1780210800,
+   "side": "sell",
+   "r": 0.216,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1780268400,
+   "side": "sell",
+   "r": -1.056,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1780275600,
+   "side": "sell",
+   "r": -1.049,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1780286400,
+   "side": "sell",
+   "r": 1.825,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1780484400,
+   "side": "sell",
+   "r": 1.903,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1780581600,
+   "side": "sell",
+   "r": 1.933,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1780696800,
+   "side": "sell",
+   "r": 0.31,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1780837200,
+   "side": "sell",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1780959600,
+   "side": "sell",
+   "r": 0.927,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1781193600,
+   "side": "sell",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1781244000,
+   "side": "sell",
+   "r": -1.034,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1781272800,
+   "side": "buy",
+   "r": 0.278,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1781564400,
+   "side": "buy",
+   "r": -1.04,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1781589600,
+   "side": "buy",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1781708400,
+   "side": "buy",
+   "r": 0.277,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1781722800,
+   "side": "sell",
+   "r": 0.934,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1782032400,
+   "side": "buy",
+   "r": -1.06,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1782097200,
+   "side": "sell",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1782129600,
+   "side": "buy",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1782266400,
+   "side": "sell",
+   "r": -1.041,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1782302400,
+   "side": "sell",
+   "r": 1.837,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1782381600,
+   "side": "sell",
+   "r": 1.867,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1782432000,
+   "side": "sell",
+   "r": 0.295,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1782446400,
+   "side": "sell",
+   "r": 0.299,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1782496800,
+   "side": "sell",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1782586800,
+   "side": "sell",
+   "r": 0.889,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1782720000,
+   "side": "sell",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1782738000,
+   "side": "sell",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1782777600,
+   "side": "sell",
+   "r": 0.916,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1783040400,
+   "side": "buy",
+   "r": 1.856,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1783234800,
+   "side": "buy",
+   "r": -1.057,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1783260000,
+   "side": "buy",
+   "r": 1.765,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1783350000,
+   "side": "buy",
+   "r": 0.284,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1783422000,
+   "side": "buy",
+   "r": -1.038,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1783436400,
+   "side": "buy",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1783468800,
+   "side": "buy",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1783555200,
+   "side": "sell",
+   "r": -1.041,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1783602000,
+   "side": "buy",
+   "r": 0.903,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1783990800,
+   "side": "sell",
+   "r": -1.042,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1784152800,
+   "side": "buy",
+   "r": -1.044,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1784210400,
+   "side": "buy",
+   "r": -1.042,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1784455200,
+   "side": "buy",
+   "r": -1.085,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1784469600,
+   "side": "buy",
+   "r": -1.08,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1784498400,
+   "side": "buy",
+   "r": 0.218,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1784512800,
+   "side": "buy",
+   "r": -1.054,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1784545200,
+   "side": "buy",
+   "r": -1.042,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1784559600,
+   "side": "buy",
+   "r": 0.911,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1784732400,
+   "side": "buy",
+   "r": -1.045,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1784862000,
+   "side": "buy",
+   "r": -1.051,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785049200,
+   "side": "sell",
+   "r": -1.106,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785157200,
+   "side": "buy",
+   "r": -1.053,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785164400,
+   "side": "sell",
+   "r": -1.045,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785175200,
+   "side": "sell",
+   "r": 1.824,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1785258000,
+   "side": "sell",
+   "r": -1.039,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785333600,
+   "side": "sell",
+   "r": -1.041,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785351600,
+   "side": "sell",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785384000,
+   "side": "sell",
+   "r": -1.036,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785600000,
+   "side": "sell",
+   "r": 0.757,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1785668400,
+   "side": "sell",
+   "r": -1.072,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785715200,
+   "side": "sell",
+   "r": 1.748,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1785801600,
+   "side": "sell",
+   "r": -1.049,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785830400,
+   "side": "sell",
+   "r": -1.049,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1785852000,
+   "side": "buy",
+   "r": 0.257,
+   "rGross": 1,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1786024800,
+   "side": "buy",
+   "r": -1.058,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1786089600,
+   "side": "buy",
+   "r": 0.823,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1786129200,
+   "side": "buy",
+   "r": 0.242,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1786323600,
+   "side": "buy",
+   "r": -1.08,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1786338000,
+   "side": "buy",
+   "r": -1.076,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1786453200,
+   "side": "sell",
+   "r": 1.7,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1786500000,
+   "side": "sell",
+   "r": -1.068,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1786539600,
+   "side": "sell",
+   "r": 0.227,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1786615200,
+   "side": "sell",
+   "r": -1.069,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1786633200,
+   "side": "sell",
+   "r": 0.237,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1786662000,
+   "side": "sell",
+   "r": 0.838,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1787025600,
+   "side": "buy",
+   "r": 0.819,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1787126400,
+   "side": "buy",
+   "r": 1.686,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1787378400,
+   "side": "buy",
+   "r": -1.017,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1787482800,
+   "side": "buy",
+   "r": 0.283,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1787536800,
+   "side": "buy",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1787551200,
+   "side": "buy",
+   "r": 1.881,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1787644800,
+   "side": "buy",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1787670000,
+   "side": "buy",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1787709600,
+   "side": "buy",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1787778000,
+   "side": "buy",
+   "r": 1.884,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1787896800,
+   "side": "buy",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1788012000,
+   "side": "buy",
+   "r": 0.883,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1788159600,
+   "side": "buy",
+   "r": 0.278,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1788231600,
+   "side": "buy",
+   "r": -1.034,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1788328800,
+   "side": "sell",
+   "r": 0.909,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1788415200,
+   "side": "buy",
+   "r": 1.858,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1788616800,
+   "side": "buy",
+   "r": 0.232,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1788642000,
+   "side": "buy",
+   "r": -1.063,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1788717600,
+   "side": "buy",
+   "r": 0.228,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1788829200,
+   "side": "buy",
+   "r": -1.054,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1788836400,
+   "side": "sell",
+   "r": 0.249,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1788865200,
+   "side": "sell",
+   "r": 0.256,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1788886800,
+   "side": "sell",
+   "r": -1.038,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1788951600,
+   "side": "buy",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1789020000,
+   "side": "sell",
+   "r": 1.85,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1789110000,
+   "side": "sell",
+   "r": 0.259,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1789146000,
+   "side": "sell",
+   "r": 0.296,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1789495200,
+   "side": "sell",
+   "r": 0.294,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1789596000,
+   "side": "sell",
+   "r": -1.029,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1789678800,
+   "side": "sell",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1789855200,
+   "side": "buy",
+   "r": -1.046,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1789912800,
+   "side": "buy",
+   "r": 0.249,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1789941600,
+   "side": "buy",
+   "r": 0.26,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1789956000,
+   "side": "buy",
+   "r": 1.86,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1790064000,
+   "side": "buy",
+   "r": 0.29,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1790254800,
+   "side": "buy",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1790262000,
+   "side": "buy",
+   "r": -1.023,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1790373600,
+   "side": "buy",
+   "r": 0.281,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1790604000,
+   "side": "sell",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1790622000,
+   "side": "sell",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1790694000,
+   "side": "sell",
+   "r": -1.03,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1790737200,
+   "side": "sell",
+   "r": -1.039,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1790780400,
+   "side": "buy",
+   "r": -1.024,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1790859600,
+   "side": "buy",
+   "r": 1.868,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1791028800,
+   "side": "buy",
+   "r": 1.779,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1791180000,
+   "side": "buy",
+   "r": -1.041,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1791230400,
+   "side": "buy",
+   "r": -1.038,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1791273600,
+   "side": "buy",
+   "r": 0.264,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1791568800,
+   "side": "sell",
+   "r": -1.034,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1791687600,
+   "side": "sell",
+   "r": -1.088,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1791730800,
+   "side": "buy",
+   "r": 0.212,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1791756000,
+   "side": "buy",
+   "r": 0.227,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1791838800,
+   "side": "sell",
+   "r": 0.901,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1791910800,
+   "side": "sell",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1791961200,
+   "side": "buy",
+   "r": 0.268,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1791972000,
+   "side": "buy",
+   "r": -1.037,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1791982800,
+   "side": "sell",
+   "r": 1.875,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1792141200,
+   "side": "sell",
+   "r": -1.035,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1792152000,
+   "side": "sell",
+   "r": 0.279,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1792328400,
+   "side": "sell",
+   "r": 0.855,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1792411200,
+   "side": "buy",
+   "r": -1.04,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1792422000,
+   "side": "sell",
+   "r": 0.276,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1792472400,
+   "side": "sell",
+   "r": -1.04,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1792566000,
+   "side": "buy",
+   "r": 1.833,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1792728000,
+   "side": "sell",
+   "r": 1.853,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1792904400,
+   "side": "sell",
+   "r": 0.249,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1792929600,
+   "side": "sell",
+   "r": -1.051,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1792954800,
+   "side": "sell",
+   "r": 1.779,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1792994400,
+   "side": "sell",
+   "r": 0.267,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1793030400,
+   "side": "sell",
+   "r": 0.279,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1793214000,
+   "side": "buy",
+   "r": -1.038,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1793286000,
+   "side": "buy",
+   "r": -1.033,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1793304000,
+   "side": "sell",
+   "r": -1.024,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1793408400,
+   "side": "sell",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1793556000,
+   "side": "sell",
+   "r": -1.075,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1793602800,
+   "side": "sell",
+   "r": 0.244,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1793628000,
+   "side": "sell",
+   "r": 1.813,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1793746800,
+   "side": "sell",
+   "r": 1.837,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1794006000,
+   "side": "sell",
+   "r": 1.873,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1794193200,
+   "side": "sell",
+   "r": 0.28,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1794229200,
+   "side": "sell",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1794243600,
+   "side": "sell",
+   "r": 0.291,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1794326400,
+   "side": "sell",
+   "r": -1.024,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1794348000,
+   "side": "sell",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1794434400,
+   "side": "sell",
+   "r": 1.875,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1794578400,
+   "side": "sell",
+   "r": 1.908,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1794751200,
+   "side": "sell",
+   "r": 0.302,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1794963600,
+   "side": "sell",
+   "r": 1.894,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1795172400,
+   "side": "sell",
+   "r": 1.9,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1795312800,
+   "side": "sell",
+   "r": -1.024,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1795399200,
+   "side": "sell",
+   "r": -1.028,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1795460400,
+   "side": "sell",
+   "r": 1.926,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1795716000,
+   "side": "sell",
+   "r": -1.032,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1795935600,
+   "side": "sell",
+   "r": 0.85,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1795986000,
+   "side": "sell",
+   "r": 0.282,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  },
+  {
+   "t": 1796022000,
+   "side": "sell",
+   "r": 0.924,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1796148000,
+   "side": "buy",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1796187600,
+   "side": "sell",
+   "r": -1.031,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1796202000,
+   "side": "sell",
+   "r": 1.878,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1796335200,
+   "side": "sell",
+   "r": 1.954,
+   "rGross": 2,
+   "best": 3,
+   "reason": "tp3"
+  },
+  {
+   "t": 1796493600,
+   "side": "sell",
+   "r": -1.009,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1796644800,
+   "side": "sell",
+   "r": -1.02,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1796688000,
+   "side": "sell",
+   "r": -1.021,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1796738400,
+   "side": "sell",
+   "r": -1.025,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1796770800,
+   "side": "sell",
+   "r": -1.027,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1796911200,
+   "side": "sell",
+   "r": 0.937,
+   "rGross": 1,
+   "best": 2,
+   "reason": "be"
+  },
+  {
+   "t": 1797116400,
+   "side": "sell",
+   "r": -1.046,
+   "rGross": -1,
+   "best": 0,
+   "reason": "sl"
+  },
+  {
+   "t": 1797156000,
+   "side": "sell",
+   "r": 0.261,
+   "rGross": 0.333,
+   "best": 1,
+   "reason": "be"
+  }
+ ]
+}

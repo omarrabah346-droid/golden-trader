@@ -1,0 +1,378 @@
+{
+ "market": "XAU",
+ "configs_tested": 112,
+ "eligible": 104,
+ "top10_dev": [
+  {
+   "cfg": "H1|choch|none|thirds",
+   "dev": {
+    "n": 96,
+    "rate": 57.3,
+    "total": 18.88,
+    "exp": 0.1967,
+    "pf": 1.452,
+    "maxDD": 8.17,
+    "maxLossRun": 6,
+    "t": 1.59
+   },
+   "holm_p": 1.0
+  },
+  {
+   "cfg": "H1|supply_demand|none|thirds",
+   "dev": {
+    "n": 167,
+    "rate": 53.3,
+    "total": 14.9,
+    "exp": 0.0892,
+    "pf": 1.188,
+    "maxDD": 6.96,
+    "maxLossRun": 5,
+    "t": 0.98
+   },
+   "holm_p": 1.0
+  },
+  {
+   "cfg": "H1|bos|none|thirds",
+   "dev": {
+    "n": 114,
+    "rate": 53.5,
+    "total": 12.31,
+    "exp": 0.108,
+    "pf": 1.228,
+    "maxDD": 9.87,
+    "maxLossRun": 6,
+    "t": 0.97
+   },
+   "holm_p": 1.0
+  },
+  {
+   "cfg": "H1|fvg_ob|none|trail",
+   "dev": {
+    "n": 320,
+    "rate": 50.9,
+    "total": 14.88,
+    "exp": 0.0465,
+    "pf": 1.093,
+    "maxDD": 18.81,
+    "maxLossRun": 4,
+    "t": 0.73
+   },
+   "holm_p": 1.0
+  },
+  {
+   "cfg": "M15|mtf|none|thirds",
+   "dev": {
+    "n": 1580,
+    "rate": 54.0,
+    "total": 24.95,
+    "exp": 0.0158,
+    "pf": 1.033,
+    "maxDD": 45.55,
+    "maxLossRun": 11,
+    "t": 0.56
+   },
+   "holm_p": 1.0
+  },
+  {
+   "cfg": "H1|choch|session|thirds",
+   "dev": {
+    "n": 71,
+    "rate": 54.9,
+    "total": 5.16,
+    "exp": 0.0727,
+    "pf": 1.159,
+    "maxDD": 4.53,
+    "maxLossRun": 3,
+    "t": 0.54
+   },
+   "holm_p": 1.0
+  },
+  {
+   "cfg": "M15|mtf|session|thirds",
+   "dev": {
+    "n": 1240,
+    "rate": 53.7,
+    "total": 19.73,
+    "exp": 0.0159,
+    "pf": 1.033,
+    "maxDD": 28.91,
+    "maxLossRun": 12,
+    "t": 0.5
+   },
+   "holm_p": 1.0
+  },
+  {
+   "cfg": "H1|choch|none|trail",
+   "dev": {
+    "n": 104,
+    "rate": 53.8,
+    "total": 5.42,
+    "exp": 0.0521,
+    "pf": 1.111,
+    "maxDD": 8.64,
+    "maxLossRun": 6,
+    "t": 0.5
+   },
+   "holm_p": 1.0
+  },
+  {
+   "cfg": "H1|supply_demand|session|thirds",
+   "dev": {
+    "n": 124,
+    "rate": 51.6,
+    "total": 4.04,
+    "exp": 0.0326,
+    "pf": 1.066,
+    "maxDD": 13.56,
+    "maxLossRun": 5,
+    "t": 0.32
+   },
+   "holm_p": 1.0
+  },
+  {
+   "cfg": "H1|supply_demand|none|trail",
+   "dev": {
+    "n": 201,
+    "rate": 52.2,
+    "total": 4.81,
+    "exp": 0.024,
+    "pf": 1.049,
+    "maxDD": 13.71,
+    "maxLossRun": 5,
+    "t": 0.31
+   },
+   "holm_p": 1.0
+  }
+ ],
+ "reality_check": {
+  "best": "H1|choch|none|thirds",
+  "best_stat": 1.6,
+  "p": 0.853
+ },
+ "walk_forward": [
+  {
+   "train": [
+    "2024-01-01",
+    "2025-01-01"
+   ],
+   "pick": "H1|choch|none|thirds",
+   "train_m": {
+    "n": 51,
+    "rate": 58.8,
+    "total": 11.8,
+    "exp": 0.2313,
+    "pf": 1.551,
+    "maxDD": 3.53,
+    "maxLossRun": 3,
+    "t": 1.36
+   },
+   "test_m": {
+    "n": 19,
+    "rate": 57.9,
+    "total": 6.46,
+    "exp": 0.3397,
+    "pf": 1.784,
+    "maxDD": 3.19,
+    "maxLossRun": 3,
+    "t": 1.11
+   }
+  },
+  {
+   "train": [
+    "2024-07-01",
+    "2025-07-01"
+   ],
+   "pick": "H1|choch|none|thirds",
+   "train_m": {
+    "n": 44,
+    "rate": 59.1,
+    "total": 16.21,
+    "exp": 0.3683,
+    "pf": 1.881,
+    "maxDD": 3.19,
+    "maxLossRun": 3,
+    "t": 1.87
+   },
+   "test_m": {
+    "n": 26,
+    "rate": 53.8,
+    "total": 0.63,
+    "exp": 0.0243,
+    "pf": 1.052,
+    "maxDD": 8.17,
+    "maxLossRun": 6,
+    "t": 0.11
+   }
+  }
+ ],
+ "walk_forward_combined": {
+  "n": 45,
+  "rate": 55.6,
+  "total": 7.09,
+  "exp": 0.1575,
+  "pf": 1.348,
+  "maxDD": 8.17,
+  "maxLossRun": 6,
+  "t": 0.87
+ },
+ "holdout_2026": {
+  "selected": "H1|choch|none|thirds",
+  "metrics": {
+   "n": 39,
+   "rate": 46.2,
+   "total": -7.09,
+   "exp": -0.1817,
+   "pf": 0.666,
+   "maxDD": 10.69,
+   "maxLossRun": 4,
+   "t": -1.12
+  },
+  "monte_carlo": {
+   "p_mean_le0": 0.866,
+   "ci95": [
+    -0.477,
+    0.135
+   ],
+   "dd95": 13.6
+  },
+  "top5": [
+   {
+    "cfg": "H1|choch|none|thirds",
+    "m": {
+     "n": 39,
+     "rate": 46.2,
+     "total": -7.09,
+     "exp": -0.1817,
+     "pf": 0.666,
+     "maxDD": 10.69,
+     "maxLossRun": 4,
+     "t": -1.12
+    }
+   },
+   {
+    "cfg": "H1|supply_demand|none|thirds",
+    "m": {
+     "n": 89,
+     "rate": 50.6,
+     "total": 3.52,
+     "exp": 0.0396,
+     "pf": 1.079,
+     "maxDD": 6.78,
+     "maxLossRun": 6,
+     "t": 0.32
+    }
+   },
+   {
+    "cfg": "H1|bos|none|thirds",
+    "m": {
+     "n": 56,
+     "rate": 46.4,
+     "total": -3.69,
+     "exp": -0.066,
+     "pf": 0.878,
+     "maxDD": 15.17,
+     "maxLossRun": 6,
+     "t": -0.43
+    }
+   },
+   {
+    "cfg": "H1|fvg_ob|none|trail",
+    "m": {
+     "n": 148,
+     "rate": 53.4,
+     "total": 13.52,
+     "exp": 0.0914,
+     "pf": 1.191,
+     "maxDD": 8.9,
+     "maxLossRun": 8,
+     "t": 0.97
+    }
+   },
+   {
+    "cfg": "M15|mtf|none|thirds",
+    "m": {
+     "n": 766,
+     "rate": 51.3,
+     "total": 24.53,
+     "exp": 0.032,
+     "pf": 1.064,
+     "maxDD": 26.11,
+     "maxLossRun": 8,
+     "t": 0.76
+    }
+   }
+  ]
+ },
+ "by_family_dev": {
+  "bos": {
+   "n": 2812,
+   "rate": 48.1,
+   "total": -279.94,
+   "exp": -0.0996,
+   "pf": 0.814,
+   "maxDD": 293.18,
+   "maxLossRun": 12,
+   "t": -4.96
+  },
+  "break_retest": {
+   "n": 10903,
+   "rate": 49.1,
+   "total": -945.5,
+   "exp": -0.0867,
+   "pf": 0.837,
+   "maxDD": 958.39,
+   "maxLossRun": 10,
+   "t": -8.23
+  },
+  "choch": {
+   "n": 2496,
+   "rate": 47.8,
+   "total": -208.1,
+   "exp": -0.0834,
+   "pf": 0.845,
+   "maxDD": 233.19,
+   "maxLossRun": 8,
+   "t": -3.81
+  },
+  "fvg_ob": {
+   "n": 7330,
+   "rate": 49.0,
+   "total": -426.53,
+   "exp": -0.0582,
+   "pf": 0.89,
+   "maxDD": 452.0,
+   "maxLossRun": 15,
+   "t": -4.5
+  },
+  "mtf": {
+   "n": 11668,
+   "rate": 52.6,
+   "total": 4.35,
+   "exp": 0.0004,
+   "pf": 1.001,
+   "maxDD": 58.48,
+   "maxLossRun": 14,
+   "t": 0.04
+  },
+  "supply_demand": {
+   "n": 4229,
+   "rate": 50.1,
+   "total": -167.29,
+   "exp": -0.0396,
+   "pf": 0.923,
+   "maxDD": 187.03,
+   "maxLossRun": 8,
+   "t": -2.35
+  },
+  "sweep": {
+   "n": 9580,
+   "rate": 46.1,
+   "total": -1388.72,
+   "exp": -0.145,
+   "pf": 0.741,
+   "maxDD": 1395.07,
+   "maxLossRun": 11,
+   "t": -13.07
+  }
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "trend": {
+  "original": {
+   "n": 76,
+   "rate": 56.6,
+   "total": 5.9,
+   "exp": 0.0776,
+   "pf": 1.178,
+   "maxDD": 7.42,
+   "maxLossRun": 4,
+   "t": 0.62,
+   "maxdd": 7.42
+  },
+  "chronos_sl": {
+   "n": 67,
+   "rate": 53.7,
+   "total": 4.06,
+   "exp": 0.0607,
+   "pf": 1.13,
+   "maxDD": 6.71,
+   "maxLossRun": 3,
+   "t": 0.43,
+   "maxdd": 6.71
+  },
+  "control_atr_k": 2.928,
+  "control_fixed_atr_sl": {
+   "n": 70,
+   "rate": 52.9,
+   "total": 3.06,
+   "exp": 0.0437,
+   "pf": 1.092,
+   "maxDD": 8.73,
+   "maxLossRun": 4,
+   "t": 0.32,
+   "maxdd": 8.73
+  },
+  "share_widened": 0.708,
+  "median_risk_ratio": 1.176
+ },
+ "intraday": {
+  "original": {
+   "n": 317,
+   "rate": 49.5,
+   "total": -0.85,
+   "exp": -0.0027,
+   "pf": 0.995,
+   "maxDD": 24.29,
+   "maxLossRun": 12,
+   "t": -0.04,
+   "maxdd": 24.29
+  },
+  "chronos_sl": {
+   "n": 215,
+   "rate": 48.4,
+   "total": 0.19,
+   "exp": 0.0009,
+   "pf": 1.002,
+   "maxDD": 11.07,
+   "maxLossRun": 7,
+   "t": 0.01,
+   "maxdd": 11.07
+  },
+  "control_atr_k": 3.958,
+  "control_fixed_atr_sl": {
+   "n": 215,
+   "rate": 51.2,
+   "total": 14.54,
+   "exp": 0.0676,
+   "pf": 1.135,
+   "maxDD": 14.72,
+   "maxLossRun": 7,
+   "t": 0.82,
+   "maxdd": 14.72
+  },
+  "share_widened": 0.94,
+  "median_risk_ratio": 1.564
+ },
+ "precision": {
+  "original": {
+   "n": 57,
+   "rate": 57.9,
+   "total": 10.37,
+   "exp": 0.1818,
+   "pf": 1.429,
+   "maxDD": 5.38,
+   "maxLossRun": 3,
+   "t": 1.15,
+   "maxdd": 5.38
+  },
+  "chronos_sl": {
+   "n": 56,
+   "rate": 50.0,
+   "total": 2.06,
+   "exp": 0.0368,
+   "pf": 1.073,
+   "maxDD": 5.89,
+   "maxLossRun": 3,
+   "t": 0.23,
+   "maxdd": 5.89
+  },
+  "control_atr_k": 4.255,
+  "control_fixed_atr_sl": {
+   "n": 55,
+   "rate": 54.5,
+   "total": 7.4,
+   "exp": 0.1345,
+   "pf": 1.294,
+   "maxDD": 5.36,
+   "maxLossRun": 3,
+   "t": 0.83,
+   "maxdd": 5.36
+  },
+  "share_widened": 0.267,
+  "median_risk_ratio": 1.0
+ }
+}

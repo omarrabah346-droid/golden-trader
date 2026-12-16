@@ -1,0 +1,106 @@
+{
+ "which": "old",
+ "scenario": "historical",
+ "runs": 1726,
+ "runsWithErrors": 0,
+ "tdCalls": 1225,
+ "telegram": 13,
+ "telegramByKind": {
+  "summary": 6,
+  "new": 4,
+  "tp": 2,
+  "close": 1
+ },
+ "rejections": {
+  "أكو توصية فعّالة بنفس الاتجاه على نفس الزوج": 7
+ },
+ "signals": 11,
+ "published": 4,
+ "perSym": {
+  "BTC/USD": {
+   "published": 1,
+   "recorded": {
+    "n": 1,
+    "win": 1,
+    "loss": 0,
+    "rate": 100,
+    "total": 1.981,
+    "exp": 1.981,
+    "pf": null,
+    "avgW": 1.981,
+    "avgL": null,
+    "maxDD": 0,
+    "maxLossRun": 0
+   },
+   "truth": {
+    "n": 1,
+    "win": 1,
+    "loss": 0,
+    "rate": 100,
+    "total": 1.047,
+    "exp": 1.047,
+    "pf": null,
+    "avgW": 1.047,
+    "avgL": null,
+    "maxDD": 0,
+    "maxLossRun": 0
+   }
+  },
+  "XAU/USD": {
+   "published": 3,
+   "recorded": {
+    "n": 1,
+    "win": 1,
+    "loss": 0,
+    "rate": 100,
+    "total": 4.411,
+    "exp": 4.411,
+    "pf": null,
+    "avgW": 4.411,
+    "avgL": null,
+    "maxDD": 0,
+    "maxLossRun": 0
+   },
+   "truth": {
+    "n": 2,
+    "win": 2,
+    "loss": 0,
+    "rate": 100,
+    "total": 6.074,
+    "exp": 3.037,
+    "pf": null,
+    "avgW": 3.037,
+    "avgL": null,
+    "maxDD": 0,
+    "maxLossRun": 0
+   }
+  }
+ },
+ "mismatches": [
+  [
+   "XAU/USD|M5|1797211800",
+   "open",
+   "مفتوحة",
+   "win",
+   3.616
+  ]
+ ],
+ "dups": [
+  [
+   "XAU/USD|M5|1797202200",
+   "win",
+   "undefined",
+   "XAU/USD|M5|1797205200"
+  ]
+ ],
+ "editsAfterPublish": 2,
+ "publishedSignalsEdited": 2,
+ "statusFlipsToPending": 0,
+ "publishedFromFormingCandle": 3,
+ "frozenButActuallyClosed": 1,
+ "openCountedAsWin": 1,
+ "duplicatesPublished": 1,
+ "recordVsTruthMismatch": 1,
+ "editBlocked": 0,
+ "ms": 70878
+}

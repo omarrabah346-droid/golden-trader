@@ -1,0 +1,1 @@
+{"model": "kronos_small", "n": 195, "load_sec": 2.33, "sec_per_signal_median": 5.495, "peak_rss_mb": 977, "threads": 2, "device": "cpu (2 vCPU, no GPU)"}

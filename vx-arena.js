@@ -39,7 +39,7 @@
     try { var n = await rpc("arena_now"); S.skew = new Date(n).getTime() - Date.now(); } catch (e) { }
     S.sb.auth.onAuthStateChange(function (ev, session) { var id = session && session.user ? session.user.id : null; if ((ev === "SIGNED_OUT" || ev === "SIGNED_IN") && id !== (S.user && S.user.id)) location.reload(); });
     header(); window.addEventListener("hashchange", route); route();
-    if (S.user) { bell(); setInterval(bell, 30000); }
+    if (S.user) { bell(); setInterval(function () { if (!document.hidden) bell(); }, 30000); }
   }
 
   function header() {

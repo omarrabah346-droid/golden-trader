@@ -1,6 +1,19 @@
 
 (function(){
 "use strict";
+/* صور المسابقات كانت تنرفع PNG بحجم 2MB وتنعرض بارتفاع 300px: هذا سبب تجاوز Cached Egress بـ Supabase (نوفمبر 2026).
+   قبل الرفع: تصغير لعرض 1600px كحد أقصى وتحويل لـ WebP (يحافظ على الشفافية). إذا ما صار أصغر نرفع الأصل كما هو. */
+async function vxShrink(file,maxW=1600,q=.82){
+  try{
+    if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size<350*1024||typeof createImageBitmap!=="function")return file;
+    const bmp=await createImageBitmap(file),k=Math.min(1,maxW/bmp.width),c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();
+    let b=await new Promise(r=>c.toBlob(r,"image/webp",q));
+    for(const q2 of[.7,.6,.5]){if(!b||b.size<=400*1024)break;b=await new Promise(r=>c.toBlob(r,"image/webp",q2))}   // سقف 400KB للصورة
+    return b&&b.type==="image/webp"&&b.size<file.size?new File([b],"image.webp",{type:"image/webp"}):file;
+  }catch(e){return file}
+}
 /* ================= config ================= */
 const SYMS=[
   {s:"XAU/USD",n:"الذهب",pip:.1,dec:2,lot:100,p:4088,vol:.0022,q:"usd"},
@@ -585,6 +598,16 @@ async function load(){
 
 /* ================= today's trades tracking ================= */
 function trackPlan(cs,i,p){
+  // نفس قواعد المحرك بالسيرفر (engine-core/vx-signal-core.mjs): ثلث عند كل هدف، الوقف للدخول بعد الهدف 1، الوقف قبل الهدف بنفس الشمعة، بعد السبريد
+  const C=window.VXCore;
+  if(C&&cs[i]){
+    const tfS=cs.length>1?Math.min(...cs.slice(-5).map((c,k,a)=>k?c.time-a[k-1].time:Infinity)):3600;
+    const pip=S.sym?.pip||1,spread=(typeof SPR!=="undefined"&&S.sym&&SPR[S.sym.s]?SPR[S.sym.s]*pip:0);
+    const plan={side:p.d>0?"buy":"sell",order_type:p.type,entry:p.entry,sl:p.sl,tp1:p.tps[0].p,tp2:p.tps[1].p,tp3:p.tps[2].p,sig_time:cs[i].time,tfSec:tfS};
+    const t=C.track(plan,cs,{spread}),cl=C.classify(t);
+    const st=t.state==="closed"?(t.reason==="tp3"?"tp3":t.reason==="be"?"tp"+t.best+"_be":"sl"):t.state==="open"&&t.best?"tp"+t.best+"_open":t.state;
+    return{st,entry:t.fillPx??p.entry,best:t.best,fill:t.fillTime,endT:t.exitTime,core:t,cl,risk:Math.abs(p.entry-p.sl)};
+  }
   const d=p.d,n=cs.length;let st="pending",fill=null,entry=p.entry,best=0,endT=null;
   if(p.type==="market"){if(i+1>=n)return{st:"open",entry,best:0,fill:null,endT:null};fill=i+1;entry=cs[i+1].open;st="open"}
   for(let j=i+1;j<n;j++){
@@ -598,13 +621,16 @@ function trackPlan(cs,i,p){
   return{st,entry,best,fill,endT};
 }
 function stInfo(g){
-  const t=g.tr,p=g.plan,pp=x=>Math.round(Math.abs(x)/g.sym.pip),tpP=t.best?pp(p.tps[t.best-1].p-t.entry):0;
+  const t=g.tr,p=g.plan,pp=x=>Math.round(Math.abs(x)/g.sym.pip);
+  if(t.cl){const k=t.cl.status,c=k==="win"?"buy":k==="loss"?"sell":k==="pending"||k==="open"?"acc":"";
+    return{k,l:t.cl.label,c,pips:t.core.r==null?null:Math.round(t.core.r*t.risk/g.sym.pip),r:t.core.r}}
+  const tpP=t.best?pp(p.tps[t.best-1].p-t.entry):0;
   if(t.st==="pending")return{k:"pending",l:"بانتظار التفعيل",c:"acc",pips:null};
   if(t.st==="expired")return{k:"expired",l:"انتهت بدون تفعيل",c:"",pips:null};
   if(t.st==="sl")return{k:"loss",l:"ضربت الوقف",c:"sell",pips:-pp(t.entry-p.sl)};
   if(t.st==="tp3")return{k:"win",l:"الهدف 3 ✓",c:"buy",pips:tpP};
   if(t.st.endsWith("_sl"))return{k:"win",l:`الهدف ${t.best} ✓ ثم الوقف`,c:"buy",pips:tpP};
-  if(t.best)return{k:"win",l:`الهدف ${t.best} ✓ مفتوحة`,c:"buy",pips:tpP};
+  if(t.best)return{k:"open",l:`الهدف ${t.best} ✓ مفتوحة`,c:"acc",pips:null};
   return{k:"open",l:"مفتوحة",c:"acc",pips:null};
 }
 function scanSym(sym,cs,tf){
@@ -614,13 +640,15 @@ function scanSym(sym,cs,tf){
     const back=Math.max(0,e-Math.round(86400/TFS[tf].s));
     const row={px:cs[e].close,chg:(cs[e].close/cs[back].close-1)*100,d:0,pct:0};
     if(A){row.d=decide(A,0);row.pct=pctOf(A.total);if(row.d)row.plan=planFor(A,row.d)}
-    const ds=dayStart(),first=cs.findIndex(c=>c.time>=ds),sigs=[];
+    const ds=dayStart(),sigs=[];
+    // الإشارات على الشموع المكتملة بس (مثل المحرك بالسيرفر)، والشمعة الحالية للعرض الحي فقط
+    const nc=window.VXCore?window.VXCore.closedOnly(cs,TFS[tf].s,Date.now()/1000).length:n,first=cs.findIndex(c=>c.time>=ds);
     if(first>=0){let prev=0,until=-1;
-      for(let i=Math.max(220,first-30);i<n;i++){
+      for(let i=Math.max(220,first-30);i<nc;i++){
         const a=analyze(cs,I,i,tf);if(!a){prev=0;continue}
         const d=decide(a,0);
         if(d&&d!==prev&&cs[i].time>=ds&&cs[i].time>until){
-          const p=planFor(a,d),tr=trackPlan(cs,i,p);
+          const p=planFor(a,d),tr=trackPlan(cs.slice(0,nc),i,p);
           until=tr.endT!=null?tr.endT:tr.st==="expired"?cs[Math.min(n-1,i+13)].time:Infinity;
           sigs.push({id:`${sym.s}|${tf}|${cs[i].time}`,sym,tf,time:cs[i].time,d,plan:p,tr,pct:pctOf(a.total),A:a,age:cs[e].time-cs[i].time});
         }
@@ -681,15 +709,16 @@ function updText(g,info){
 }
 function todayAll(){return Object.values(SC.day).flatMap(x=>x.sigs).sort((a,b)=>b.time-a.time)}
 function tally(list){
-  const r={win:0,loss:0,open:0,pending:0,pips:0};
-  list.forEach(g=>{const i=stInfo(g);if(i.k in r)r[i.k]++;if(i.pips!=null)r.pips+=i.pips});
+  const r={win:0,loss:0,open:0,pending:0,pips:0,R:0,nR:0};
+  list.forEach(g=>{const i=stInfo(g);if(i.k in r)r[i.k]++;if(i.pips!=null)r.pips+=i.pips;if(i.r!=null){r.R+=i.r;r.nR++}});
+  r.Rtxt=r.nR?(r.R>0?"+":"")+r.R.toFixed(2)+"R":"—";
   r.rate=r.win+r.loss?Math.round(r.win/(r.win+r.loss)*100):null;return r;
 }
 function sumText(){
   const list=todayAll(),t=tally(list),day=new Date().toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"});
   const L=[BRAND,SEP,`${RLM}📅 <b>ملخص اليوم</b> · ${day} · ${S.tf}`,SEP,"",
     `${RLM}✅ صفقات رابحة:  <b>${t.win}</b>`,`${RLM}❌ صفقات خاسرة:  <b>${t.loss}</b>`,`${RLM}⏳ مفتوحة: <b>${t.open}</b> · بانتظار التفعيل: <b>${t.pending}</b>`,"",
-    `${RLM}🎯 نسبة النجاح:  <b>${t.rate==null?"—":t.rate+"%"}</b>`,`${RLM}💰 صافي اليوم:  <b>${t.pips>0?"+":""}${t.pips} نقطة</b>`];
+    `${RLM}🎯 نسبة النجاح:  <b>${t.rate==null?"—":t.rate+"%"}</b>`,`${RLM}💰 صافي اليوم:  <b>${t.Rtxt}</b> (بوحدة المخاطرة، بعد السبريد)`];
   const rows=[];
   list.slice().reverse().forEach(g=>{const i=stInfo(g);if(i.k==="expired")return;
     rows.push(`${RLM}${i.k==="win"?"✅":i.k==="loss"?"❌":"⏳"} ${hm(g.time)} · <b>${g.sym.s}</b> ${g.d>0?"شراء":"بيع"} · ${esc(i.l)}${i.pips!=null?` (<b>${i.pips>0?"+":""}${i.pips}</b>)`:""}`)});
@@ -749,7 +778,7 @@ function renderToday(){
   const list=todayAll(),t=tally(list);
   $("todayTf").textContent=`${S.tf} · ${SC.syms.length} أزواج`;
   $("tWin").textContent=t.win;$("tLoss").textContent=t.loss;
-  $("tKv").innerHTML=[["مفتوحة",t.open+(t.pending?` · ${t.pending} معلّقة`:"")],["نسبة النجاح",t.rate==null?"—":t.rate+"%"],["الصافي",`${t.pips>0?"+":""}${t.pips} نقطة`]]
+  $("tKv").innerHTML=[["مفتوحة",t.open+(t.pending?` · ${t.pending} معلّقة`:"")],["نسبة النجاح",t.rate==null?"—":t.rate+"%"],["الصافي",t.Rtxt]]
     .map(([a,b])=>`<div><div class="label">${a}</div><div class="v">${b}</div></div>`).join("");
   $("todayTbl").innerHTML=list.map(g=>{const i=stInfo(g),f=v=>fx(v,g.sym.dec);
     return`<tr><td class="num">${hm(g.time)}</td><td><b>${g.sym.n}</b> <span class="label num">${g.sym.s}</span></td><td>${chipOf(g.d)}</td><td class="num">${g.pct}%</td>
@@ -898,7 +927,7 @@ function mkV4Supa(sb,chk,meId){const R=(f,a)=>sb.rpc(f,a).then(chk);return{
   aRef:()=>R("admin_ref_monitor"),aGrowth:()=>R("admin_growth"),aPoints:(uid,d,nt)=>R("admin_points",{uid,d,nt}),
   aFindUser:async em=>chk(await sb.from("profiles").select("id,full_name,email").ilike("email",em).maybeSingle()),
   aSessions:async()=>chk(await sb.from("live_sessions").select("*").order("starts_at",{ascending:false}).limit(40)),aSessionSet:async(id,row)=>chk(await sb.from("live_sessions").update(row).eq("id",id)),
-  uploadMedia:async file=>{const ext=(file.type.split("/")[1]||"jpg").replace("jpeg","jpg"),path=`comp/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;chk(await sb.storage.from("media").upload(path,file,{contentType:file.type,cacheControl:"31536000"}));return sb.storage.from("media").getPublicUrl(path).data.publicUrl}
+  uploadMedia:async file=>{file=await vxShrink(file);const ext=(file.type.split("/")[1]||"jpg").replace("jpeg","jpg"),path=`comp/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;chk(await sb.storage.from("media").upload(path,file,{contentType:file.type,cacheControl:"31536000"}));return sb.storage.from("media").getPublicUrl(path).data.publicUrl}
 }}
 
 /* النسخة التجريبية المحلية (للعرض والاختبار بدون سيرفر) */
@@ -1084,7 +1113,7 @@ function supaBackend(){
     async candles(sym,tf){const{data,error}=await sb.from("market_cache").select("data,updated_at").eq("sym",sym).eq("tf",tf).maybeSingle();if(error)return null;return data},
     async mailTest(){return chk(await sb.rpc("admin_mail_test"))},
     async mailStatus(){return chk(await sb.rpc("admin_mail_status"))},
-    async signals(days){const C="id,sym,tf,side,sig_time,pct,entry,sl,tp1,tp2,tp3,dec,status,status_label,pips,best";{const r=await sb.from("signals").select(C+",qscore,qparts").eq("tg_sent",1).gte("sig_time",new Date(Date.now()-days*864e5).toISOString()).order("sig_time",{ascending:false}).limit(2000);if(!r.error)return r.data}return chk(await sb.from("signals").select(C).eq("tg_sent",1).gte("sig_time",new Date(Date.now()-days*864e5).toISOString()).order("sig_time",{ascending:false}).limit(2000))},
+    async signals(days){const C="id,sym,tf,side,sig_time,pct,entry,sl,tp1,tp2,tp3,dec,status,status_label,pips,best";for(const X of[",qscore,qparts,r_net,mgmt,track_tf,track_ver,published_at",",qscore,qparts"]){const r=await sb.from("signals").select(C+X).eq("tg_sent",1).gte("sig_time",new Date(Date.now()-days*864e5).toISOString()).order("sig_time",{ascending:false}).limit(2000);if(!r.error)return r.data}return chk(await sb.from("signals").select(C).eq("tg_sent",1).gte("sig_time",new Date(Date.now()-days*864e5).toISOString()).order("sig_time",{ascending:false}).limit(2000))},
     async allInfo(){const r=chk(await sb.from("site_info").select("key,value"));const o={};(r||[]).forEach(x=>o[x.key]=x.value);return o},
     async coursesFull(){return chk(await sb.from("courses").select("id,title,icon,price,sort").order("sort"))},
     async setCourse(id,f){chk(await sb.from("courses").update(f).eq("id",id))},
@@ -1742,9 +1771,9 @@ const IC3={"cap": "<svg class=\"ic3\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"
 async function dashTop(){const st=$("dStats");if(!st||$("terminalView").hidden||$("dStats").hidden)return;
   const nm=(ME.profile&&ME.profile.full_name||"").trim().split(/\s+/)[0];$("dHi").textContent="👋 هلا "+(nm||"بيك");
   let rows=[];try{rows=await DB.signals(30)||[]}catch(e){}
-  const t=rcStats(rows.filter(r=>r.status!=="expired")),last=rows[0];let certs=0;try{certs=await DB.myCertCount()}catch(e){}
+  const t=rcStats(rows.map(vxRecordRow).filter(r=>r.status!=="expired")),last=rows[0];let certs=0;try{certs=await DB.myCertCount()}catch(e){}
   const sg=v=>(v>0?"+":"")+v,ar=s=>({"XAU/USD":"الذهب","XAG/USD":"الفضة","BTC/USD":"البيتكوين"}[s]||s);
-  st.innerHTML=[[IC3.trophy,t.rate==null?"—":t.rate+"%","نسبة النجاح (30 يوم)","record"],[IC3.bars,sg(t.pips),"صافي النقاط (30 يوم)","record"],[IC3.candles,t.open,"صفقات مفتوحة الآن","trades"],[IC3.medal,certs,"شهاداتك","index.html#certs"]]
+  st.innerHTML=[[IC3.trophy,t.rate==null?"—":t.rate+"%","نسبة النجاح (30 يوم)","record"],[IC3.bars,t.closed?rcR(t.R):"—","صافي النتيجة R (30 يوم)","record"],[IC3.candles,t.open,"صفقات مفتوحة الآن","trades"],[IC3.medal,certs,"شهاداتك","index.html#certs"]]
     .map(([ic,b,l,h])=>`<a href="${h.includes(".")?h:"#"+h}"${h.includes(".")?"":` data-go="${h}"`}>${ic}<span><b><bdi dir="ltr">${esc(String(b))}</bdi></b><span>${l}</span></span></a>`).join("");
   let sub=[];if(last){const age=(Date.now()-new Date(last.sig_time))/36e5;if(age<24)sub.push(`آخر توصية: <b>${last.side==="buy"?"شراء":"بيع"} ${esc(ar(last.sym))}</b> ${age<1?"قبل شوية":"قبل "+Math.round(age)+" ساعة"}`)}
   try{await calLoad(false);const n=CAL.ev.find(x=>x.impact==="High"&&new Date(x.at)>Date.now());if(n)sub.push(`خبر قوي بعد <b>${untilTxt(new Date(n.at)-Date.now())}</b>`)}catch(e){}
@@ -1761,33 +1790,59 @@ async function loadRecord(force){
   const cta=$("rcCta");cta.hidden=!ME.locked;if(ME.locked)cta.innerHTML=`<span>هذي التوصيات توصل لأعضاء القناة أول بأول. انضم للبروكر من رابطنا حتى تتفعّل عندك المنصة والقناة.</span><a class="btn primary" href="${esc(CONFIG.BROKER_LINK)}" target="_blank" rel="noopener" style="text-decoration:none">افتح حسابك مع INFINOX</a>`;
   renderRecord();
 }
-function rcStats(list){const t={n:list.length,win:0,loss:0,open:0,pips:0};
-  list.forEach(r=>{if(r.status==="win")t.win++;else if(r.status==="loss")t.loss++;else if(r.status==="open"||r.status==="pending")t.open++;if(r.pips!=null&&(r.status==="win"||r.status==="loss"))t.pips+=r.pips});
-  t.rate=t.win+t.loss?Math.round(t.win/(t.win+t.loss)*100):null;return t}
+/* سجل الأداء: النتيجة بوحدة R (المخاطرة). «حقيقي» = حسبها المحرك (r_net، track_ver يبدي بـ engine-) وهي حيّة على فريمها: ثلث عند كل هدف، الوقف للدخول بعد الهدف 1، بعد السبريد.
+   المعاد بناؤها تاريخياً أو على فريم بديل = «تقديري» حتى لو بيها r_net.
+   «تقديري» = سجل قديم ما بيه r_net: الخسارة −1R والربح بأعلى هدف تحقق، ناقص السبريد التقديري. المفتوحة والمعلّقة ما تنحسب. */
+const RC_GROUPS={gold:"الذهب",btc:"البيتكوين",fx:"العملات"};
+const rcGroup=s=>/^XA[UG]\//.test(s)?"gold":/^(BTC|ETH)\//.test(s)?"btc":"fx";
+function vxRecordRow(r){
+  const label=String(r.status_label||"");
+  if(r.status==="pending"||r.status==="open"||/مفتوح|بانتظار التفعيل|\b(open|pending)\b/i.test(label)){
+    return {...r,status:r.status==="pending"?"pending":"open",pips:null,R:null,rk:""};
+  }
+  const p=typeof r.pips==="number"?r.pips:typeof r.pips==="string"&&r.pips.trim()?Number(r.pips):NaN;
+  const o={...r,pips:Number.isFinite(p)?p:null,R:null,rk:""},rn=r.r_net==null||r.r_net===""?NaN:Number(r.r_net);
+  /* «حقيقي» بس إذا المحرك الجديد نشرها (published_at) وتابعها وهي حيّة على فريمها نفسه. المعاد بناؤها (متابع signal_track / إعادة تقييم) أو المحسوبة على فريم بديل = «تقديري» */
+  if(Number.isFinite(rn)){o.R=rn;o.rk=/^engine-/.test(String(r.track_ver||""))&&r.track_tf===r.tf&&!!r.published_at?"real":"est";return o}
+  const risk=Math.abs(+r.entry-+r.sl),sym=SYMS.find(x=>x.s===r.sym),cost=risk&&sym&&SPR[r.sym]?SPR[r.sym]*sym.pip/risk:0;
+  if(r.status==="loss"&&risk){o.R=-1-cost;o.rk="est"}
+  else if(r.status==="win"&&risk){const k=Math.min(3,Math.max(1,+r.best||1)),tp=+[r.tp1,r.tp2,r.tp3][k-1];if(Number.isFinite(tp)){o.R=Math.abs(tp-+r.entry)/risk-cost;o.rk="est"}}
+  return o;
+}
+const rcR=v=>v==null||!isFinite(v)?"—":(v>0?"+":"")+v.toFixed(2)+"R";
+function rcStats(list){const t={n:list.length,win:0,loss:0,be:0,open:0,pips:0,R:0,closed:0,real:0,est:0,gw:0,gl:0,dd:0};let c=0,pk=0;
+  list.forEach(r=>{if(r.status==="win")t.win++;else if(r.status==="loss")t.loss++;else if(r.status==="breakeven")t.be++;else if(r.status==="open"||r.status==="pending")t.open++;
+    if(r.pips!=null&&(r.status==="win"||r.status==="loss"||r.status==="breakeven"))t.pips+=r.pips;
+    if(r.R!=null){t.closed++;t.R+=r.R;r.rk==="real"?t.real++:t.est++;if(r.R>0)t.gw+=r.R;else t.gl-=r.R}});
+  list.filter(r=>r.R!=null).slice().sort((a,b)=>a.sig_time<b.sig_time?-1:1).forEach(r=>{c+=r.R;pk=Math.max(pk,c);t.dd=Math.max(t.dd,pk-c)});
+  t.rate=t.win+t.loss+t.be?Math.round(t.win/(t.win+t.loss+t.be)*100):null;t.exp=t.closed?t.R/t.closed:null;t.pf=t.gl?t.gw/t.gl:t.closed?Infinity:null;return t}
 function renderRecord(){
   const since=RC.d?Date.now()-RC.d*864e5:0;
-  const list=RC.rows.filter(r=>r.status!=="expired"&&new Date(r.sig_time)>=since&&(!RC.sym||r.sym===RC.sym));
-  const t=rcStats(list),sg=v=>(v>0?"+":"")+v;
-  $("rcK").innerHTML=[["نسبة النجاح",t.rate==null?"—":t.rate+"%",t.rate==null?"":t.rate>=50?"up":"down"],["صافي النقاط",sg(t.pips),t.pips>0?"up":t.pips<0?"down":""],
-    ["صفقات رابحة",t.win,"up"],["صفقات خاسرة",t.loss,"down"],["مفتوحة الآن",t.open,"gold"],["كل التوصيات",t.n,""]]
+  const list=RC.rows.map(vxRecordRow).filter(r=>r.status!=="expired"&&new Date(r.sig_time)>=since&&(!RC.sym||r.sym===RC.sym));
+  const t=rcStats(list),cls=v=>v>0?"up":v<0?"down":"";
+  $("rcK").innerHTML=[["نسبة النجاح",t.rate==null?"—":t.rate+"%",t.rate==null?"":t.rate>=50?"up":"down"],["صافي النتيجة",t.closed?rcR(t.R):"—",cls(t.R)],
+    ["متوسط الصفقة",t.exp==null?"—":rcR(t.exp),cls(t.exp)],["صفقات رابحة",t.win,"up"],["صفقات خاسرة",t.loss,"down"],["مفتوحة أو معلّقة",t.open,"gold"]]
     .map(([l,v,c])=>`<div class="kp"><span>${l}</span><b class="${c}">${v}</b></div>`).join("");
-  // منحنى النقاط التراكمي للصفقات المسكّرة
-  const closed=list.filter(r=>(r.status==="win"||r.status==="loss")&&r.pips!=null).sort((a,b)=>a.sig_time<b.sig_time?-1:1);
+  // منحنى النتيجة التراكمية بوحدة R (يصلح يجمع الأسواق لأن R ما إلها وحدة)
+  const closed=list.filter(r=>r.R!=null).sort((a,b)=>a.sig_time<b.sig_time?-1:1);
   if(closed.length<2)$("rcCurve").innerHTML=`<div class="rc-empty">${closed.length?"يحتاج صفقتين مسكّرات على الأقل حتى يطلع المنحنى.":"لسه ما أكو صفقات مسكّرة بهذي الفترة."}</div>`;
-  else{let c=0;const pts=[0,...closed.map(r=>c+=r.pips)],W=600,Hh=220,p=14,mn=Math.min(0,...pts),mx=Math.max(0,...pts),rg=mx-mn||1;
+  else{let c=0;const pts=[0,...closed.map(r=>c+=r.R)],W=600,Hh=220,p=14,mn=Math.min(0,...pts),mx=Math.max(0,...pts),rg=mx-mn||1;
     const X=i=>p+i*(W-2*p)/(pts.length-1),Y=v=>Hh-p-(v-mn)*(Hh-2*p)/rg,d=pts.map((v,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(""),end=pts.at(-1),col=end>=0?"var(--buy)":"var(--sell)";
-    $("rcCurve").innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="منحنى النقاط"><line x1="${p}" x2="${W-p}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-dasharray="4 4"/><path d="${d}L${X(pts.length-1)},${Y(0)}L${X(0)},${Y(0)}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><div class="label" style="font-size:12px;display:flex;justify-content:space-between"><span>${closed.length} صفقة مسكّرة</span><b class="${end>=0?"up":"down"}">${sg(end)} نقطة</b></div>`}
-  // حسب السوق
-  const by={};list.forEach(r=>(by[r.sym]=by[r.sym]||[]).push(r));
-  const bk=Object.keys(by).sort((a,b)=>by[b].length-by[a].length);
-  $("rcBy").innerHTML=bk.length?`<table class="rc-by"><thead><tr><th>السوق</th><th>توصيات</th><th>النجاح</th><th>نقاط</th></tr></thead><tbody>${bk.map(s=>{const x=rcStats(by[s]);return`<tr><td class="ltr"><b>${esc(s)}</b></td><td>${x.n}</td><td>${x.rate==null?"—":x.rate+"%"}</td><td class="${x.pips>0?"up":x.pips<0?"down":""}">${sg(x.pips)}</td></tr>`}).join("")}</tbody></table>`:`<div class="rc-empty">ما أكو توصيات بعد.</div>`;
+    $("rcCurve").innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="منحنى النتيجة بوحدة R"><line x1="${p}" x2="${W-p}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-dasharray="4 4"/><path d="${d}L${X(pts.length-1)},${Y(0)}L${X(0)},${Y(0)}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><div class="label" style="font-size:12px;display:flex;justify-content:space-between"><span>${closed.length} صفقة مسكّرة${t.est?` · منها ${t.est} تقديرية`:""}</span><b class="${end>=0?"up":"down"}">${rcR(end)}</b></div>`}
+  // حسب السوق: الذهب / البيتكوين / العملات، كل مجموعة بروحها (النقاط ما تنجمع بين مجموعات)
+  const by={};list.forEach(r=>(by[rcGroup(r.sym)]=by[rcGroup(r.sym)]||[]).push(r));
+  const bk=["gold","btc","fx"].filter(k=>by[k]);
+  $("rcBy").innerHTML=bk.length?`<table class="rc-by"><thead><tr><th>السوق</th><th>مسكّرة</th><th>النجاح</th><th>صافي R</th><th>نقاط</th></tr></thead><tbody>${bk.map(k=>{const x=rcStats(by[k]),syms=[...new Set(by[k].map(r=>r.sym))];
+      return`<tr><td><b style="font-family:inherit">${RC_GROUPS[k]}</b> <span class="label ltr">${esc(syms.join(" · "))}</span></td><td>${x.closed}${x.est?` <span class="label">(${x.est} تقديري)</span>`:""}</td><td>${x.rate==null?"—":x.rate+"%"}</td><td class="${cls(x.R)}">${x.closed?rcR(x.R):"—"}</td><td class="${cls(x.pips)}">${k==="fx"&&syms.length>1?"—":(x.pips>0?"+":"")+x.pips}</td></tr>`}).join("")}</tbody></table>
+      <p class="label" style="font-size:12px;margin:8px 0 0">R = النتيجة بوحدة المخاطرة (1R = مسافة الوقف). «حقيقي» محسوب بالخادم بعد السبريد بقاعدة ثابتة؛ «تقديري» سجل قديم بأعلى هدف ناقص سبريد تقديري.</p>`:`<div class="rc-empty">ما أكو توصيات بعد.</div>`;
   // الجدول
   const fd=(r,v)=>v==null?"—":fx(v,r.dec??5);
-  $("rcRows").innerHTML=list.length?list.map(r=>{const st=r.status,c=st==="win"?"up":st==="loss"?"down":"gold",ic=st==="win"?"✅":st==="loss"?"❌":"⏳";
+  $("rcRows").innerHTML=list.length?list.map(r=>{const st=r.status,c=st==="win"?"up":st==="loss"?"down":"gold",ic=st==="win"?"✅":st==="loss"?"❌":st==="breakeven"?"➖":"⏳";
     const tps=[r.tp1,r.tp2,r.tp3].map((v,k)=>`<span class="tp${(r.best||0)>k?" hit":""}">${(r.best||0)>k?"✓ ":""}${fd(r,v)}</span>`).join("");
+    const res=r.R==null?"—":`${r.rk==="est"?'<span class="label" title="تقديري">≈</span>':""}${rcR(r.R)}${r.pips!=null?` <span class="label">${r.pips>0?"+":""}${r.pips}</span>`:""}`;
     return`<tr><td>${new Date(r.sig_time).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td class="ltr"><b>${esc(r.sym)}</b> <span class="label">${esc(r.tf)}</span></td>
       <td>${r.side==="buy"?'<span class="chip buy">شراء</span>':'<span class="chip sell">بيع</span>'}</td><td>${fd(r,r.entry)}</td><td>${fd(r,r.sl)}</td><td>${tps}</td>
-      <td class="${c}">${ic} ${esc(r.status_label||st)}</td><td class="${r.pips>0?"up":r.pips<0?"down":""}"><b>${r.pips==null?"—":sg(r.pips)}</b></td></tr>`}).join("")
+      <td class="${c}">${ic} ${esc(r.status_label||st)}</td><td class="${cls(r.R)}"><b>${res}</b></td></tr>`}).join("")
     :`<tr><td colspan="8"><div class="rc-empty">ما انرسلت توصيات بهذي الفترة بعد. أول ما السيرفر يرسل توصية للقناة تطلع هنا.</div></td></tr>`;
   [...$("rcRows").querySelectorAll("tr")].forEach((tr,k)=>{if(list[k])tr.dataset.sig=list[k].id});
   try{V2.perf(list)}catch(e){console.warn(e)}
@@ -1822,7 +1877,7 @@ $("stfList").addEventListener("click",async e=>{const ed=e.target.closest("[data
   const dl=e.target.closest("[data-stfdel]");if(dl){if(!confirm("تشيل صلاحيات هذا المشرف؟ يرجع عضو عادي."))return;try{await DB.setStaff(dl.dataset.stfdel,[]);loadStaff()}catch(err){say("stfMsg",err.message)}}});
 
 /* ================= V2 PREMIUM ================= */
-const SPR={"XAU/USD":2.7,"EUR/USD":1.2,"GBP/USD":1.6,"USD/JPY":1.6,"XAG/USD":3,"AUD/USD":1.4,"USD/CAD":1.8,"USD/CHF":1.8,"GBP/JPY":2.8};
+const SPR={"XAU/USD":2.7,"BTC/USD":25,"ETH/USD":20,"EUR/USD":1.2,"GBP/USD":1.6,"USD/JPY":1.6,"XAG/USD":3,"AUD/USD":1.4,"USD/CAD":1.8,"USD/CHF":1.8,"GBP/JPY":2.8};
 const escA=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const V2={
   // --- إجماع المدارس ---
@@ -1839,20 +1894,18 @@ const V2={
     catch(e){o.innerHTML=`<div class="v2-warn">${esc(String(e.message||e).replace(/^AI_FREE_LIMIT:\s*/,""))}</div>`}},
   // --- مركز الأداء ---
   perf(list){const el=$("v2Perf");if(!el)return;
-    const cl=list.filter(r=>(r.status==="win"||r.status==="loss")&&r.pips!=null).sort((a,b)=>a.sig_time<b.sig_time?-1:1);
-    const gw=cl.filter(r=>r.pips>0).reduce((s,r)=>s+r.pips,0),gl=-cl.filter(r=>r.pips<0).reduce((s,r)=>s+r.pips,0);
-    let c=0,pk=0,dd=0;cl.forEach(r=>{c+=r.pips;pk=Math.max(pk,c);dd=Math.max(dd,pk-c)});
-    const rrs=list.map(r=>{const k=Math.abs(r.entry-r.sl);return k&&r.tp2!=null?Math.abs(r.tp2-r.entry)/k:null}).filter(x=>x&&isFinite(x));
-    const W=cl.filter(r=>r.pips>0),L=cl.filter(r=>r.pips<=0),avg=a=>a.length?Math.round(a.reduce((s,r)=>s+r.pips,0)/a.length):0;
+    const cl=list.filter(r=>r.R!=null).sort((a,b)=>a.sig_time<b.sig_time?-1:1),t=rcStats(cl);
+    const W=cl.filter(r=>r.R>0),L=cl.filter(r=>r.R<=0),avg=a=>a.length?a.reduce((s,r)=>s+r.R,0)/a.length:null;
+    let run=0,mxRun=0;cl.forEach(r=>{run=r.R<0?run+1:0;mxRun=Math.max(mxRun,run)});
     const per=k=>{const g={};cl.forEach(r=>{const d=new Date(r.sig_time);let key=d.toISOString().slice(0,10);if(k==="w"){const x=new Date(d);x.setUTCDate(x.getUTCDate()-x.getUTCDay());key=x.toISOString().slice(0,10)}if(k==="m")key=key.slice(0,7);(g[key]=g[key]||[]).push(r)});
-      return Object.keys(g).sort().reverse().slice(0,8).map(key=>{const a=g[key],w=a.filter(r=>r.pips>0).length,p=a.reduce((s,r)=>s+r.pips,0);return`<tr><td class="num">${key}</td><td class="num">${a.length}</td><td class="num">${Math.round(w/a.length*100)}%</td><td class="num ${p>0?"up":p<0?"down":""}">${p>0?"+":""}${p}</td></tr>`}).join("")};
+      return Object.keys(g).sort().reverse().slice(0,8).map(key=>{const a=g[key],w=a.filter(r=>r.R>0).length,p=a.reduce((s,r)=>s+r.R,0);return`<tr><td class="num">${key}</td><td class="num">${a.length}</td><td class="num">${Math.round(w/a.length*100)}%</td><td class="num ${p>0?"up":p<0?"down":""}">${rcR(p)}</td></tr>`}).join("")};
     V2.pk=V2.pk||"w";
     el.innerHTML=`<div class="v2-h"><h3>🏛 مركز الأداء</h3><div class="rc-per" id="v2PerK"><button type="button" data-k="d"${V2.pk==="d"?' class="on"':""}>يومي</button><button type="button" data-k="w"${V2.pk==="w"?' class="on"':""}>أسبوعي</button><button type="button" data-k="m"${V2.pk==="m"?' class="on"':""}>شهري</button></div></div>
-      <div class="v2-g">${[["معامل الربح (PF)",gl?(gw/gl).toFixed(2):cl.length?"∞":"—"],["أكبر تراجع",dd?"-"+dd+" نقطة":"0"],["متوسط العائد/المخاطرة",rrs.length?"1:"+(rrs.reduce((a,b)=>a+b,0)/rrs.length).toFixed(2):"—"],
-        ["صافي بعد السبريد (تقديري)",cl.length?(()=>{const n=cl.reduce((s,r)=>s+r.pips-(SPR[r.sym]||0),0);return(n>0?"+":"")+Math.round(n)+" نقطة"})():"—"],["متوسط الربح",W.length?"+"+avg(W):"—"],["متوسط الخسارة",L.length?avg(L):"—"],["حجم العينة",cl.length+" صفقة مسكّرة"]].map(([a,b])=>`<div class="v2-t"><span>${a}</span><b class="num">${b}</b></div>`).join("")}</div>
+      <div class="v2-g">${[["معامل الربح (PF)",t.pf==null?"—":isFinite(t.pf)?t.pf.toFixed(2):"∞"],["أكبر تراجع",t.dd?"-"+t.dd.toFixed(2)+"R":"0"],["متوسط الصفقة",t.exp==null?"—":rcR(t.exp)],
+        ["أطول سلسلة خسائر",cl.length?mxRun:"—"],["متوسط الربح",W.length?rcR(avg(W)):"—"],["متوسط الخسارة",L.length?rcR(avg(L)):"—"],["حجم العينة (مسكّرة)",String(cl.length)],["حقيقي / تقديري",`<bdi dir="rtl">${t.real} / ${t.est}</bdi>`]].map(([a,b])=>`<div class="v2-t"><span>${a}</span><b class="num">${b}</b></div>`).join("")}</div>
       ${cl.length<30?`<div class="v2-warn">⚠️ العينة صغيرة (${cl.length} صفقة). الأرقام تصير موثوقة أكثر بعد 30 صفقة مسكّرة على الأقل.</div>`:""}
-      ${cl.length?`<table class="v2-tbl" style="margin-top:12px"><thead><tr><th>الفترة</th><th>صفقات</th><th>النجاح</th><th>نقاط</th></tr></thead><tbody>${per(V2.pk)}</tbody></table>`:""}
-      <p class="v2-note">💸 كل الصفقات الخاسرة محسوبة. «صافي بعد السبريد» يطرح سبريد تقديري لكل صفقة (الذهب 2.7 نقطة، اليورو 1.2، الباوند 1.6، الين 1.6)، وما يشمل العمولة أو الانزلاق السعري.</p><p class="v2-note">📌 هذا الأداء الحقيقي (Live) للتوصيات اللي انرسلت فعلاً للقناة، مسجّل من السيرفر ومحفوظ بسجل تدقيق ما ينعدل. الاختبار الرجعي (Backtest) موجود بصفحة التحليل التفصيلي ومنفصل عنه. اضغط على أي توصية بالجدول حتى تشوف تفاصيلها وسجل تعديلاتها.</p>`;
+      ${cl.length?`<table class="v2-tbl" style="margin-top:12px"><thead><tr><th>الفترة</th><th>صفقات</th><th>النجاح</th><th>صافي R</th></tr></thead><tbody>${per(V2.pk)}</tbody></table>`:""}
+      <p class="v2-note">النتائج بوحدة المخاطرة R ومن سجل التوصيات، وليست أرباح حساب فعلي. «حقيقي»: الخادم يحسبها بقاعدة ثابتة (ثلث عند كل هدف، الوقف للدخول بعد الهدف 1) بعد السبريد. «تقديري»: سجل قديم بأعلى هدف ناقص سبريد تقديري، وقد يكون متفائلاً. ما تشمل العمولة والانزلاق. المفتوحة ما تنحسب.</p>`;
     $("v2PerK").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;V2.pk=b.dataset.k;V2.perf(list)}},
   // --- تفاصيل التوصية ---
   async sig(id){const r=(RC.rows||[]).find(x=>x.id===id)||(V2.last||[]).find(x=>x.id===id);if(!r)return;
@@ -1876,10 +1929,10 @@ const V2={
     catch(e){$("v2Tl").innerHTML=`<div class="label">السجل يشتغل بعد تشغيل ملف vexora_v2.sql</div>`}},
   // --- الداشبورد ---
   async dash(){const el=$("v2Dash");if(!el)return;if(ME.locked){el.hidden=true;return}el.hidden=false;
-    let L=[];try{L=await DB.signals(30)||[]}catch(e){}V2.last=L;const t=rcStats(L.filter(r=>r.status!=="expired"));
+    let L=[];try{L=await DB.signals(30)||[]}catch(e){}V2.last=L;const t=rcStats(L.map(vxRecordRow).filter(r=>r.status!=="expired"));
     const nm=s=>(SYMS.find(x=>x.s===s)||{}).n||s;
     el.innerHTML=`<div class="panel"><div class="v2-h"><h3>⚡ آخر التوصيات</h3><a class="gold" href="#record" data-go="record" style="font-size:13px">السجل الكامل ←</a></div><div class="v2-list">${L.slice(0,4).map(r=>`<div class="v2-sig" data-v2sig="${escA(r.id)}">${r.side==="buy"?'<span class="chip buy">شراء</span>':'<span class="chip sell">بيع</span>'}<div class="s"><b>${esc(nm(r.sym))}</b> <span class="label ltr">${esc(r.sym)} · ${esc(r.tf)}</span><small>${ago(r.sig_time)}${r.qscore!=null?` · ⭐ ${r.qscore}/100`:""}</small></div><span class="${r.status==="win"?"up":r.status==="loss"?"down":"gold"}" style="font-size:12.5px">${esc(r.status_label||r.status)}</span></div>`).join("")||'<div class="label">ما أكو توصيات آخر 30 يوم.</div>'}</div></div>
-      <div class="panel"><div class="v2-h"><h3>📊 آخر 30 يوم</h3></div><div class="v2-g" style="grid-template-columns:1fr 1fr">${[["نسبة النجاح",t.rate==null?"—":t.rate+"%"],["صافي النقاط",(t.pips>0?"+":"")+t.pips],["رابحة / خاسرة",t.win+" / "+t.loss],["مفتوحة الآن",t.open]].map(([a,b])=>`<div class="v2-t"><span>${a}</span><b class="num">${b}</b></div>`).join("")}</div><p class="v2-note">من سجل الأداء الموثّق.</p></div><div class="panel" id="v2News"></div><div class="panel" id="v2Learn"></div>`;V2.news();V2.learn()},
+      <div class="panel"><div class="v2-h"><h3>📊 آخر 30 يوم</h3></div><div class="v2-g" style="grid-template-columns:1fr 1fr">${[["نسبة النجاح",t.rate==null?"—":t.rate+"%"],["صافي النتيجة",t.closed?rcR(t.R):"—"],["رابحة / خاسرة",t.win+" / "+t.loss],["مفتوحة الآن",t.open]].map(([a,b])=>`<div class="v2-t"><span>${a}</span><b class="num">${b}</b></div>`).join("")}</div><p class="v2-note">من سجل الأداء الموثّق.</p></div><div class="panel" id="v2News"></div><div class="panel" id="v2Learn"></div>`;V2.news();V2.learn()},
   // --- مركز التحكم ---
   async ctl(){const el=$("v2Ctl");if(!el)return;el.innerHTML='<div class="label">جاري تحميل حالة النظام…</div>';let s;
     try{s=await DB.adminStatus()}catch(e){el.innerHTML=`<div class="v2-h"><h3>🛰 مركز التحكم</h3></div><div class="v2-warn">${esc(e.message)} — شغّل ملف vexora_v2.sql</div>`;return}

@@ -1,0 +1,10 @@
+91338558e734  engine-v2/core/v2-core.mjs
+a92c2ce74130  engine-v2/core/v2-runner.mjs
+082f1df8b627  engine-v2/research/exec_model.py
+8700e70f76f5  engine-v2/research/features.py
+2da50add7dfa  engine-v2/research/run_v2.py
+3d825b08f4e5  engine-v2/research/analyze_v2.py
+0d9cebe3415a  supabase/functions/vexora-engine-v2/index.ts
+be8cf610fc45  supabase/migrations_pending/20261216_v2_paper.sql
+e6f22d3cbbbd  supabase/migrations_pending/20261216_v2_paper.rollback.sql
+076b943e9fc9  v2-lab.html

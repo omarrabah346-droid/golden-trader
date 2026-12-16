@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>مختبر المحركات v2 · VEXORA</title>
+<style>
+:root{--bg:#08090D;--card:#17181d;--card2:#101114;--gold:#D4AF37;--tx:#F5F5F5;--mut:#aaa;--ok:#4cc38a;--bad:#e5645b;--warn:#e0a83a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 Tajawal,Cairo,system-ui,sans-serif;padding:18px;max-width:1100px;margin-inline:auto}
+h1{color:var(--gold);font-size:21px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}.m{color:var(--mut);font-size:13px}
+.banner{background:#2a1f05;border:1px solid var(--warn);color:#ffe2a8;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13.5px}
+.card{background:var(--card);border:1px solid rgba(212,175,55,.3);border-radius:14px;padding:14px;margin:12px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tabs button{background:#2a2b31;color:var(--tx);border:0;border-radius:10px;padding:7px 14px;font:700 13px inherit;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#111}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.kpi{background:var(--card2);border-radius:10px;padding:8px 10px}.kpi b{display:block;font-size:17px}.kpi span{color:var(--mut);font-size:12px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid #26272c;text-align:right;vertical-align:top}.ltr{direction:ltr;unicode-bidi:plaintext;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}.chip{display:inline-block;background:#24252b;border-radius:8px;padding:1px 8px;margin:1px;font-size:12px}
+.tg{white-space:pre-wrap;background:var(--card2);border-radius:10px;padding:10px;font-size:13px}
+.tog{display:flex;gap:10px;flex-wrap:wrap}.tog label{background:var(--card2);border-radius:10px;padding:6px 12px;display:flex;gap:8px;align-items:center}
+button.save{background:var(--gold);color:#111;border:0;border-radius:10px;padding:7px 14px;font:700 13px inherit;cursor:pointer}button.save:disabled{opacity:.5}
+.bars{display:flex;gap:2px;align-items:flex-end;height:70px;margin-top:8px}.bars i{flex:1;min-width:3px;display:block;border-radius:2px 2px 0 0}
+</style></head><body>
+<h1>مختبر محركات VEXORA v2 (الذهب)</h1>
+<p class="m">صفحة للمالك فقط. ثلاث محركات مستقلة تشتغل بالتوازي بوضع تجريبي، وبصفقة ذهب وحدة كحد أقصى (بدون تكرار أو تعارض أو مضاعفة مخاطرة).</p>
+<div class="banner">🧪 <b>وضع تجريبي (paper):</b> هاي ليست توصيات حقيقية، وما تنرسل أي رسالة للمشتركين. الأرقام هنا من اختبار تاريخي. التقييم /100 ترتيب نسبي، <b>مو نسبة نجاح متوقعة</b>.</div>
+<div id="msg" class="m"></div>
+<div class="card"><h2>تشغيل وإيقاف المحركات (تجريبي)</h2>
+  <div class="tog" id="tog"></div>
+  <p class="m" id="togNote">يحتاج تطبيق ملف SQL ‏20261216_v2_paper وتسجيل دخولك كأدمن. بدونها الأزرار للعرض فقط.</p>
+  <button class="save" id="saveTog">حفظ</button></div>
+<div class="tabs" id="tabs"></div>
+<div id="root"></div>
+<script src="vx-supabase.js"></script>
+<script type="module">
+import { ENGINES, telegramText, REGIME_AR } from "./engine-v2/core/v2-core.mjs";
+const $ = id => document.getElementById(id), el = (t, a, x) => { const e = document.createElement(t); if (a) for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; return e; };
+const fmtR = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "R", dt = t => new Date(t * 1000).toISOString().slice(0, 16).replace("T", " ");
+let D = null, tab = "precision";
+try { D = await (await fetch("engine-v2/demo/v2_demo.json", { cache: "no-store" })).json(); }
+catch (e) { $("msg").textContent = "تعذّر تحميل بيانات العرض: " + e.message; $("msg").style.color = "#e5645b"; }
+// أزرار المحركات
+const state = { intraday: false, trend: false, precision: false };
+for (const k of Object.keys(ENGINES)) { const l = el("label"), c = el("input", { type: "checkbox", id: "t_" + k }); c.onchange = () => state[k] = c.checked; l.append(c, el("span", null, ENGINES[k].name + " · " + ENGINES[k].tf)); $("tog").append(l); }
+let SB = null;
+try { if (window.supabase?.createClient) SB = window.supabase.createClient("https://rczvkpzxkwxzoivyiblo.supabase.co", "sb_publishable_S4Huon2QXOIltvxoFIDdXQ_h79LR245"); } catch (_) {}
+$("saveTog").onclick = async () => {
+  if (!SB) { $("togNote").textContent = "مكتبة الاتصال ما تحمّلت."; return; }
+  $("saveTog").disabled = true;
+  const r = await SB.rpc("v2_set_engines", { p: state }); $("saveTog").disabled = false;
+  $("togNote").textContent = r.error ? ("ما انحفظ: " + (/FORBIDDEN/.test(r.error.message) ? "للأدمن فقط" : /function|schema/.test(r.error.message) ? "ملف SQL للنسخة التجريبية ما انطبق بعد" : r.error.message)) : "انحفظ ✓ (" + JSON.stringify(r.data) + ")";
+};
+function kpis(s, f) {
+  const k = el("div", { class: "kpis" }), add = (label, val, cls) => { const d = el("div", { class: "kpi" }), b = el("b", { class: (cls || "") + " ltr", dir: "ltr" }, val); b.style.textAlign = "right"; d.append(b, el("span", null, label)); k.append(d); };
+  add("الصفقات", s.n); add("رابحة / خاسرة", `${s.wins} / ${s.losses}`); add("نسبة النجاح", s.rate + "%"); add("معامل الربح", s.pf ?? "—", s.pf > 1 ? "up" : "down");
+  add("صافي العائد", fmtR(s.total), s.total > 0 ? "up" : "down"); add("متوسط الصفقة", fmtR(s.exp)); add("أقصى تراجع", s.maxDD + "R"); add("أطول سلسلة خسائر", s.maxLossRun);
+  if (f) { add("صفقات بالشهر", f.per_month); add("بالأسبوع", f.per_week); add("أطول فترة بدون توصيات", f.longest_gap_days + " يوم"); }
+  return k;
+}
+function render() {
+  const root = $("root"); root.replaceChildren(); if (!D) return;
+  if (tab === "all") {
+    const c = el("div", { class: "card" }); c.append(el("h2", null, "السجل الإجمالي (المحركات الثلاثة، صفقة وحدة بنفس الوقت)"), kpis(D.portfolio.summary, D.portfolio.freq));
+    const t = el("table"), h = el("tr"); ["السنة", "صفقات", "صافي R", "معامل الربح"].forEach(x => h.append(el("th", null, x))); t.append(h);
+    for (const [y, v] of Object.entries(D.portfolio.years)) { const r = el("tr"); [y, v[0], fmtR(v[1]), v[2] ?? "—"].forEach(x => r.append(el("td", null, x))); t.append(r); }
+    const sw = el("div", { class: "scroll" }); sw.append(t); c.append(sw); root.append(c); return;
+  }
+  const E = D.engines[tab], meta = ENGINES[tab], c = el("div", { class: "card" });
+  c.append(el("h2", null, `${meta.name} · الفريم ${meta.tf}`), kpis(E.summary, E.freq));
+  // أشهر 2024+
+  const bars = el("div", { class: "bars", title: "صافي R لكل شهر من 2024" }), vals = Object.values(E.months).map(v => v[1]), mx = Math.max(1, ...vals.map(Math.abs));
+  for (const [m, v] of Object.entries(E.months)) { const i = el("i", { title: `${m}: ${fmtR(v[1])} (${v[0]} صفقة)` }); i.style.height = (4 + 60 * Math.abs(v[1]) / mx) + "px"; i.style.background = v[1] >= 0 ? "#4cc38a" : "#e5645b"; bars.append(i); }
+  c.append(el("p", { class: "m" }, "صافي R لكل شهر من 2024:"), bars);
+  const rg = el("p", { class: "m" }); rg.textContent = "الأداء حسب حالة السوق (معامل الربح): " + ["up", "down", "range", "vol_high", "vol_low", "liq_thin"].filter(k => E.regimes[k]).map(k => `${REGIME_AR[k.replace(/^vol_|^liq_/, "")] || k}: ${E.regimes[k][2] ?? "—"} (${E.regimes[k][0]})`).join(" · "); c.append(rg);
+  root.append(c);
+  const c2 = el("div", { class: "card" }); c2.append(el("h2", null, "آخر الصفقات التجريبية (من الاختبار التاريخي)"));
+  const t = el("table"), h = el("tr"); ["الوقت (UTC)", "الاتجاه", "الدخول", "الوقف", "الأهداف", "التقييم", "حالة السوق", "الأسباب", "النتيجة"].forEach(x => h.append(el("th", null, x))); t.append(h);
+  for (const x of E.last.slice().reverse()) {
+    const r = el("tr"); r.append(el("td", { class: "ltr" }, dt(x.t)), el("td", { class: x.side > 0 ? "up" : "down" }, x.side > 0 ? "شراء" : "بيع"), el("td", { class: "ltr" }, x.entry), el("td", { class: "ltr" }, x.sl), el("td", { class: "ltr" }, x.tps.join(" · ")), el("td", null, x.score + "/100"));
+    const g = el("td"); [x.regime.trend, x.regime.vol, x.regime.liq].forEach(k => g.append(el("span", { class: "chip" }, REGIME_AR[k] || k))); if (x.regime.news) g.append(el("span", { class: "chip" }, "قرب خبر"));
+    const w = el("td"); (x.why || []).forEach(s => w.append(el("span", { class: "chip" }, s)));
+    r.append(g, w, el("td", { class: (x.r > 0 ? "up" : x.r < 0 ? "down" : "") + " ltr" }, fmtR(x.r))); t.append(r);
+  }
+  const sc = el("div", { class: "scroll" }); sc.append(t); c2.append(sc); root.append(c2);
+  const last = E.last.at(-1);
+  if (last) { const c3 = el("div", { class: "card" }); c3.append(el("h2", null, "معاينة رسالة تيليجرام (ما تنرسل)"), el("div", { class: "tg" }, telegramText({ engine: tab, side: last.side, entry: last.entry, sl: last.sl, tp1: last.tps[0], tp2: last.tps[1], tp3: last.tps[2], regime: last.regime, score: last.score, why: last.why }).replace(/<[^>]+>/g, ""))); root.append(c3); }
+}
+for (const [k, label] of [["precision", "Precision · H1→M15"], ["trend", "Trend · H1"], ["intraday", "Intraday · M15"], ["all", "السجل الإجمالي"]]) {
+  const b = el("button", k === tab ? { class: "on" } : null, label); b.onclick = () => { tab = k; [...$("tabs").children].forEach(x => x.classList.remove("on")); b.classList.add("on"); render(); }; $("tabs").append(b);
+}
+if (D) { $("msg").textContent = D.note + " آخر تحديث (UTC): "; $("msg").append(el("bdi", { dir: "ltr" }, D.generated.replace("T", " ").replace("Z", ""))); }
+render();
+</script></body></html>

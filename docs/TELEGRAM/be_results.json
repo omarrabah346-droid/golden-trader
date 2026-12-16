@@ -1,0 +1,3318 @@
+{
+ "M15": {
+  "INF_d2": {
+   "classic": {
+    "portfolio": {
+     "n": 1482,
+     "rate": 43.7,
+     "total": -87.81,
+     "exp": -0.0593,
+     "pf": 0.898,
+     "maxDD": 114.55,
+     "maxLossRun": 12,
+     "t": -1.76,
+     "maxdd": 114.55,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 45.5,
+     "total": -51.91,
+     "exp": -0.0183,
+     "pf": 0.968,
+     "maxDD": 150.76,
+     "maxLossRun": 19,
+     "t": -0.75,
+     "maxdd": 150.76,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2018": -4.48,
+     "2019": -8.12,
+     "2020": -1.05,
+     "2021": -20.62,
+     "2022": -9.52,
+     "2023": -11.98,
+     "2024": -25.29,
+     "2025": -28.81,
+     "2026": 22.06
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 2080,
+     "rate": 18.4,
+     "total": -60.9,
+     "exp": -0.0293,
+     "pf": 0.882,
+     "maxDD": 73.04,
+     "maxLossRun": 34,
+     "t": -1.62,
+     "maxdd": 73.04,
+     "be_exits": 1235,
+     "alerts": 1575,
+     "late_skipped": 85
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 17.8,
+     "total": -119.48,
+     "exp": -0.042,
+     "pf": 0.833,
+     "maxDD": 135.82,
+     "maxLossRun": 43,
+     "t": -2.75,
+     "maxdd": 135.82,
+     "be_exits": 1693,
+     "alerts": 2143,
+     "late_skipped": 114
+    },
+    "pair": {
+     "losses_prevented_R": 906.98,
+     "n_prevented": 905,
+     "profits_lost_R": 974.55,
+     "n_lost": 787,
+     "net_effect_R": -67.58
+    },
+    "years": {
+     "2018": -10.27,
+     "2019": -2.52,
+     "2020": -7.04,
+     "2021": -12.96,
+     "2022": -5.57,
+     "2023": -9.31,
+     "2024": -8.37,
+     "2025": -15.81,
+     "2026": 10.95
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 1951,
+     "rate": 22.2,
+     "total": -54.78,
+     "exp": -0.0281,
+     "pf": 0.905,
+     "maxDD": 73.33,
+     "maxLossRun": 29,
+     "t": -1.35,
+     "maxdd": 73.33,
+     "be_exits": 986,
+     "alerts": 1394,
+     "late_skipped": 31
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 21.8,
+     "total": -106.47,
+     "exp": -0.0374,
+     "pf": 0.874,
+     "maxDD": 137.17,
+     "maxLossRun": 35,
+     "t": -2.21,
+     "maxdd": 137.17,
+     "be_exits": 1450,
+     "alerts": 2033,
+     "late_skipped": 44
+    },
+    "pair": {
+     "losses_prevented_R": 775.8,
+     "n_prevented": 774,
+     "profits_lost_R": 830.36,
+     "n_lost": 675,
+     "net_effect_R": -54.56
+    },
+    "years": {
+     "2018": -13.71,
+     "2019": 7.11,
+     "2020": -3.81,
+     "2021": -18.33,
+     "2022": -0.24,
+     "2023": -17.14,
+     "2024": -9.65,
+     "2025": -13.34,
+     "2026": 14.33
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 1818,
+     "rate": 26.7,
+     "total": -53.83,
+     "exp": -0.0296,
+     "pf": 0.916,
+     "maxDD": 69.55,
+     "maxLossRun": 21,
+     "t": -1.25,
+     "maxdd": 69.55,
+     "be_exits": 731,
+     "alerts": 1189,
+     "late_skipped": 20
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 26.4,
+     "total": -94.7,
+     "exp": -0.0333,
+     "pf": 0.904,
+     "maxDD": 125.17,
+     "maxLossRun": 35,
+     "t": -1.8,
+     "maxdd": 125.17,
+     "be_exits": 1169,
+     "alerts": 1878,
+     "late_skipped": 30
+    },
+    "pair": {
+     "losses_prevented_R": 626.04,
+     "n_prevented": 626,
+     "profits_lost_R": 668.83,
+     "n_lost": 543,
+     "net_effect_R": -42.79
+    },
+    "years": {
+     "2018": -12.91,
+     "2019": 8.65,
+     "2020": -8.08,
+     "2021": -21.48,
+     "2022": 2.24,
+     "2023": -10.27,
+     "2024": -9.69,
+     "2025": -14.64,
+     "2026": 12.35
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 1736,
+     "rate": 30.7,
+     "total": -52.21,
+     "exp": -0.0301,
+     "pf": 0.924,
+     "maxDD": 66.44,
+     "maxLossRun": 17,
+     "t": -1.17,
+     "maxdd": 66.44,
+     "be_exits": 554,
+     "alerts": 1055,
+     "late_skipped": 12
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 30.5,
+     "total": -62.96,
+     "exp": -0.0221,
+     "pf": 0.942,
+     "maxDD": 98.63,
+     "maxLossRun": 27,
+     "t": -1.12,
+     "maxdd": 98.63,
+     "be_exits": 944,
+     "alerts": 1763,
+     "late_skipped": 15
+    },
+    "pair": {
+     "losses_prevented_R": 518.01,
+     "n_prevented": 518,
+     "profits_lost_R": 529.06,
+     "n_lost": 426,
+     "net_effect_R": -11.05
+    },
+    "years": {
+     "2018": -6.92,
+     "2019": 2.02,
+     "2020": 3.98,
+     "2021": -25.0,
+     "2022": 8.14,
+     "2023": -13.05,
+     "2024": -6.45,
+     "2025": -20.36,
+     "2026": 5.41
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 2063,
+     "rate": 19.7,
+     "total": -50.31,
+     "exp": -0.0244,
+     "pf": 0.907,
+     "maxDD": 66.3,
+     "maxLossRun": 30,
+     "t": -1.28,
+     "maxdd": 66.3,
+     "be_exits": 1163,
+     "alerts": 1535,
+     "late_skipped": 50
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 18.9,
+     "total": -119.09,
+     "exp": -0.0419,
+     "pf": 0.843,
+     "maxDD": 145.16,
+     "maxLossRun": 41,
+     "t": -2.62,
+     "maxdd": 145.16,
+     "be_exits": 1615,
+     "alerts": 2104,
+     "late_skipped": 73
+    },
+    "pair": {
+     "losses_prevented_R": 858.76,
+     "n_prevented": 857,
+     "profits_lost_R": 925.94,
+     "n_lost": 757,
+     "net_effect_R": -67.18
+    },
+    "years": {
+     "2018": -10.27,
+     "2019": 2.47,
+     "2020": -7.04,
+     "2021": -14.0,
+     "2022": -8.67,
+     "2023": -3.56,
+     "2024": -9.78,
+     "2025": -12.55,
+     "2026": 13.08
+    }
+   }
+  },
+  "INF_d1": {
+   "classic": {
+    "portfolio": {
+     "n": 1482,
+     "rate": 43.7,
+     "total": -87.81,
+     "exp": -0.0593,
+     "pf": 0.898,
+     "maxDD": 114.55,
+     "maxLossRun": 12,
+     "t": -1.76,
+     "maxdd": 114.55,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 45.5,
+     "total": -51.91,
+     "exp": -0.0183,
+     "pf": 0.968,
+     "maxDD": 150.76,
+     "maxLossRun": 19,
+     "t": -0.75,
+     "maxdd": 150.76,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2018": -4.48,
+     "2019": -8.12,
+     "2020": -1.05,
+     "2021": -20.62,
+     "2022": -9.52,
+     "2023": -11.98,
+     "2024": -25.29,
+     "2025": -28.81,
+     "2026": 22.06
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 2103,
+     "rate": 17.0,
+     "total": -64.33,
+     "exp": -0.0306,
+     "pf": 0.869,
+     "maxDD": 76.54,
+     "maxLossRun": 33,
+     "t": -1.77,
+     "maxdd": 76.54,
+     "be_exits": 1308,
+     "alerts": 1645,
+     "late_skipped": 32
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 16.4,
+     "total": -114.75,
+     "exp": -0.0403,
+     "pf": 0.829,
+     "maxDD": 135.63,
+     "maxLossRun": 41,
+     "t": -2.74,
+     "maxdd": 135.63,
+     "be_exits": 1779,
+     "alerts": 2218,
+     "late_skipped": 40
+    },
+    "pair": {
+     "losses_prevented_R": 952.71,
+     "n_prevented": 951,
+     "profits_lost_R": 1015.55,
+     "n_lost": 827,
+     "net_effect_R": -62.84
+    },
+    "years": {
+     "2018": -6.09,
+     "2019": -5.35,
+     "2020": -11.29,
+     "2021": -10.63,
+     "2022": -7.33,
+     "2023": -8.15,
+     "2024": -9.86,
+     "2025": -14.52,
+     "2026": 8.88
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 1954,
+     "rate": 22.0,
+     "total": -50.83,
+     "exp": -0.026,
+     "pf": 0.911,
+     "maxDD": 65.13,
+     "maxLossRun": 29,
+     "t": -1.26,
+     "maxdd": 65.13,
+     "be_exits": 1004,
+     "alerts": 1414,
+     "late_skipped": 14
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 21.3,
+     "total": -111.79,
+     "exp": -0.0393,
+     "pf": 0.866,
+     "maxDD": 133.53,
+     "maxLossRun": 35,
+     "t": -2.35,
+     "maxdd": 133.53,
+     "be_exits": 1474,
+     "alerts": 2054,
+     "late_skipped": 23
+    },
+    "pair": {
+     "losses_prevented_R": 786.53,
+     "n_prevented": 785,
+     "profits_lost_R": 846.41,
+     "n_lost": 688,
+     "net_effect_R": -59.88
+    },
+    "years": {
+     "2018": -9.68,
+     "2019": 7.11,
+     "2020": -6.27,
+     "2021": -20.33,
+     "2022": 3.49,
+     "2023": -13.14,
+     "2024": -7.78,
+     "2025": -13.29,
+     "2026": 9.06
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 1820,
+     "rate": 26.3,
+     "total": -52.7,
+     "exp": -0.029,
+     "pf": 0.917,
+     "maxDD": 67.0,
+     "maxLossRun": 21,
+     "t": -1.23,
+     "maxdd": 67.0,
+     "be_exits": 748,
+     "alerts": 1207,
+     "late_skipped": 4
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 26.1,
+     "total": -92.77,
+     "exp": -0.0326,
+     "pf": 0.905,
+     "maxDD": 120.45,
+     "maxLossRun": 35,
+     "t": -1.77,
+     "maxdd": 120.45,
+     "be_exits": 1190,
+     "alerts": 1899,
+     "late_skipped": 9
+    },
+    "pair": {
+     "losses_prevented_R": 637.04,
+     "n_prevented": 637,
+     "profits_lost_R": 677.89,
+     "n_lost": 553,
+     "net_effect_R": -40.86
+    },
+    "years": {
+     "2018": -13.4,
+     "2019": 8.65,
+     "2020": -8.75,
+     "2021": -23.6,
+     "2022": 4.45,
+     "2023": -6.81,
+     "2024": -10.41,
+     "2025": -13.08,
+     "2026": 10.25
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 1737,
+     "rate": 30.5,
+     "total": -50.86,
+     "exp": -0.0293,
+     "pf": 0.926,
+     "maxDD": 65.6,
+     "maxLossRun": 17,
+     "t": -1.14,
+     "maxdd": 65.6,
+     "be_exits": 564,
+     "alerts": 1066,
+     "late_skipped": 2
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 30.3,
+     "total": -61.18,
+     "exp": -0.0215,
+     "pf": 0.944,
+     "maxDD": 99.1,
+     "maxLossRun": 27,
+     "t": -1.09,
+     "maxdd": 99.1,
+     "be_exits": 955,
+     "alerts": 1774,
+     "late_skipped": 4
+    },
+    "pair": {
+     "losses_prevented_R": 524.01,
+     "n_prevented": 524,
+     "profits_lost_R": 533.27,
+     "n_lost": 431,
+     "net_effect_R": -9.27
+    },
+    "years": {
+     "2018": -7.4,
+     "2019": 2.02,
+     "2020": 3.61,
+     "2021": -26.75,
+     "2022": 9.14,
+     "2023": -11.05,
+     "2024": -7.17,
+     "2025": -19.67,
+     "2026": 6.41
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 2076,
+     "rate": 19.0,
+     "total": -42.5,
+     "exp": -0.0205,
+     "pf": 0.919,
+     "maxDD": 61.18,
+     "maxLossRun": 31,
+     "t": -1.09,
+     "maxdd": 61.18,
+     "be_exits": 1205,
+     "alerts": 1580,
+     "late_skipped": 15
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 18.1,
+     "total": -105.16,
+     "exp": -0.037,
+     "pf": 0.856,
+     "maxDD": 134.92,
+     "maxLossRun": 41,
+     "t": -2.35,
+     "maxdd": 134.92,
+     "be_exits": 1670,
+     "alerts": 2155,
+     "late_skipped": 23
+    },
+    "pair": {
+     "losses_prevented_R": 890.5,
+     "n_prevented": 889,
+     "profits_lost_R": 943.75,
+     "n_lost": 780,
+     "net_effect_R": -53.25
+    },
+    "years": {
+     "2018": -7.22,
+     "2019": 2.22,
+     "2020": -6.63,
+     "2021": -14.23,
+     "2022": -8.43,
+     "2023": -1.92,
+     "2024": -9.11,
+     "2025": -12.27,
+     "2026": 15.08
+    }
+   }
+  },
+  "INF_d5": {
+   "classic": {
+    "portfolio": {
+     "n": 1482,
+     "rate": 43.7,
+     "total": -87.81,
+     "exp": -0.0593,
+     "pf": 0.898,
+     "maxDD": 114.55,
+     "maxLossRun": 12,
+     "t": -1.76,
+     "maxdd": 114.55,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 45.5,
+     "total": -51.91,
+     "exp": -0.0183,
+     "pf": 0.968,
+     "maxDD": 150.76,
+     "maxLossRun": 19,
+     "t": -0.75,
+     "maxdd": 150.76,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2018": -4.48,
+     "2019": -8.12,
+     "2020": -1.05,
+     "2021": -20.62,
+     "2022": -9.52,
+     "2023": -11.98,
+     "2024": -25.29,
+     "2025": -28.81,
+     "2026": 22.06
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 2006,
+     "rate": 21.3,
+     "total": -64.15,
+     "exp": -0.032,
+     "pf": 0.887,
+     "maxDD": 75.89,
+     "maxLossRun": 26,
+     "t": -1.62,
+     "maxdd": 75.89,
+     "be_exits": 1060,
+     "alerts": 1404,
+     "late_skipped": 192
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 20.6,
+     "total": -114.57,
+     "exp": -0.0403,
+     "pf": 0.858,
+     "maxDD": 136.25,
+     "maxLossRun": 31,
+     "t": -2.44,
+     "maxdd": 136.25,
+     "be_exits": 1517,
+     "alerts": 1989,
+     "late_skipped": 263
+    },
+    "pair": {
+     "losses_prevented_R": 809.98,
+     "n_prevented": 808,
+     "profits_lost_R": 872.64,
+     "n_lost": 708,
+     "net_effect_R": -62.67
+    },
+    "years": {
+     "2018": -7.77,
+     "2019": -3.61,
+     "2020": -3.29,
+     "2021": -18.47,
+     "2022": -2.57,
+     "2023": -9.67,
+     "2024": -13.81,
+     "2025": -15.51,
+     "2026": 10.55
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 1917,
+     "rate": 23.9,
+     "total": -69.87,
+     "exp": -0.0364,
+     "pf": 0.887,
+     "maxDD": 84.34,
+     "maxLossRun": 23,
+     "t": -1.68,
+     "maxdd": 84.34,
+     "be_exits": 888,
+     "alerts": 1299,
+     "late_skipped": 100
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 23.4,
+     "total": -109.3,
+     "exp": -0.0384,
+     "pf": 0.879,
+     "maxDD": 137.24,
+     "maxLossRun": 35,
+     "t": -2.18,
+     "maxdd": 137.24,
+     "be_exits": 1342,
+     "alerts": 1941,
+     "late_skipped": 133
+    },
+    "pair": {
+     "losses_prevented_R": 713.78,
+     "n_prevented": 712,
+     "profits_lost_R": 771.17,
+     "n_lost": 629,
+     "net_effect_R": -57.39
+    },
+    "years": {
+     "2018": -13.27,
+     "2019": 6.61,
+     "2020": -4.23,
+     "2021": -21.78,
+     "2022": 3.1,
+     "2023": -26.59,
+     "2024": -7.28,
+     "2025": -16.29,
+     "2026": 9.85
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 1806,
+     "rate": 27.5,
+     "total": -68.77,
+     "exp": -0.0381,
+     "pf": 0.897,
+     "maxDD": 78.64,
+     "maxLossRun": 18,
+     "t": -1.59,
+     "maxdd": 78.64,
+     "be_exits": 685,
+     "alerts": 1146,
+     "late_skipped": 55
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 26.9,
+     "total": -118.09,
+     "exp": -0.0415,
+     "pf": 0.885,
+     "maxDD": 136.67,
+     "maxLossRun": 27,
+     "t": -2.22,
+     "maxdd": 136.67,
+     "be_exits": 1117,
+     "alerts": 1833,
+     "late_skipped": 72
+    },
+    "pair": {
+     "losses_prevented_R": 589.01,
+     "n_prevented": 589,
+     "profits_lost_R": 655.19,
+     "n_lost": 528,
+     "net_effect_R": -66.18
+    },
+    "years": {
+     "2018": -14.26,
+     "2019": 8.15,
+     "2020": -9.87,
+     "2021": -24.92,
+     "2022": 8.07,
+     "2023": -14.87,
+     "2024": -9.27,
+     "2025": -18.31,
+     "2026": 6.51
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 1725,
+     "rate": 31.4,
+     "total": -54.16,
+     "exp": -0.0314,
+     "pf": 0.922,
+     "maxDD": 74.23,
+     "maxLossRun": 17,
+     "t": -1.21,
+     "maxdd": 74.23,
+     "be_exits": 523,
+     "alerts": 1027,
+     "late_skipped": 33
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 31.0,
+     "total": -69.7,
+     "exp": -0.0245,
+     "pf": 0.937,
+     "maxDD": 108.65,
+     "maxLossRun": 27,
+     "t": -1.23,
+     "maxdd": 108.65,
+     "be_exits": 910,
+     "alerts": 1735,
+     "late_skipped": 41
+    },
+    "pair": {
+     "losses_prevented_R": 499.01,
+     "n_prevented": 499,
+     "profits_lost_R": 516.8,
+     "n_lost": 411,
+     "net_effect_R": -17.79
+    },
+    "years": {
+     "2018": -4.49,
+     "2019": 2.52,
+     "2020": 5.28,
+     "2021": -25.84,
+     "2022": 10.21,
+     "2023": -14.4,
+     "2024": -8.45,
+     "2025": -23.65,
+     "2026": 4.67
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 1994,
+     "rate": 21.9,
+     "total": -62.71,
+     "exp": -0.0314,
+     "pf": 0.892,
+     "maxDD": 71.9,
+     "maxLossRun": 25,
+     "t": -1.56,
+     "maxdd": 71.9,
+     "be_exits": 1024,
+     "alerts": 1395,
+     "late_skipped": 132
+    },
+    "all_signals": {
+     "n": 2844,
+     "rate": 21.1,
+     "total": -116.15,
+     "exp": -0.0408,
+     "pf": 0.86,
+     "maxDD": 134.76,
+     "maxLossRun": 31,
+     "t": -2.43,
+     "maxdd": 134.76,
+     "be_exits": 1479,
+     "alerts": 1983,
+     "late_skipped": 190
+    },
+    "pair": {
+     "losses_prevented_R": 785.76,
+     "n_prevented": 784,
+     "profits_lost_R": 850.0,
+     "n_lost": 694,
+     "net_effect_R": -64.24
+    },
+    "years": {
+     "2018": -7.77,
+     "2019": -3.42,
+     "2020": -4.29,
+     "2021": -16.88,
+     "2022": -3.16,
+     "2023": -8.66,
+     "2024": -8.43,
+     "2025": -17.19,
+     "2026": 7.09
+    }
+   }
+  },
+  "INF_cost2": {
+   "classic": {
+    "portfolio": {
+     "n": 1317,
+     "rate": 43.7,
+     "total": -118.41,
+     "exp": -0.0899,
+     "pf": 0.848,
+     "maxDD": 139.48,
+     "maxLossRun": 12,
+     "t": -2.56,
+     "maxdd": 139.48,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 2475,
+     "rate": 45.9,
+     "total": -93.72,
+     "exp": -0.0379,
+     "pf": 0.933,
+     "maxDD": 177.51,
+     "maxLossRun": 19,
+     "t": -1.46,
+     "maxdd": 177.51,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2018": -18.01,
+     "2019": -2.19,
+     "2020": -1.36,
+     "2021": -27.96,
+     "2022": -10.62,
+     "2023": -14.19,
+     "2024": -27.61,
+     "2025": -35.72,
+     "2026": 19.24
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 1823,
+     "rate": 17.9,
+     "total": -133.7,
+     "exp": -0.0733,
+     "pf": 0.734,
+     "maxDD": 145.84,
+     "maxLossRun": 30,
+     "t": -3.88,
+     "maxdd": 145.84,
+     "be_exits": 1067,
+     "alerts": 1360,
+     "late_skipped": 60
+    },
+    "all_signals": {
+     "n": 2475,
+     "rate": 17.4,
+     "total": -197.38,
+     "exp": -0.0798,
+     "pf": 0.708,
+     "maxDD": 208.24,
+     "maxLossRun": 38,
+     "t": -5.03,
+     "maxdd": 208.24,
+     "be_exits": 1464,
+     "alerts": 1851,
+     "late_skipped": 78
+    },
+    "pair": {
+     "losses_prevented_R": 758.3,
+     "n_prevented": 757,
+     "profits_lost_R": 861.97,
+     "n_lost": 706,
+     "net_effect_R": -103.66
+    },
+    "years": {
+     "2018": -12.6,
+     "2019": 0.69,
+     "2020": -19.08,
+     "2021": -27.04,
+     "2022": -21.2,
+     "2023": -22.67,
+     "2024": -20.79,
+     "2025": -21.97,
+     "2026": 10.97
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 1707,
+     "rate": 21.9,
+     "total": -127.69,
+     "exp": -0.0748,
+     "pf": 0.771,
+     "maxDD": 137.84,
+     "maxLossRun": 24,
+     "t": -3.42,
+     "maxdd": 137.84,
+     "be_exits": 840,
+     "alerts": 1189,
+     "late_skipped": 29
+    },
+    "all_signals": {
+     "n": 2475,
+     "rate": 21.6,
+     "total": -202.34,
+     "exp": -0.0818,
+     "pf": 0.749,
+     "maxDD": 217.51,
+     "maxLossRun": 33,
+     "t": -4.58,
+     "maxdd": 217.51,
+     "be_exits": 1226,
+     "alerts": 1729,
+     "late_skipped": 36
+    },
+    "pair": {
+     "losses_prevented_R": 624.18,
+     "n_prevented": 623,
+     "profits_lost_R": 732.8,
+     "n_lost": 603,
+     "net_effect_R": -108.62
+    },
+    "years": {
+     "2018": -16.02,
+     "2019": 4.15,
+     "2020": -14.88,
+     "2021": -29.08,
+     "2022": -12.1,
+     "2023": -26.9,
+     "2024": -20.96,
+     "2025": -20.89,
+     "2026": 8.98
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 1603,
+     "rate": 26.5,
+     "total": -115.23,
+     "exp": -0.0719,
+     "pf": 0.807,
+     "maxDD": 122.45,
+     "maxLossRun": 20,
+     "t": -2.94,
+     "maxdd": 122.45,
+     "be_exits": 639,
+     "alerts": 1047,
+     "late_skipped": 13
+    },
+    "all_signals": {
+     "n": 2475,
+     "rate": 26.9,
+     "total": -161.87,
+     "exp": -0.0654,
+     "pf": 0.822,
+     "maxDD": 177.43,
+     "maxLossRun": 32,
+     "t": -3.36,
+     "maxdd": 177.43,
+     "be_exits": 983,
+     "alerts": 1622,
+     "late_skipped": 16
+    },
+    "pair": {
+     "losses_prevented_R": 511.98,
+     "n_prevented": 512,
+     "profits_lost_R": 580.13,
+     "n_lost": 471,
+     "net_effect_R": -68.15
+    },
+    "years": {
+     "2018": -14.92,
+     "2019": 2.98,
+     "2020": -12.81,
+     "2021": -21.43,
+     "2022": -7.3,
+     "2023": -22.75,
+     "2024": -23.17,
+     "2025": -21.88,
+     "2026": 6.04
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 1537,
+     "rate": 30.4,
+     "total": -123.44,
+     "exp": -0.0803,
+     "pf": 0.807,
+     "maxDD": 131.04,
+     "maxLossRun": 18,
+     "t": -3.03,
+     "maxdd": 131.04,
+     "be_exits": 483,
+     "alerts": 919,
+     "late_skipped": 10
+    },
+    "all_signals": {
+     "n": 2475,
+     "rate": 31.0,
+     "total": -151.82,
+     "exp": -0.0613,
+     "pf": 0.849,
+     "maxDD": 175.56,
+     "maxLossRun": 26,
+     "t": -2.95,
+     "maxdd": 175.56,
+     "be_exits": 783,
+     "alerts": 1502,
+     "late_skipped": 13
+    },
+    "pair": {
+     "losses_prevented_R": 412.99,
+     "n_prevented": 413,
+     "profits_lost_R": 471.09,
+     "n_lost": 370,
+     "net_effect_R": -58.1
+    },
+    "years": {
+     "2018": -15.1,
+     "2019": 1.07,
+     "2020": -3.24,
+     "2021": -29.6,
+     "2022": -4.97,
+     "2023": -24.49,
+     "2024": -19.32,
+     "2025": -31.14,
+     "2026": 3.36
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 1814,
+     "rate": 18.9,
+     "total": -128.22,
+     "exp": -0.0707,
+     "pf": 0.755,
+     "maxDD": 139.46,
+     "maxLossRun": 28,
+     "t": -3.57,
+     "maxdd": 139.46,
+     "be_exits": 1018,
+     "alerts": 1333,
+     "late_skipped": 36
+    },
+    "all_signals": {
+     "n": 2475,
+     "rate": 18.3,
+     "total": -195.07,
+     "exp": -0.0788,
+     "pf": 0.725,
+     "maxDD": 203.41,
+     "maxLossRun": 36,
+     "t": -4.77,
+     "maxdd": 203.41,
+     "be_exits": 1408,
+     "alerts": 1823,
+     "late_skipped": 51
+    },
+    "pair": {
+     "losses_prevented_R": 724.22,
+     "n_prevented": 723,
+     "profits_lost_R": 825.56,
+     "n_lost": 684,
+     "net_effect_R": -101.35
+    },
+    "years": {
+     "2018": -12.6,
+     "2019": 0.69,
+     "2020": -14.36,
+     "2021": -27.56,
+     "2022": -20.47,
+     "2023": -21.12,
+     "2024": -20.26,
+     "2025": -22.6,
+     "2026": 10.07
+    }
+   }
+  },
+  "PRI_d2": {
+   "classic": {
+    "portfolio": {
+     "n": 1274,
+     "rate": 43.2,
+     "total": -78.87,
+     "exp": -0.0619,
+     "pf": 0.894,
+     "maxDD": 110.15,
+     "maxLossRun": 12,
+     "t": -1.7,
+     "maxdd": 110.15,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 2455,
+     "rate": 45.7,
+     "total": -9.48,
+     "exp": -0.0039,
+     "pf": 0.993,
+     "maxDD": 141.84,
+     "maxLossRun": 19,
+     "t": -0.15,
+     "maxdd": 141.84,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2020": -2.62,
+     "2021": -23.7,
+     "2022": -13.22,
+     "2023": -9.05,
+     "2024": -24.08,
+     "2025": -28.37,
+     "2026": 22.17
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 1809,
+     "rate": 17.6,
+     "total": -69.67,
+     "exp": -0.0385,
+     "pf": 0.845,
+     "maxDD": 90.56,
+     "maxLossRun": 34,
+     "t": -2.0,
+     "maxdd": 90.56,
+     "be_exits": 1078,
+     "alerts": 1357,
+     "late_skipped": 74
+    },
+    "all_signals": {
+     "n": 2455,
+     "rate": 17.2,
+     "total": -110.56,
+     "exp": -0.045,
+     "pf": 0.818,
+     "maxDD": 143.11,
+     "maxLossRun": 43,
+     "t": -2.75,
+     "maxdd": 143.11,
+     "be_exits": 1474,
+     "alerts": 1845,
+     "late_skipped": 95
+    },
+    "pair": {
+     "losses_prevented_R": 775.91,
+     "n_prevented": 774,
+     "profits_lost_R": 876.99,
+     "n_lost": 700,
+     "net_effect_R": -101.08
+    },
+    "years": {
+     "2020": -17.23,
+     "2021": -18.83,
+     "2022": -10.41,
+     "2023": -10.03,
+     "2024": -14.32,
+     "2025": -13.73,
+     "2026": 14.86
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 1670,
+     "rate": 21.9,
+     "total": -53.14,
+     "exp": -0.0318,
+     "pf": 0.892,
+     "maxDD": 76.23,
+     "maxLossRun": 29,
+     "t": -1.42,
+     "maxdd": 76.23,
+     "be_exits": 842,
+     "alerts": 1180,
+     "late_skipped": 30
+    },
+    "all_signals": {
+     "n": 2455,
+     "rate": 21.4,
+     "total": -93.43,
+     "exp": -0.0381,
+     "pf": 0.87,
+     "maxDD": 136.27,
+     "maxLossRun": 43,
+     "t": -2.09,
+     "maxdd": 136.27,
+     "be_exits": 1259,
+     "alerts": 1747,
+     "late_skipped": 38
+    },
+    "pair": {
+     "losses_prevented_R": 663.74,
+     "n_prevented": 662,
+     "profits_lost_R": 747.69,
+     "n_lost": 597,
+     "net_effect_R": -83.95
+    },
+    "years": {
+     "2020": -8.05,
+     "2021": -26.59,
+     "2022": -6.13,
+     "2023": -8.86,
+     "2024": -8.73,
+     "2025": -7.2,
+     "2026": 12.43
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 1566,
+     "rate": 26.0,
+     "total": -67.1,
+     "exp": -0.0428,
+     "pf": 0.878,
+     "maxDD": 87.18,
+     "maxLossRun": 21,
+     "t": -1.7,
+     "maxdd": 87.18,
+     "be_exits": 637,
+     "alerts": 1017,
+     "late_skipped": 20
+    },
+    "all_signals": {
+     "n": 2455,
+     "rate": 26.0,
+     "total": -82.79,
+     "exp": -0.0337,
+     "pf": 0.902,
+     "maxDD": 120.87,
+     "maxLossRun": 34,
+     "t": -1.69,
+     "maxdd": 120.87,
+     "be_exits": 1016,
+     "alerts": 1608,
+     "late_skipped": 30
+    },
+    "pair": {
+     "losses_prevented_R": 533.93,
+     "n_prevented": 532,
+     "profits_lost_R": 607.24,
+     "n_lost": 484,
+     "net_effect_R": -73.31
+    },
+    "years": {
+     "2020": -17.67,
+     "2021": -29.94,
+     "2022": 2.26,
+     "2023": -10.37,
+     "2024": -8.62,
+     "2025": -13.24,
+     "2026": 10.48
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 1488,
+     "rate": 30.2,
+     "total": -59.52,
+     "exp": -0.04,
+     "pf": 0.899,
+     "maxDD": 76.7,
+     "maxLossRun": 17,
+     "t": -1.45,
+     "maxdd": 76.7,
+     "be_exits": 475,
+     "alerts": 896,
+     "late_skipped": 12
+    },
+    "all_signals": {
+     "n": 2455,
+     "rate": 30.6,
+     "total": -47.49,
+     "exp": -0.0193,
+     "pf": 0.949,
+     "maxDD": 107.76,
+     "maxLossRun": 27,
+     "t": -0.91,
+     "maxdd": 107.76,
+     "be_exits": 808,
+     "alerts": 1505,
+     "late_skipped": 14
+    },
+    "pair": {
+     "losses_prevented_R": 439.13,
+     "n_prevented": 437,
+     "profits_lost_R": 477.14,
+     "n_lost": 371,
+     "net_effect_R": -38.01
+    },
+    "years": {
+     "2020": 2.13,
+     "2021": -30.91,
+     "2022": 3.1,
+     "2023": -10.1,
+     "2024": -8.92,
+     "2025": -20.13,
+     "2026": 5.31
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 1791,
+     "rate": 19.0,
+     "total": -66.28,
+     "exp": -0.037,
+     "pf": 0.861,
+     "maxDD": 89.68,
+     "maxLossRun": 26,
+     "t": -1.81,
+     "maxdd": 89.68,
+     "be_exits": 1007,
+     "alerts": 1318,
+     "late_skipped": 41
+    },
+    "all_signals": {
+     "n": 2455,
+     "rate": 18.3,
+     "total": -116.09,
+     "exp": -0.0473,
+     "pf": 0.823,
+     "maxDD": 156.78,
+     "maxLossRun": 35,
+     "t": -2.74,
+     "maxdd": 156.78,
+     "be_exits": 1399,
+     "alerts": 1807,
+     "late_skipped": 54
+    },
+    "pair": {
+     "losses_prevented_R": 727.07,
+     "n_prevented": 725,
+     "profits_lost_R": 833.68,
+     "n_lost": 674,
+     "net_effect_R": -106.62
+    },
+    "years": {
+     "2020": -13.09,
+     "2021": -19.27,
+     "2022": -15.75,
+     "2023": -6.41,
+     "2024": -14.21,
+     "2025": -10.83,
+     "2026": 13.29
+    }
+   }
+  },
+  "VT_d2": {
+   "classic": {
+    "portfolio": {
+     "n": 528,
+     "rate": 42.6,
+     "total": -31.87,
+     "exp": -0.0604,
+     "pf": 0.897,
+     "maxDD": 55.3,
+     "maxLossRun": 12,
+     "t": -1.03,
+     "maxdd": 55.3,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 990,
+     "rate": 44.3,
+     "total": -25.05,
+     "exp": -0.0253,
+     "pf": 0.955,
+     "maxDD": 85.59,
+     "maxLossRun": 19,
+     "t": -0.6,
+     "maxdd": 85.59,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2024": -22.13,
+     "2025": -28.86,
+     "2026": 19.11
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 728,
+     "rate": 18.4,
+     "total": -21.2,
+     "exp": -0.0291,
+     "pf": 0.882,
+     "maxDD": 28.68,
+     "maxLossRun": 22,
+     "t": -0.93,
+     "maxdd": 28.68,
+     "be_exits": 425,
+     "alerts": 542,
+     "late_skipped": 27
+    },
+    "all_signals": {
+     "n": 992,
+     "rate": 18.0,
+     "total": -16.59,
+     "exp": -0.0167,
+     "pf": 0.93,
+     "maxDD": 35.9,
+     "maxLossRun": 24,
+     "t": -0.61,
+     "maxdd": 35.9,
+     "be_exits": 591,
+     "alerts": 750,
+     "late_skipped": 35
+    },
+    "pair": {
+     "losses_prevented_R": 328.58,
+     "n_prevented": 329,
+     "profits_lost_R": 320.11,
+     "n_lost": 260,
+     "net_effect_R": 8.48
+    },
+    "years": {
+     "2024": -12.61,
+     "2025": -14.03,
+     "2026": 5.44
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 681,
+     "rate": 21.9,
+     "total": -14.51,
+     "exp": -0.0213,
+     "pf": 0.927,
+     "maxDD": 28.41,
+     "maxLossRun": 20,
+     "t": -0.6,
+     "maxdd": 28.41,
+     "be_exits": 344,
+     "alerts": 479,
+     "late_skipped": 9
+    },
+    "all_signals": {
+     "n": 992,
+     "rate": 21.6,
+     "total": -10.92,
+     "exp": -0.011,
+     "pf": 0.961,
+     "maxDD": 38.24,
+     "maxLossRun": 24,
+     "t": -0.37,
+     "maxdd": 38.24,
+     "be_exits": 511,
+     "alerts": 708,
+     "late_skipped": 13
+    },
+    "pair": {
+     "losses_prevented_R": 284.18,
+     "n_prevented": 284,
+     "profits_lost_R": 270.04,
+     "n_lost": 225,
+     "net_effect_R": 14.14
+    },
+    "years": {
+     "2024": -9.97,
+     "2025": -16.01,
+     "2026": 11.46
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 647,
+     "rate": 26.4,
+     "total": -14.68,
+     "exp": -0.0227,
+     "pf": 0.934,
+     "maxDD": 30.6,
+     "maxLossRun": 18,
+     "t": -0.57,
+     "maxdd": 30.6,
+     "be_exits": 264,
+     "alerts": 422,
+     "late_skipped": 4
+    },
+    "all_signals": {
+     "n": 991,
+     "rate": 25.5,
+     "total": -30.24,
+     "exp": -0.0305,
+     "pf": 0.911,
+     "maxDD": 49.9,
+     "maxLossRun": 22,
+     "t": -0.95,
+     "maxdd": 49.9,
+     "be_exits": 411,
+     "alerts": 647,
+     "late_skipped": 7
+    },
+    "pair": {
+     "losses_prevented_R": 223.45,
+     "n_prevented": 224,
+     "profits_lost_R": 228.63,
+     "n_lost": 186,
+     "net_effect_R": -5.18
+    },
+    "years": {
+     "2024": -8.54,
+     "2025": -16.3,
+     "2026": 10.16
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 620,
+     "rate": 29.7,
+     "total": -25.64,
+     "exp": -0.0413,
+     "pf": 0.892,
+     "maxDD": 34.38,
+     "maxLossRun": 13,
+     "t": -0.98,
+     "maxdd": 34.38,
+     "be_exits": 208,
+     "alerts": 378,
+     "late_skipped": 3
+    },
+    "all_signals": {
+     "n": 991,
+     "rate": 29.6,
+     "total": -22.57,
+     "exp": -0.0228,
+     "pf": 0.94,
+     "maxDD": 42.66,
+     "maxLossRun": 20,
+     "t": -0.67,
+     "maxdd": 42.66,
+     "be_exits": 337,
+     "alerts": 610,
+     "late_skipped": 4
+    },
+    "pair": {
+     "losses_prevented_R": 189.45,
+     "n_prevented": 190,
+     "profits_lost_R": 186.96,
+     "n_lost": 146,
+     "net_effect_R": 2.49
+    },
+    "years": {
+     "2024": -8.31,
+     "2025": -21.94,
+     "2026": 4.61
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 728,
+     "rate": 19.4,
+     "total": -22.13,
+     "exp": -0.0304,
+     "pf": 0.886,
+     "maxDD": 34.12,
+     "maxLossRun": 22,
+     "t": -0.93,
+     "maxdd": 34.12,
+     "be_exits": 405,
+     "alerts": 533,
+     "late_skipped": 8
+    },
+    "all_signals": {
+     "n": 992,
+     "rate": 19.0,
+     "total": -19.41,
+     "exp": -0.0196,
+     "pf": 0.924,
+     "maxDD": 40.26,
+     "maxLossRun": 24,
+     "t": -0.69,
+     "maxdd": 40.26,
+     "be_exits": 562,
+     "alerts": 736,
+     "late_skipped": 13
+    },
+    "pair": {
+     "losses_prevented_R": 308.59,
+     "n_prevented": 309,
+     "profits_lost_R": 302.93,
+     "n_lost": 251,
+     "net_effect_R": 5.66
+    },
+    "years": {
+     "2024": -13.69,
+     "2025": -17.89,
+     "2026": 9.46
+    }
+   }
+  }
+ },
+ "H1": {
+  "INF_d2": {
+   "classic": {
+    "portfolio": {
+     "n": 428,
+     "rate": 48.8,
+     "total": 35.09,
+     "exp": 0.082,
+     "pf": 1.157,
+     "maxDD": 16.27,
+     "maxLossRun": 6,
+     "t": 1.24,
+     "maxdd": 16.27,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 48.0,
+     "total": 64.73,
+     "exp": 0.0904,
+     "pf": 1.17,
+     "maxDD": 19.41,
+     "maxLossRun": 9,
+     "t": 1.73,
+     "maxdd": 19.41,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2018": -4.9,
+     "2019": -4.9,
+     "2020": 11.08,
+     "2021": 1.89,
+     "2022": 14.53,
+     "2023": 4.26,
+     "2024": 16.0,
+     "2025": -5.0,
+     "2026": 2.13
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 565,
+     "rate": 18.2,
+     "total": -9.95,
+     "exp": -0.0176,
+     "pf": 0.922,
+     "maxDD": 37.96,
+     "maxLossRun": 20,
+     "t": -0.49,
+     "maxdd": 37.96,
+     "be_exits": 346,
+     "alerts": 443,
+     "late_skipped": 19
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 18.4,
+     "total": -11.94,
+     "exp": -0.0167,
+     "pf": 0.926,
+     "maxDD": 48.37,
+     "maxLossRun": 20,
+     "t": -0.53,
+     "maxdd": 48.37,
+     "be_exits": 436,
+     "alerts": 558,
+     "late_skipped": 24
+    },
+    "pair": {
+     "losses_prevented_R": 223.22,
+     "n_prevented": 224,
+     "profits_lost_R": 299.89,
+     "n_lost": 212,
+     "net_effect_R": -76.67
+    },
+    "years": {
+     "2018": -9.94,
+     "2019": -14.07,
+     "2020": -2.88,
+     "2021": -6.11,
+     "2022": 1.75,
+     "2023": -3.07,
+     "2024": 14.14,
+     "2025": 6.05,
+     "2026": 4.18
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 524,
+     "rate": 23.5,
+     "total": 4.18,
+     "exp": 0.008,
+     "pf": 1.029,
+     "maxDD": 20.13,
+     "maxLossRun": 16,
+     "t": 0.19,
+     "maxdd": 20.13,
+     "be_exits": 268,
+     "alerts": 385,
+     "late_skipped": 8
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 24.2,
+     "total": 1.32,
+     "exp": 0.0018,
+     "pf": 1.007,
+     "maxDD": 36.46,
+     "maxLossRun": 20,
+     "t": 0.05,
+     "maxdd": 36.46,
+     "be_exits": 356,
+     "alerts": 518,
+     "late_skipped": 10
+    },
+    "pair": {
+     "losses_prevented_R": 185.2,
+     "n_prevented": 185,
+     "profits_lost_R": 248.62,
+     "n_lost": 171,
+     "net_effect_R": -63.42
+    },
+    "years": {
+     "2018": -7.04,
+     "2019": -6.6,
+     "2020": 1.06,
+     "2021": -7.16,
+     "2022": 6.95,
+     "2023": -4.12,
+     "2024": 13.76,
+     "2025": 8.03,
+     "2026": -0.69
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 504,
+     "rate": 27.4,
+     "total": 9.46,
+     "exp": 0.0188,
+     "pf": 1.062,
+     "maxDD": 18.73,
+     "maxLossRun": 12,
+     "t": 0.41,
+     "maxdd": 18.73,
+     "be_exits": 223,
+     "alerts": 355,
+     "late_skipped": 3
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 28.8,
+     "total": 16.41,
+     "exp": 0.0229,
+     "pf": 1.074,
+     "maxDD": 23.66,
+     "maxLossRun": 13,
+     "t": 0.6,
+     "maxdd": 23.66,
+     "be_exits": 301,
+     "alerts": 496,
+     "late_skipped": 4
+    },
+    "pair": {
+     "losses_prevented_R": 163.2,
+     "n_prevented": 163,
+     "profits_lost_R": 211.52,
+     "n_lost": 138,
+     "net_effect_R": -48.32
+    },
+    "years": {
+     "2018": -6.71,
+     "2019": -3.56,
+     "2020": -1.96,
+     "2021": -5.41,
+     "2022": 8.02,
+     "2023": -2.33,
+     "2024": 14.09,
+     "2025": 8.26,
+     "2026": -0.95
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 479,
+     "rate": 32.8,
+     "total": 35.44,
+     "exp": 0.074,
+     "pf": 1.222,
+     "maxDD": 13.59,
+     "maxLossRun": 11,
+     "t": 1.41,
+     "maxdd": 13.59,
+     "be_exits": 171,
+     "alerts": 321,
+     "late_skipped": 2
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 32.8,
+     "total": 37.27,
+     "exp": 0.0521,
+     "pf": 1.154,
+     "maxDD": 18.54,
+     "maxLossRun": 12,
+     "t": 1.26,
+     "maxdd": 18.54,
+     "be_exits": 250,
+     "alerts": 474,
+     "late_skipped": 2
+    },
+    "pair": {
+     "losses_prevented_R": 141.2,
+     "n_prevented": 141,
+     "profits_lost_R": 168.66,
+     "n_lost": 109,
+     "net_effect_R": -27.46
+    },
+    "years": {
+     "2018": -6.54,
+     "2019": -0.97,
+     "2020": 3.2,
+     "2021": -2.09,
+     "2022": 16.86,
+     "2023": -3.87,
+     "2024": 19.52,
+     "2025": 7.05,
+     "2026": 2.28
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 562,
+     "rate": 20.3,
+     "total": -3.1,
+     "exp": -0.0055,
+     "pf": 0.978,
+     "maxDD": 27.79,
+     "maxLossRun": 16,
+     "t": -0.14,
+     "maxdd": 27.79,
+     "be_exits": 322,
+     "alerts": 431,
+     "late_skipped": 11
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 20.1,
+     "total": -7.04,
+     "exp": -0.0098,
+     "pf": 0.96,
+     "maxDD": 39.13,
+     "maxLossRun": 20,
+     "t": -0.3,
+     "maxdd": 39.13,
+     "be_exits": 410,
+     "alerts": 547,
+     "late_skipped": 14
+    },
+    "pair": {
+     "losses_prevented_R": 209.21,
+     "n_prevented": 210,
+     "profits_lost_R": 280.98,
+     "n_lost": 200,
+     "net_effect_R": -71.77
+    },
+    "years": {
+     "2018": -9.94,
+     "2019": -10.52,
+     "2020": 1.73,
+     "2021": -5.63,
+     "2022": 4.32,
+     "2023": -6.13,
+     "2024": 14.79,
+     "2025": 5.08,
+     "2026": 3.2
+    }
+   }
+  },
+  "INF_d1": {
+   "classic": {
+    "portfolio": {
+     "n": 428,
+     "rate": 48.8,
+     "total": 35.09,
+     "exp": 0.082,
+     "pf": 1.157,
+     "maxDD": 16.27,
+     "maxLossRun": 6,
+     "t": 1.24,
+     "maxdd": 16.27,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 48.0,
+     "total": 64.73,
+     "exp": 0.0904,
+     "pf": 1.17,
+     "maxDD": 19.41,
+     "maxLossRun": 9,
+     "t": 1.73,
+     "maxdd": 19.41,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2018": -4.9,
+     "2019": -4.9,
+     "2020": 11.08,
+     "2021": 1.89,
+     "2022": 14.53,
+     "2023": 4.26,
+     "2024": 16.0,
+     "2025": -5.0,
+     "2026": 2.13
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 569,
+     "rate": 18.1,
+     "total": -3.87,
+     "exp": -0.0068,
+     "pf": 0.969,
+     "maxDD": 30.87,
+     "maxLossRun": 20,
+     "t": -0.19,
+     "maxdd": 30.87,
+     "be_exits": 355,
+     "alerts": 454,
+     "late_skipped": 12
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 17.7,
+     "total": -4.56,
+     "exp": -0.0064,
+     "pf": 0.971,
+     "maxDD": 45.19,
+     "maxLossRun": 20,
+     "t": -0.2,
+     "maxdd": 45.19,
+     "be_exits": 447,
+     "alerts": 569,
+     "late_skipped": 13
+    },
+    "pair": {
+     "losses_prevented_R": 229.22,
+     "n_prevented": 230,
+     "profits_lost_R": 298.52,
+     "n_lost": 217,
+     "net_effect_R": -69.29
+    },
+    "years": {
+     "2018": -6.01,
+     "2019": -15.07,
+     "2020": -2.73,
+     "2021": -6.11,
+     "2022": 3.75,
+     "2023": -1.07,
+     "2024": 14.14,
+     "2025": 6.05,
+     "2026": 3.18
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 529,
+     "rate": 23.3,
+     "total": 2.34,
+     "exp": 0.0044,
+     "pf": 1.016,
+     "maxDD": 19.32,
+     "maxLossRun": 16,
+     "t": 0.11,
+     "maxdd": 19.32,
+     "be_exits": 273,
+     "alerts": 391,
+     "late_skipped": 7
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 23.7,
+     "total": -3.96,
+     "exp": -0.0055,
+     "pf": 0.98,
+     "maxDD": 40.73,
+     "maxLossRun": 20,
+     "t": -0.16,
+     "maxdd": 40.73,
+     "be_exits": 359,
+     "alerts": 520,
+     "late_skipped": 8
+    },
+    "pair": {
+     "losses_prevented_R": 185.2,
+     "n_prevented": 185,
+     "profits_lost_R": 253.89,
+     "n_lost": 174,
+     "net_effect_R": -68.69
+    },
+    "years": {
+     "2018": -3.01,
+     "2019": -7.6,
+     "2020": 1.06,
+     "2021": -7.16,
+     "2022": 3.09,
+     "2023": -4.12,
+     "2024": 13.76,
+     "2025": 8.03,
+     "2026": -1.69
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 504,
+     "rate": 27.2,
+     "total": 7.97,
+     "exp": 0.0158,
+     "pf": 1.052,
+     "maxDD": 19.22,
+     "maxLossRun": 12,
+     "t": 0.35,
+     "maxdd": 19.22,
+     "be_exits": 223,
+     "alerts": 355,
+     "late_skipped": 3
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 28.6,
+     "total": 15.52,
+     "exp": 0.0217,
+     "pf": 1.07,
+     "maxDD": 23.56,
+     "maxLossRun": 13,
+     "t": 0.57,
+     "maxdd": 23.56,
+     "be_exits": 301,
+     "alerts": 496,
+     "late_skipped": 4
+    },
+    "pair": {
+     "losses_prevented_R": 162.2,
+     "n_prevented": 162,
+     "profits_lost_R": 211.42,
+     "n_lost": 139,
+     "net_effect_R": -49.21
+    },
+    "years": {
+     "2018": -7.2,
+     "2019": -3.56,
+     "2020": -1.96,
+     "2021": -5.41,
+     "2022": 8.02,
+     "2023": -2.33,
+     "2024": 14.09,
+     "2025": 8.26,
+     "2026": -1.95
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 479,
+     "rate": 32.6,
+     "total": 33.96,
+     "exp": 0.0709,
+     "pf": 1.211,
+     "maxDD": 14.08,
+     "maxLossRun": 11,
+     "t": 1.35,
+     "maxdd": 14.08,
+     "be_exits": 171,
+     "alerts": 321,
+     "late_skipped": 2
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 32.8,
+     "total": 36.47,
+     "exp": 0.0509,
+     "pf": 1.15,
+     "maxDD": 18.54,
+     "maxLossRun": 12,
+     "t": 1.23,
+     "maxdd": 18.54,
+     "be_exits": 249,
+     "alerts": 473,
+     "late_skipped": 3
+    },
+    "pair": {
+     "losses_prevented_R": 140.2,
+     "n_prevented": 140,
+     "profits_lost_R": 168.46,
+     "n_lost": 109,
+     "net_effect_R": -28.26
+    },
+    "years": {
+     "2018": -7.02,
+     "2019": -0.97,
+     "2020": 3.2,
+     "2021": -2.09,
+     "2022": 16.86,
+     "2023": -3.87,
+     "2024": 19.52,
+     "2025": 7.05,
+     "2026": 1.28
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 566,
+     "rate": 20.1,
+     "total": 0.14,
+     "exp": 0.0002,
+     "pf": 1.001,
+     "maxDD": 23.55,
+     "maxLossRun": 16,
+     "t": 0.01,
+     "maxdd": 23.55,
+     "be_exits": 329,
+     "alerts": 440,
+     "late_skipped": 6
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 19.7,
+     "total": -5.6,
+     "exp": -0.0078,
+     "pf": 0.967,
+     "maxDD": 36.68,
+     "maxLossRun": 20,
+     "t": -0.24,
+     "maxdd": 36.68,
+     "be_exits": 417,
+     "alerts": 554,
+     "late_skipped": 7
+    },
+    "pair": {
+     "losses_prevented_R": 213.21,
+     "n_prevented": 214,
+     "profits_lost_R": 283.54,
+     "n_lost": 203,
+     "net_effect_R": -70.33
+    },
+    "years": {
+     "2018": -6.86,
+     "2019": -11.52,
+     "2020": 2.88,
+     "2021": -5.63,
+     "2022": 5.32,
+     "2023": -6.13,
+     "2024": 14.79,
+     "2025": 5.08,
+     "2026": 2.2
+    }
+   }
+  },
+  "INF_d5": {
+   "classic": {
+    "portfolio": {
+     "n": 428,
+     "rate": 48.8,
+     "total": 35.09,
+     "exp": 0.082,
+     "pf": 1.157,
+     "maxDD": 16.27,
+     "maxLossRun": 6,
+     "t": 1.24,
+     "maxdd": 16.27,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 48.0,
+     "total": 64.73,
+     "exp": 0.0904,
+     "pf": 1.17,
+     "maxDD": 19.41,
+     "maxLossRun": 9,
+     "t": 1.73,
+     "maxdd": 19.41,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2018": -4.9,
+     "2019": -4.9,
+     "2020": 11.08,
+     "2021": 1.89,
+     "2022": 14.53,
+     "2023": 4.26,
+     "2024": 16.0,
+     "2025": -5.0,
+     "2026": 2.13
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 563,
+     "rate": 18.7,
+     "total": -12.99,
+     "exp": -0.0231,
+     "pf": 0.905,
+     "maxDD": 37.34,
+     "maxLossRun": 20,
+     "t": -0.62,
+     "maxdd": 37.34,
+     "be_exits": 334,
+     "alerts": 434,
+     "late_skipped": 26
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 18.4,
+     "total": -16.95,
+     "exp": -0.0237,
+     "pf": 0.901,
+     "maxDD": 51.75,
+     "maxLossRun": 20,
+     "t": -0.73,
+     "maxdd": 51.75,
+     "be_exits": 427,
+     "alerts": 553,
+     "late_skipped": 29
+    },
+    "pair": {
+     "losses_prevented_R": 214.22,
+     "n_prevented": 215,
+     "profits_lost_R": 295.91,
+     "n_lost": 212,
+     "net_effect_R": -81.68
+    },
+    "years": {
+     "2018": -7.47,
+     "2019": -16.07,
+     "2020": -4.88,
+     "2021": -5.34,
+     "2022": 4.62,
+     "2023": -6.58,
+     "2024": 13.14,
+     "2025": 6.42,
+     "2026": 3.18
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 524,
+     "rate": 23.9,
+     "total": 4.14,
+     "exp": 0.0079,
+     "pf": 1.028,
+     "maxDD": 20.55,
+     "maxLossRun": 16,
+     "t": 0.18,
+     "maxdd": 20.55,
+     "be_exits": 262,
+     "alerts": 381,
+     "late_skipped": 12
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 24.4,
+     "total": 1.1,
+     "exp": 0.0015,
+     "pf": 1.005,
+     "maxDD": 37.05,
+     "maxLossRun": 20,
+     "t": 0.04,
+     "maxdd": 37.05,
+     "be_exits": 350,
+     "alerts": 515,
+     "late_skipped": 13
+    },
+    "pair": {
+     "losses_prevented_R": 181.2,
+     "n_prevented": 181,
+     "profits_lost_R": 244.84,
+     "n_lost": 169,
+     "net_effect_R": -63.63
+    },
+    "years": {
+     "2018": -8.22,
+     "2019": -7.6,
+     "2020": 1.06,
+     "2021": -5.4,
+     "2022": 6.95,
+     "2023": -4.12,
+     "2024": 13.76,
+     "2025": 8.4,
+     "2026": -0.69
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 504,
+     "rate": 27.8,
+     "total": 10.24,
+     "exp": 0.0203,
+     "pf": 1.066,
+     "maxDD": 17.32,
+     "maxLossRun": 12,
+     "t": 0.44,
+     "maxdd": 17.32,
+     "be_exits": 218,
+     "alerts": 351,
+     "late_skipped": 7
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 29.1,
+     "total": 17.19,
+     "exp": 0.024,
+     "pf": 1.077,
+     "maxDD": 22.25,
+     "maxLossRun": 13,
+     "t": 0.63,
+     "maxdd": 22.25,
+     "be_exits": 296,
+     "alerts": 493,
+     "late_skipped": 7
+    },
+    "pair": {
+     "losses_prevented_R": 160.2,
+     "n_prevented": 160,
+     "profits_lost_R": 207.74,
+     "n_lost": 136,
+     "net_effect_R": -47.54
+    },
+    "years": {
+     "2018": -8.07,
+     "2019": -3.56,
+     "2020": -1.96,
+     "2021": -2.64,
+     "2022": 8.02,
+     "2023": -2.33,
+     "2024": 14.09,
+     "2025": 8.63,
+     "2026": -1.95
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 478,
+     "rate": 33.3,
+     "total": 40.0,
+     "exp": 0.0837,
+     "pf": 1.252,
+     "maxDD": 11.17,
+     "maxLossRun": 11,
+     "t": 1.59,
+     "maxdd": 11.17,
+     "be_exits": 166,
+     "alerts": 317,
+     "late_skipped": 6
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 33.1,
+     "total": 38.06,
+     "exp": 0.0532,
+     "pf": 1.155,
+     "maxDD": 18.43,
+     "maxLossRun": 12,
+     "t": 1.27,
+     "maxdd": 18.43,
+     "be_exits": 245,
+     "alerts": 470,
+     "late_skipped": 6
+    },
+    "pair": {
+     "losses_prevented_R": 138.2,
+     "n_prevented": 138,
+     "profits_lost_R": 164.88,
+     "n_lost": 107,
+     "net_effect_R": -26.67
+    },
+    "years": {
+     "2018": -4.11,
+     "2019": -0.97,
+     "2020": 3.2,
+     "2021": 0.67,
+     "2022": 16.86,
+     "2023": -3.87,
+     "2024": 19.52,
+     "2025": 7.42,
+     "2026": 1.28
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 559,
+     "rate": 20.9,
+     "total": 3.38,
+     "exp": 0.006,
+     "pf": 1.024,
+     "maxDD": 21.68,
+     "maxLossRun": 15,
+     "t": 0.15,
+     "maxdd": 21.68,
+     "be_exits": 315,
+     "alerts": 428,
+     "late_skipped": 11
+    },
+    "all_signals": {
+     "n": 716,
+     "rate": 20.4,
+     "total": -1.9,
+     "exp": -0.0026,
+     "pf": 0.989,
+     "maxDD": 34.35,
+     "maxLossRun": 20,
+     "t": -0.08,
+     "maxdd": 34.35,
+     "be_exits": 406,
+     "alerts": 548,
+     "late_skipped": 13
+    },
+    "pair": {
+     "losses_prevented_R": 207.21,
+     "n_prevented": 208,
+     "profits_lost_R": 273.84,
+     "n_lost": 198,
+     "net_effect_R": -66.63
+    },
+    "years": {
+     "2018": -7.47,
+     "2019": -11.52,
+     "2020": 0.73,
+     "2021": -2.86,
+     "2022": 8.18,
+     "2023": -7.13,
+     "2024": 14.79,
+     "2025": 5.45,
+     "2026": 3.2
+    }
+   }
+  },
+  "INF_cost2": {
+   "classic": {
+    "portfolio": {
+     "n": 419,
+     "rate": 48.2,
+     "total": 20.98,
+     "exp": 0.0501,
+     "pf": 1.094,
+     "maxDD": 20.24,
+     "maxLossRun": 6,
+     "t": 0.76,
+     "maxdd": 20.24,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 696,
+     "rate": 47.3,
+     "total": 38.28,
+     "exp": 0.055,
+     "pf": 1.1,
+     "maxDD": 28.34,
+     "maxLossRun": 9,
+     "t": 1.05,
+     "maxdd": 28.34,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2018": -7.87,
+     "2019": -6.58,
+     "2020": 8.87,
+     "2021": -0.92,
+     "2022": 12.98,
+     "2023": 4.4,
+     "2024": 14.06,
+     "2025": -5.7,
+     "2026": 1.73
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 548,
+     "rate": 17.5,
+     "total": -23.55,
+     "exp": -0.043,
+     "pf": 0.824,
+     "maxDD": 37.21,
+     "maxLossRun": 17,
+     "t": -1.19,
+     "maxdd": 37.21,
+     "be_exits": 336,
+     "alerts": 425,
+     "late_skipped": 11
+    },
+    "all_signals": {
+     "n": 696,
+     "rate": 18.0,
+     "total": -28.05,
+     "exp": -0.0403,
+     "pf": 0.834,
+     "maxDD": 52.64,
+     "maxLossRun": 22,
+     "t": -1.28,
+     "maxdd": 52.64,
+     "be_exits": 424,
+     "alerts": 541,
+     "late_skipped": 13
+    },
+    "pair": {
+     "losses_prevented_R": 220.2,
+     "n_prevented": 220,
+     "profits_lost_R": 286.52,
+     "n_lost": 204,
+     "net_effect_R": -66.32
+    },
+    "years": {
+     "2018": -8.53,
+     "2019": -15.62,
+     "2020": -0.06,
+     "2021": -7.84,
+     "2022": 1.48,
+     "2023": -4.77,
+     "2024": 7.76,
+     "2025": 1.73,
+     "2026": 2.3
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 515,
+     "rate": 21.9,
+     "total": -21.94,
+     "exp": -0.0426,
+     "pf": 0.858,
+     "maxDD": 32.95,
+     "maxLossRun": 15,
+     "t": -1.03,
+     "maxdd": 32.95,
+     "be_exits": 264,
+     "alerts": 373,
+     "late_skipped": 4
+    },
+    "all_signals": {
+     "n": 696,
+     "rate": 22.8,
+     "total": -28.9,
+     "exp": -0.0415,
+     "pf": 0.865,
+     "maxDD": 52.41,
+     "maxLossRun": 22,
+     "t": -1.16,
+     "maxdd": 52.41,
+     "be_exits": 344,
+     "alerts": 495,
+     "late_skipped": 5
+    },
+    "pair": {
+     "losses_prevented_R": 174.21,
+     "n_prevented": 174,
+     "profits_lost_R": 241.39,
+     "n_lost": 170,
+     "net_effect_R": -67.18
+    },
+    "years": {
+     "2018": -9.37,
+     "2019": -7.34,
+     "2020": -3.41,
+     "2021": -9.87,
+     "2022": 8.2,
+     "2023": -9.29,
+     "2024": 7.9,
+     "2025": 2.76,
+     "2026": -1.52
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 491,
+     "rate": 26.7,
+     "total": -7.72,
+     "exp": -0.0157,
+     "pf": 0.952,
+     "maxDD": 23.61,
+     "maxLossRun": 12,
+     "t": -0.34,
+     "maxdd": 23.61,
+     "be_exits": 213,
+     "alerts": 339,
+     "late_skipped": 2
+    },
+    "all_signals": {
+     "n": 696,
+     "rate": 27.9,
+     "total": -11.46,
+     "exp": -0.0165,
+     "pf": 0.951,
+     "maxDD": 39.82,
+     "maxLossRun": 14,
+     "t": -0.43,
+     "maxdd": 39.82,
+     "be_exits": 287,
+     "alerts": 472,
+     "late_skipped": 2
+    },
+    "pair": {
+     "losses_prevented_R": 152.19,
+     "n_prevented": 152,
+     "profits_lost_R": 201.93,
+     "n_lost": 135,
+     "net_effect_R": -49.74
+    },
+    "years": {
+     "2018": -10.21,
+     "2019": -4.43,
+     "2020": 0.91,
+     "2021": -5.66,
+     "2022": 7.04,
+     "2023": -8.48,
+     "2024": 11.88,
+     "2025": 3.01,
+     "2026": -1.78
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 466,
+     "rate": 32.2,
+     "total": 17.72,
+     "exp": 0.038,
+     "pf": 1.106,
+     "maxDD": 19.68,
+     "maxLossRun": 11,
+     "t": 0.72,
+     "maxdd": 19.68,
+     "be_exits": 162,
+     "alerts": 307,
+     "late_skipped": 2
+    },
+    "all_signals": {
+     "n": 696,
+     "rate": 31.8,
+     "total": 5.23,
+     "exp": 0.0075,
+     "pf": 1.02,
+     "maxDD": 27.69,
+     "maxLossRun": 13,
+     "t": 0.18,
+     "maxdd": 27.69,
+     "be_exits": 237,
+     "alerts": 447,
+     "late_skipped": 2
+    },
+    "pair": {
+     "losses_prevented_R": 129.19,
+     "n_prevented": 129,
+     "profits_lost_R": 162.24,
+     "n_lost": 108,
+     "net_effect_R": -33.05
+    },
+    "years": {
+     "2018": -9.7,
+     "2019": -5.03,
+     "2020": 6.3,
+     "2021": -1.9,
+     "2022": 15.47,
+     "2023": -6.14,
+     "2024": 13.47,
+     "2025": 3.8,
+     "2026": 1.45
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 538,
+     "rate": 20.4,
+     "total": -7.25,
+     "exp": -0.0135,
+     "pf": 0.95,
+     "maxDD": 22.04,
+     "maxLossRun": 15,
+     "t": -0.33,
+     "maxdd": 22.04,
+     "be_exits": 300,
+     "alerts": 404,
+     "late_skipped": 9
+    },
+    "all_signals": {
+     "n": 696,
+     "rate": 20.3,
+     "total": -15.89,
+     "exp": -0.0228,
+     "pf": 0.915,
+     "maxDD": 37.48,
+     "maxLossRun": 22,
+     "t": -0.65,
+     "maxdd": 37.48,
+     "be_exits": 390,
+     "alerts": 524,
+     "late_skipped": 11
+    },
+    "pair": {
+     "losses_prevented_R": 202.2,
+     "n_prevented": 202,
+     "profits_lost_R": 256.37,
+     "n_lost": 188,
+     "net_effect_R": -54.17
+    },
+    "years": {
+     "2018": -8.53,
+     "2019": -7.8,
+     "2020": 1.89,
+     "2021": -5.59,
+     "2022": 8.09,
+     "2023": -8.29,
+     "2024": 10.84,
+     "2025": 0.79,
+     "2026": 1.35
+    }
+   }
+  },
+  "PRI_d2": {
+   "classic": {
+    "portfolio": {
+     "n": 345,
+     "rate": 49.9,
+     "total": 41.6,
+     "exp": 0.1206,
+     "pf": 1.237,
+     "maxDD": 10.65,
+     "maxLossRun": 6,
+     "t": 1.6,
+     "maxdd": 10.65,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 583,
+     "rate": 47.9,
+     "total": 62.39,
+     "exp": 0.107,
+     "pf": 1.202,
+     "maxDD": 18.96,
+     "maxLossRun": 9,
+     "t": 1.83,
+     "maxdd": 18.96,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2020": 9.96,
+     "2021": 1.28,
+     "2022": 14.88,
+     "2023": 3.48,
+     "2024": 13.63,
+     "2025": -5.01,
+     "2026": 3.38
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 454,
+     "rate": 18.9,
+     "total": 22.48,
+     "exp": 0.0495,
+     "pf": 1.251,
+     "maxDD": 10.91,
+     "maxLossRun": 17,
+     "t": 1.17,
+     "maxdd": 10.91,
+     "be_exits": 284,
+     "alerts": 367,
+     "late_skipped": 3
+    },
+    "all_signals": {
+     "n": 583,
+     "rate": 18.7,
+     "total": 22.33,
+     "exp": 0.0383,
+     "pf": 1.189,
+     "maxDD": 23.03,
+     "maxLossRun": 20,
+     "t": 1.05,
+     "maxdd": 23.03,
+     "be_exits": 363,
+     "alerts": 469,
+     "late_skipped": 3
+    },
+    "pair": {
+     "losses_prevented_R": 193.0,
+     "n_prevented": 193,
+     "profits_lost_R": 233.06,
+     "n_lost": 170,
+     "net_effect_R": -40.06
+    },
+    "years": {
+     "2020": 4.39,
+     "2021": -5.09,
+     "2022": 4.64,
+     "2023": -4.09,
+     "2024": 12.75,
+     "2025": 6.07,
+     "2026": 3.82
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 424,
+     "rate": 22.9,
+     "total": 12.54,
+     "exp": 0.0296,
+     "pf": 1.114,
+     "maxDD": 14.43,
+     "maxLossRun": 16,
+     "t": 0.62,
+     "maxdd": 14.43,
+     "be_exits": 222,
+     "alerts": 316,
+     "late_skipped": 2
+    },
+    "all_signals": {
+     "n": 583,
+     "rate": 23.8,
+     "total": 14.35,
+     "exp": 0.0246,
+     "pf": 1.09,
+     "maxDD": 31.64,
+     "maxLossRun": 20,
+     "t": 0.6,
+     "maxdd": 31.64,
+     "be_exits": 292,
+     "alerts": 426,
+     "late_skipped": 2
+    },
+    "pair": {
+     "losses_prevented_R": 152.0,
+     "n_prevented": 152,
+     "profits_lost_R": 200.03,
+     "n_lost": 140,
+     "net_effect_R": -48.04
+    },
+    "years": {
+     "2020": 2.24,
+     "2021": -7.61,
+     "2022": 8.39,
+     "2023": -8.27,
+     "2024": 10.4,
+     "2025": 8.06,
+     "2026": -0.67
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 412,
+     "rate": 26.7,
+     "total": 17.38,
+     "exp": 0.0422,
+     "pf": 1.148,
+     "maxDD": 12.93,
+     "maxLossRun": 12,
+     "t": 0.83,
+     "maxdd": 12.93,
+     "be_exits": 189,
+     "alerts": 296,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 583,
+     "rate": 28.3,
+     "total": 19.81,
+     "exp": 0.034,
+     "pf": 1.111,
+     "maxDD": 26.74,
+     "maxLossRun": 12,
+     "t": 0.79,
+     "maxdd": 26.74,
+     "be_exits": 246,
+     "alerts": 406,
+     "late_skipped": 0
+    },
+    "pair": {
+     "losses_prevented_R": 131.99,
+     "n_prevented": 132,
+     "profits_lost_R": 174.57,
+     "n_lost": 114,
+     "net_effect_R": -42.58
+    },
+    "years": {
+     "2020": 3.06,
+     "2021": -5.84,
+     "2022": 7.88,
+     "2023": -5.49,
+     "2024": 10.76,
+     "2025": 7.95,
+     "2026": -0.93
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 388,
+     "rate": 32.2,
+     "total": 35.16,
+     "exp": 0.0906,
+     "pf": 1.286,
+     "maxDD": 11.35,
+     "maxLossRun": 10,
+     "t": 1.54,
+     "maxdd": 11.35,
+     "be_exits": 144,
+     "alerts": 263,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 583,
+     "rate": 31.7,
+     "total": 26.47,
+     "exp": 0.0454,
+     "pf": 1.133,
+     "maxDD": 23.74,
+     "maxLossRun": 12,
+     "t": 0.98,
+     "maxdd": 23.74,
+     "be_exits": 205,
+     "alerts": 381,
+     "late_skipped": 0
+    },
+    "pair": {
+     "losses_prevented_R": 110.99,
+     "n_prevented": 111,
+     "profits_lost_R": 146.9,
+     "n_lost": 94,
+     "net_effect_R": -35.91
+    },
+    "years": {
+     "2020": 2.49,
+     "2021": -3.71,
+     "2022": 16.05,
+     "2023": -5.03,
+     "2024": 16.02,
+     "2025": 7.04,
+     "2026": 2.29
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 452,
+     "rate": 20.8,
+     "total": 21.48,
+     "exp": 0.0475,
+     "pf": 1.216,
+     "maxDD": 12.12,
+     "maxLossRun": 15,
+     "t": 1.08,
+     "maxdd": 12.12,
+     "be_exits": 264,
+     "alerts": 355,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 583,
+     "rate": 20.4,
+     "total": 20.87,
+     "exp": 0.0358,
+     "pf": 1.16,
+     "maxDD": 23.34,
+     "maxLossRun": 20,
+     "t": 0.95,
+     "maxdd": 23.34,
+     "be_exits": 340,
+     "alerts": 456,
+     "late_skipped": 0
+    },
+    "pair": {
+     "losses_prevented_R": 179.98,
+     "n_prevented": 180,
+     "profits_lost_R": 221.5,
+     "n_lost": 160,
+     "net_effect_R": -41.52
+    },
+    "years": {
+     "2020": 5.23,
+     "2021": -4.6,
+     "2022": 6.18,
+     "2023": -6.68,
+     "2024": 13.43,
+     "2025": 5.07,
+     "2026": 2.85
+    }
+   }
+  },
+  "VT_d2": {
+   "classic": {
+    "portfolio": {
+     "n": 131,
+     "rate": 46.6,
+     "total": 9.38,
+     "exp": 0.0716,
+     "pf": 1.133,
+     "maxDD": 11.08,
+     "maxLossRun": 6,
+     "t": 0.56,
+     "maxdd": 11.08,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 212,
+     "rate": 46.7,
+     "total": 39.76,
+     "exp": 0.1875,
+     "pf": 1.348,
+     "maxDD": 15.15,
+     "maxLossRun": 9,
+     "t": 1.77,
+     "maxdd": 15.15,
+     "be_exits": 0,
+     "alerts": 0,
+     "late_skipped": 0
+    },
+    "pair": null,
+    "years": {
+     "2024": 18.25,
+     "2025": -5.03,
+     "2026": -3.84
+    }
+   },
+   "be0.20R": {
+    "portfolio": {
+     "n": 173,
+     "rate": 18.5,
+     "total": 17.84,
+     "exp": 0.1031,
+     "pf": 1.521,
+     "maxDD": 7.23,
+     "maxLossRun": 15,
+     "t": 1.27,
+     "maxdd": 7.23,
+     "be_exits": 108,
+     "alerts": 140,
+     "late_skipped": 1
+    },
+    "all_signals": {
+     "n": 212,
+     "rate": 19.8,
+     "total": 29.76,
+     "exp": 0.1404,
+     "pf": 1.773,
+     "maxDD": 5.56,
+     "maxLossRun": 20,
+     "t": 1.95,
+     "maxdd": 5.56,
+     "be_exits": 133,
+     "alerts": 175,
+     "late_skipped": 1
+    },
+    "pair": {
+     "losses_prevented_R": 76.16,
+     "n_prevented": 76,
+     "profits_lost_R": 86.16,
+     "n_lost": 57,
+     "net_effect_R": -10.0
+    },
+    "years": {
+     "2024": 14.51,
+     "2025": 4.02,
+     "2026": -0.69
+    }
+   },
+   "be0.30R": {
+    "portfolio": {
+     "n": 162,
+     "rate": 22.2,
+     "total": 15.47,
+     "exp": 0.0955,
+     "pf": 1.417,
+     "maxDD": 6.4,
+     "maxLossRun": 14,
+     "t": 1.11,
+     "maxdd": 6.4,
+     "be_exits": 90,
+     "alerts": 126,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 212,
+     "rate": 24.1,
+     "total": 30.83,
+     "exp": 0.1454,
+     "pf": 1.623,
+     "maxDD": 7.59,
+     "maxLossRun": 20,
+     "t": 1.89,
+     "maxdd": 7.59,
+     "be_exits": 113,
+     "alerts": 164,
+     "late_skipped": 0
+    },
+    "pair": {
+     "losses_prevented_R": 65.16,
+     "n_prevented": 65,
+     "profits_lost_R": 74.09,
+     "n_lost": 48,
+     "net_effect_R": -8.93
+    },
+    "years": {
+     "2024": 12.89,
+     "2025": 7.94,
+     "2026": -5.36
+    }
+   },
+   "be0.40R": {
+    "portfolio": {
+     "n": 158,
+     "rate": 26.6,
+     "total": 18.91,
+     "exp": 0.1197,
+     "pf": 1.45,
+     "maxDD": 7.24,
+     "maxLossRun": 9,
+     "t": 1.28,
+     "maxdd": 7.24,
+     "be_exits": 75,
+     "alerts": 117,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 212,
+     "rate": 27.4,
+     "total": 32.52,
+     "exp": 0.1534,
+     "pf": 1.577,
+     "maxDD": 9.26,
+     "maxLossRun": 12,
+     "t": 1.9,
+     "maxdd": 9.26,
+     "be_exits": 99,
+     "alerts": 157,
+     "late_skipped": 0
+    },
+    "pair": {
+     "losses_prevented_R": 58.16,
+     "n_prevented": 58,
+     "profits_lost_R": 65.39,
+     "n_lost": 41,
+     "net_effect_R": -7.24
+    },
+    "years": {
+     "2024": 17.95,
+     "2025": 7.14,
+     "2026": -6.18
+    }
+   },
+   "be0.50R": {
+    "portfolio": {
+     "n": 151,
+     "rate": 31.8,
+     "total": 24.49,
+     "exp": 0.1622,
+     "pf": 1.546,
+     "maxDD": 7.24,
+     "maxLossRun": 9,
+     "t": 1.59,
+     "maxdd": 7.24,
+     "be_exits": 59,
+     "alerts": 106,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 212,
+     "rate": 30.7,
+     "total": 34.84,
+     "exp": 0.1644,
+     "pf": 1.55,
+     "maxDD": 9.26,
+     "maxLossRun": 12,
+     "t": 1.96,
+     "maxdd": 9.26,
+     "be_exits": 85,
+     "alerts": 148,
+     "late_skipped": 0
+    },
+    "pair": {
+     "losses_prevented_R": 51.16,
+     "n_prevented": 51,
+     "profits_lost_R": 56.07,
+     "n_lost": 34,
+     "net_effect_R": -4.91
+    },
+    "years": {
+     "2024": 20.49,
+     "2025": 6.98,
+     "2026": -2.97
+    }
+   },
+   "atr0.5": {
+    "portfolio": {
+     "n": 172,
+     "rate": 20.3,
+     "total": 17.5,
+     "exp": 0.1018,
+     "pf": 1.447,
+     "maxDD": 8.23,
+     "maxLossRun": 15,
+     "t": 1.19,
+     "maxdd": 8.23,
+     "be_exits": 99,
+     "alerts": 134,
+     "late_skipped": 0
+    },
+    "all_signals": {
+     "n": 212,
+     "rate": 21.2,
+     "total": 27.39,
+     "exp": 0.1292,
+     "pf": 1.603,
+     "maxDD": 6.56,
+     "maxLossRun": 20,
+     "t": 1.72,
+     "maxdd": 6.56,
+     "be_exits": 123,
+     "alerts": 168,
+     "late_skipped": 0
+    },
+    "pair": {
+     "losses_prevented_R": 69.16,
+     "n_prevented": 69,
+     "profits_lost_R": 81.52,
+     "n_lost": 54,
+     "net_effect_R": -12.37
+    },
+    "years": {
+     "2024": 16.71,
+     "2025": 3.02,
+     "2026": -2.22
+    }
+   }
+  }
+ }
+}

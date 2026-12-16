@@ -2,7 +2,7 @@
 // دوال نقية بدون شبكة أو قاعدة بيانات. نفس الكود يحسب النتيجة بالخادم وبالواجهة، فما يصير اختلاف بينهم.
 // الشمعة: {time (ثواني UTC لبداية الشمعة), open, high, low, close}
 
-export const CORE_VERSION = "2026-12-15.1";
+export const CORE_VERSION = "2026-12-16.1";
 export const LOCKED_FIELDS = ["sym", "tf", "side", "sig_time", "order_type", "entry", "lo", "hi", "sl", "tp1", "tp2", "tp3"];
 // قاعدة الإدارة المعلنة: ثلث عند كل هدف، ونقل الوقف للدخول بعد الهدف الأول
 export const MGMT = { id: "thirds_be", parts: [1 / 3, 1 / 3, 1 / 3], beAfter: 1 };
@@ -84,9 +84,11 @@ export function track(plan, cs, opts = {}) {
         out.state = "closed"; out.exitTime = b.time; out.reason = "sl"; break;
       }
     }
+    // التأمين المبكر (اختياري): من أول شمعة تبدأ بعد لحظة إرسال تنبيه التأمين، الوقف على الدخول. بدون beAt = نفس السلوك السابق حرفياً.
+    if (opts.beAt != null && b.time >= opts.beAt && out.best === 0 && sl !== entry) { sl = entry; out.beEarly = true; }
     // الوقف أولاً
     if (d > 0 ? b.low <= sl : b.high >= sl) {
-      const k = out.best >= mg.beAfter ? "be" : "sl";
+      const k = out.best >= mg.beAfter || out.beEarly ? "be" : "sl";
       realized += remaining * legR(sl); out.legs.push({ k, t: b.time, px: sl, w: remaining }); remaining = 0;
       out.state = "closed"; out.exitTime = b.time; out.reason = k; break;
     }
@@ -117,7 +119,7 @@ export function classify(t) {
   if (t.state === "open") return { status: "open", label: t.best ? `مفتوحة · تحقق الهدف ${t.best}` : "مفتوحة" };
   if (t.reason === "tp3") return { status: "win", label: "الهدف 3 ✓" };
   const status = t.r > 0 ? "win" : t.r < 0 ? "loss" : "breakeven";
-  if (t.reason === "be") return { status, label: `الهدف ${t.best} ✓ ثم الخروج على الدخول` };
+  if (t.reason === "be") return { status, label: t.best ? `الهدف ${t.best} ✓ ثم الخروج على الدخول` : "تأمين مبكر: الخروج على الدخول (بعد التكاليف)" };
   return { status, label: "ضربت الوقف" };
 }
 

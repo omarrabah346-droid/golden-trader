@@ -3,6 +3,7 @@
 // التحليل (analyze/decide/planFor) نفس كود المنصة حرفياً. التوليد والمتابعة والنتيجة من engine-core/vx-signal-core.mjs (نفس الملف بالمنصة والاختبارات).
 // إصلاح 2026-12-15: شموع مكتملة فقط · التوصية تنكتب مرة وحدة وما تتعدّل · متابعة مستمرة بدون حد يومي · منع التكرار والبيانات القديمة · المفتوحة ما تنحسب ربح.
 import * as C from "./vx-signal-core.mjs";
+import * as TGM from "./tg-messages.mjs";
 const ENGINE_VER = "engine-2026-12-15.1+" + C.CORE_VERSION;
 const TZ_DEFAULT = "Asia/Baghdad";
 let TZ = TZ_DEFAULT;
@@ -21,7 +22,7 @@ const SYMS=[
   {s:"BTC/USD",n:"بيتكوين",pip:1,dec:2,lot:1,p:95000,vol:.006,q:"usd"},
   {s:"ETH/USD",n:"إيثريوم",pip:.1,dec:2,lot:1,p:3200,vol:.008,q:"usd"}
 ];
-const TFS={M5:{td:"5min",bn:"5m",s:300,w:.3},M15:{td:"15min",bn:"15m",s:900,w:.5},M30:{td:"30min",bn:"30m",s:1800,w:.75},H1:{td:"1h",bn:"1h",s:3600,w:1},H4:{td:"4h",bn:"4h",s:14400,w:1.5},D1:{td:"1day",bn:"1d",s:86400,w:2}};
+const TFS={M1:{td:"1min",bn:"1m",s:60,w:.1},M5:{td:"5min",bn:"5m",s:300,w:.3},M15:{td:"15min",bn:"15m",s:900,w:.5},M30:{td:"30min",bn:"30m",s:1800,w:.75},H1:{td:"1h",bn:"1h",s:3600,w:1},H4:{td:"4h",bn:"4h",s:14400,w:1.5},D1:{td:"1day",bn:"1d",s:86400,w:2}};
 const TFK=Object.keys(TFS);
 const MTFK=["M15","H1","H4","D1"];
 const W={tech:.30,cls:.20,smc:.15,wav:.15,tim:.10,num:.10};
@@ -457,9 +458,9 @@ const setCfg = (key, value) => db("config?on_conflict=key", { method: "POST", he
 /* ===== بيانات الأسعار ===== */
 let nextSlot = 0, GAP = 7600;
 async function slot() { const now = Date.now(), at = Math.max(now, nextSlot); nextSlot = at + GAP; if (at > now) await new Promise(r => setTimeout(r, at - now)); }
-async function fetchTD(sym, tf) {
+async function fetchTD(sym, tf, n = 1000) {
   await slot();
-  const u = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym.s)}&interval=${TFS[tf].td}&outputsize=1000&timezone=UTC&apikey=${encodeURIComponent(S.key)}`;
+  const u = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym.s)}&interval=${TFS[tf].td}&outputsize=${Math.max(10, Math.min(5000, n))}&timezone=UTC&apikey=${encodeURIComponent(S.key)}`;
   const r = await fetch(u); const j = await r.json();
   if (j.status === "error" || !j.values) throw new Error(j.message || "خطأ من مزوّد البيانات");
   return j.values.slice().reverse().map(v => ({ time: Math.floor(Date.parse(v.datetime.length <= 10 ? v.datetime + "T00:00:00Z" : v.datetime.replace(" ", "T") + "Z") / 1000), open: +v.open, high: +v.high, low: +v.low, close: +v.close }));
@@ -473,13 +474,43 @@ async function tgSend(text) {
   if (!TG.token || !TG.chats.length) throw new Error("ما في توكن بوت أو قناة بالإعدادات");
   let ok = 0; const errs = [];
   for (const chat of TG.chats) {
-    try {
-      const r = await fetch(`https://api.telegram.org/bot${TG.token}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true }) });
-      const j = await r.json(); if (j.ok) ok++; else errs.push(`${chat}: ${j.description || "رُفضت"}`);
-    } catch (e) { errs.push(`${chat}: فشل الاتصال`); }
+    try { await tgOne(chat, text); ok++; } catch (e) { errs.push(`${chat}: ${e.message}`); }
   }
   if (!ok) throw new Error(errs.join(" · ") || "تيليجرام رفض الرسالة");
   if (errs.length) tgErr = errs.join(" · ");
+}
+/** رسالة وحدة لقناة وحدة. replyTo = message_id لرسالة الصفقة الأصلية. يرجّع message_id */
+async function tgOne(chat, text, replyTo = null) {
+  const body = { chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true };
+  if (replyTo) body.reply_parameters = { message_id: Number(replyTo), allow_sending_without_reply: true };
+  let r; try { r = await fetch(`https://api.telegram.org/bot${TG.token}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+  catch (_) { throw new Error("فشل الاتصال"); }
+  const j = await r.json(); if (!j.ok) throw new Error(j.description || "رُفضت"); return j.result.message_id;
+}
+/* ===== تسليم مضمون بدون تكرار: نحجز صف (التوصية، النوع، القناة) قبل الإرسال. الحجز فريد بالقاعدة، فإعادة التشغيل أو دورتين بنفس الوقت ما يكررون. =====
+   فشل الإرسال = نعيد المحاولة لحد 3 مرات ما دام الحدث جديد. إذا انقطع التشغيل بين الإرسال وحفظ المعرّف، الصف يبقى «claimed» وما ينعاد (نفضّل رسالة ناقصة على مكررة). */
+async function tgDeliver(signalId, kind, text, eventAt) {
+  const rows = TG.chats.map(chat => ({ signal_id: signalId, kind, chat: String(chat), status: "claimed", text, event_at: new Date(eventAt * 1000).toISOString(), attempts: 1 }));
+  let mine = [];
+  try { mine = await db("tg_messages?on_conflict=signal_id,kind,chat&select=id,chat", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify(rows) }) || []; }
+  catch (e) { throw new Error("tg_messages: " + e.message); }
+  const retry = await db(`tg_messages?signal_id=eq.${encodeURIComponent(signalId)}&kind=eq.${kind}&status=eq.failed&attempts=lt.3&select=id,chat,attempts`).catch(() => []) || [];
+  for (const f of retry) {
+    const got = await db(`tg_messages?id=eq.${f.id}&status=eq.failed&select=id,chat`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "claimed", attempts: f.attempts + 1 }) }).catch(() => []);
+    if (got && got.length) mine.push(got[0]);
+  }
+  if (!mine.length) return 0;
+  const parents = kind === "signal" ? [] : await db(`tg_messages?signal_id=eq.${encodeURIComponent(signalId)}&kind=eq.signal&status=eq.sent&select=chat,message_id`).catch(() => []) || [];
+  let ok = 0;
+  for (const m of mine) {
+    const parent = parents.find(x => x.chat === m.chat);
+    if (kind !== "signal" && !parent) { await db(`tg_messages?id=eq.${m.id}`, { method: "PATCH", body: JSON.stringify({ status: "skipped", err: "رسالة الصفقة الأصلية مو موجودة بهذي القناة" }) }).catch(() => {}); continue; }
+    try {
+      const mid = await tgOne(m.chat, text, parent ? parent.message_id : null);
+      await db(`tg_messages?id=eq.${m.id}`, { method: "PATCH", body: JSON.stringify({ status: "sent", message_id: mid, reply_to: parent ? parent.message_id : null, sent_at: new Date().toISOString() }) }); ok++;
+    } catch (e) { tgErr = `${m.chat}: ${e.message}`; await db(`tg_messages?id=eq.${m.id}`, { method: "PATCH", body: JSON.stringify({ status: "failed", err: String(e.message).slice(0, 300) }) }).catch(() => {}); }
+  }
+  return ok;
 }
  
 /* ===== فلتر الجودة: التوصية ما تنرسل إلا إذا عبرت كل الشروط ===== */
@@ -607,7 +638,7 @@ export async function runOnce(opts = {}) {
   const t0 = Date.now(), nowS = Math.floor(Date.now() / 1000), maxAge = parseFloat(cfg.qf_max_age_bars) || 3;
   // (2)(7) كل التوصيات الفعّالة (أي عمر) + آخر 3 أيام حتى نعرف المعرّفات الموجودة
   const since = new Date(Date.now() - 3 * 864e5).toISOString();
-  const cols = "id,sym,tf,side,sig_time,entry,sl,tp1,tp2,tp3,order_type,status,status_label,best,tg_sent,created_at,published_at,closed_at,r_net";
+  const cols = "id,sym,tf,side,sig_time,entry,sl,tp1,tp2,tp3,order_type,status,status_label,best,tg_sent,created_at,published_at,closed_at,r_net,be_at";
   const known = {};
   (await db(`signals?select=${cols}&or=(status.in.(pending,open),created_at.gte.${since})`)).forEach(r => known[r.id] = r);
   const active = Object.values(known).filter(r => r.tg_sent === 1 && (r.status === "open" || r.status === "pending")).map(r => ({ id: r.id, sym: r.sym, side: r.side, status: r.status, entry: +r.entry, sl: +r.sl }));
@@ -647,8 +678,11 @@ export async function runOnce(opts = {}) {
         let sent = 0;
         if (nw && fresh) { out.paused = (out.paused || 0) + 1; rejects.push({ signal_id: g.id, sym: sym.s, side, tf, reasons: ["خبر قوي قريب: " + nw.title] }); }
         else if (fresh && (dup || !q.ok)) rejects.push({ signal_id: g.id, sym: sym.s, side, tf, reasons: dup ? ["تكرار لتوصية فعّالة " + dup.id, ...q.why] : q.why });
+        else if (fresh && tfOff(cfg, tf)) rejects.push({ signal_id: g.id, sym: sym.s, side, tf, reasons: [`فريم ${tf} موقوف للنشر من لوحة التحكم`] });
         else if (fresh) {
-          try { await tgSend(sigText({ ...g, src: "live" })); sent = 1; out.sent++; } catch (e) { tgErr = e.message; continue; }   // فشل الإرسال: نجرب الدورة الجاية
+          const txt = TGM.msgSignal({ sym: sym.s, side, entry: p.entry, tp1: p.tps[0].p, tp2: p.tps[1].p, tp3: p.tps[2].p, sl: p.sl, tf, dec: sym.dec });
+          try { if (!TG.token || !TG.chats.length) throw new Error("ما في توكن بوت أو قناة بالإعدادات"); if (!(await tgDeliver(g.id, "signal", txt, nowS))) throw new Error("ما انرسلت لأي قناة"); sent = 1; out.sent++; }
+          catch (e) { tgErr = e.message; continue; }   // فشل الإرسال: الحجز الفاشل ينعاد لحد 3 مرات بالدورات الجاية
         }
         const row = mkRow(g, sym, tf, cs, t, cl, sent, newsFor, spread);
         try { await db("signals?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify([row]) }); }
@@ -673,7 +707,7 @@ export async function runOnce(opts = {}) {
     // فرع التحقيق: ما نعتمد على كاش قديم. إذا آخر شمعة أقدم من شمعتين (والسوق مفتوح) نأجل المتابعة ونسجّل السبب بدل ما نحكم على أسعار ناقصة
     if (!trackable(series[k], TFS[k.split("|")[1]].s, nowS)) { staleKeys.add(k); continue; }
     const pub = Date.parse(r.published_at || r.created_at) / 1000, run = kk => { const bf = kk.split("|")[1];
-      return C.track(planOf(r), series[kk], { spread: spreadOf(cfg, r.sym), publishTime: pub, barSec: TFS[bf].s, fallback: bf !== r.tf }); };
+      return C.track(planOf(r), series[kk], { spread: spreadOf(cfg, r.sym), publishTime: pub, barSec: TFS[bf].s, fallback: bf !== r.tf, beAt: r.be_at ? Date.parse(r.be_at) / 1000 : null }); };
     let t = run(k);
     // شموع الفريم الأصلي خلصت قبل ما تسكر: نكمل على H1 إذا يغطي البداية ويمتد أبعد (نفس قاعدة signal_track)
     const h = r.sym + "|H1";
@@ -690,13 +724,12 @@ export async function runOnce(opts = {}) {
     // ما نرسل للهدف الثاني الوسطي ولا للانتهاء بدون تفعيل ولا للتفعيل. إذا صار الهدف والإغلاق بنفس الدورة: رسالة وحدة.
     const done = s => s === "win" || s === "loss" || s === "breakeven";
     const closedNow = done(cl.status) && !done(r.status), firstTp = !closedNow && t.best >= 1 && !((r.best || 0) >= 1);
-    if (r.tg_sent === 1 && (closedNow || firstTp)) {
-      try { await tgSend(updText2(r, sym, cl, t)); out.updates++; } catch (e) { tgErr = e.message; }
-    }
+    // رسائل التحديث صارت من watchOnce (دقة دقيقة، Reply، بدون تكرار). هنا بس نحدّث السجل.
   }
   // السوق مسكّر (عطلة نهاية الأسبوع) = الكاش طبيعي يكون قديم، فما نعتبره خطأ
   const wd = new Date().getUTCDay(), weekend = wd === 6 || (wd === 0 && new Date().getUTCHours() < 22) || (wd === 5 && new Date().getUTCHours() >= 22);
   if (staleKeys.size && !weekend) out.errors.push("متابعة مؤجلة (أسعار قديمة بالكاش): " + [...staleKeys].join(", "));
+  try { const w = await watchOnce({ fromRun: true, cfg }); out.updates += w.sent || 0; } catch (e) { out.errors.push("watch: " + e.message); }
   // فريمات إضافية للمنصة (التحليل متعدد الفريمات): فريم وحدة بكل دورة حتى نوفر الرصيد
   const now = new Date(), mi = now.getUTCMinutes(), hr = now.getUTCHours();
   const extra = mi < 5 ? "H1" : mi >= 15 && mi < 20 && hr % 2 === 0 ? "H4" : mi >= 30 && mi < 35 && hr % 6 === 0 ? "D1" : "";
@@ -730,6 +763,83 @@ export async function runOnce(opts = {}) {
   } finally { await setCfg("engine_lock", "").catch(() => {}); }
 }
  
+
+/* ===== مراقب الصفقات المنشورة (رسائل التأمين والأهداف والإغلاق) =====
+   دقة دقيقة: شموع M1 من Twelve Data بضمنها الشمعة الحالية (اللمسات صارت فعلاً، ما ننتظر إغلاق M15/H1).
+   طلب وحد لكل رمز عنده صفقة منشورة مفتوحة، وبس لما أكو صفقة. سقف يومي للطلبات (tg_watch_budget) حتى ما ياكل رصيد المحرك. */
+const jcfg = (v, d) => { try { const x = JSON.parse(v); return x ?? d; } catch (_) { return d; } };
+function tfOff(cfg, tf) { const m = jcfg(cfg.tg_tf_on || "{}", {}); return m[tf] === 0 || m[tf] === "0" || m[tf] === false; }
+function atr14(cs) { if (cs.length < 16) return 0; let a = 0; for (let i = cs.length - 14; i < cs.length; i++) a += Math.max(cs[i].high - cs[i].low, Math.abs(cs[i].high - cs[i - 1].close), Math.abs(cs[i].low - cs[i - 1].close)); return a / 14; }
+export async function watchOnce(opts = {}) {
+  const cfg = opts.cfg || await getCfg(), out = { checked: 0, sent: 0, skipped: 0, requests: 0, errors: [] };
+  if (!opts.fromRun && cfg.tg_watch !== "1") return { skipped: "tg_watch off" };
+  TG = { token: cfg.tg_token || "", chats: String(cfg.tg_chat || "").split(/[\s,]+/).filter(Boolean) };
+  if (!TG.token || !TG.chats.length) return { skipped: "no telegram" };
+  S.key = S.key || cfg.twelve_key || "";
+  const nowS = Math.floor(Date.now() / 1000), since = new Date((nowS - 1800) * 1000).toISOString();
+  const wd = new Date(nowS * 1000).getUTCDay(), hr = new Date(nowS * 1000).getUTCHours();
+  if (!opts.ignoreClosed && (wd === 6 || (wd === 0 && hr < 22) || (wd === 5 && hr >= 21))) return { skipped: "market closed" };   // الذهب مسكّر: ما نصرف طلبات
+  const rows = await db(`signals?select=id,sym,tf,side,sig_time,entry,sl,tp1,tp2,tp3,order_type,status,published_at,created_at,be_at,closed_at&tg_sent=eq.1&or=(status.in.(pending,open),closed_at.gte.${since})`) || [];
+  if (!rows.length) return out;
+  const ids = rows.map(r => `"${r.id}"`).join(",");
+  const done = await db(`tg_messages?select=signal_id,kind,status,attempts&signal_id=in.(${encodeURIComponent(ids)})`) || [];
+  // النوع «انتهى» إلا إذا أكو قناة فشلت وبعدها عندها محاولات (حتى نعيد للقناة الفاشلة بس، والقنوات اللي وصلتها ما تتكرر — الحجز الفريد يمنعها)
+  const handled = {}, retry = {};
+  for (const m of done) if (m.status === "failed" && m.attempts < 3) (retry[m.signal_id] = retry[m.signal_id] || new Set()).add(m.kind);
+  for (const m of done) if (!(retry[m.signal_id] && retry[m.signal_id].has(m.kind))) (handled[m.signal_id] = handled[m.signal_id] || new Set()).add(m.kind);
+  const day = new Date().toISOString().slice(0, 10), used = jcfg(cfg.tg_watch_used || "{}", {}), budget = Number.isFinite(parseInt(cfg.tg_watch_budget)) ? parseInt(cfg.tg_watch_budget) : 300;
+  let n = used.d === day ? used.n || 0 : 0;
+  const bySym = {}; for (const r of rows) (bySym[r.sym] = bySym[r.sym] || []).push(r);
+  const maxLagSec = 60 * (parseFloat(cfg.tg_max_lag_min) || 15), beOn = cfg.tg_be_on === "1", dists = jcfg(cfg.tg_be_dist || "{}", {}), tpMsgs = cfg.tg_tp_msgs !== "0";
+  for (const [s, list] of Object.entries(bySym)) {
+    const sym = SYMS.find(x => x.s === s); if (!sym) continue;
+    const from = Math.min(...list.map(r => Date.parse(r.published_at || r.created_at) / 1000));
+    if (n >= budget) { out.errors.push(`سقف طلبات المراقبة اليومي (${budget}) — المتابعة ترجع لدورة المحرك`); break; }
+    let m1; try { m1 = await fetchTD(sym, "M1", Math.ceil((nowS - from) / 60) + 10); n++; out.requests++; } catch (e) { out.errors.push(`${s}: ${e.message}`); continue; }
+    let tfBars = {}; for (const tf of new Set(list.map(r => r.tf))) { try { const m = await db(`market_cache?select=data&sym=eq.${encodeURIComponent(s)}&tf=eq.${tf}`); tfBars[tf] = (m && m[0] && m[0].data || []).map(x => ({ time: +x[0], open: +x[1], high: +x[2], low: +x[3], close: +x[4] })); } catch (_) { tfBars[tf] = []; } }
+    for (const r of list) {
+      out.checked++;
+      const pub = Date.parse(r.published_at || r.created_at) / 1000, sigT = Date.parse(r.sig_time) / 1000, tfSec = TFS[r.tf]?.s || 3600;
+      if (!m1.length || m1[0].time > pub) { out.errors.push(`${r.id}: شموع M1 ما تغطي من لحظة النشر`); continue; }
+      const tb = tfBars[r.tf].filter(b => b.time + tfSec <= sigT + tfSec);
+      const sig = { sym: s, side: r.side, entry: +r.entry, sl: +r.sl, tp1: +r.tp1, tp2: +r.tp2, tp3: +r.tp3, order_type: r.order_type, sig_time: sigT, tfSec, published_at: pub, be_at: r.be_at ? Date.parse(r.be_at) / 1000 : null };
+      const plan = TGM.planUpdates(sig, m1, { spread: spreadOf(cfg, s), nowS, beDist: beOn ? dists[r.tf] : 0, atr: atr14(tb), tpMsgs, maxLagSec, sent: handled[r.id] || new Set() });
+      for (const k of plan.skipped) {
+        if ((handled[r.id] || new Set()).has(k.kind)) continue;
+        await db("tg_messages?on_conflict=signal_id,kind,chat", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify([{ signal_id: r.id, kind: k.kind, chat: "*", status: "skipped", err: k.why, event_at: new Date(k.at * 1000).toISOString() }]) }).catch(() => {});
+        await db("signal_events", { method: "POST", body: JSON.stringify([{ signal_id: r.id, kind: "tg_skip_" + k.kind, changes: { at: k.at }, reason: k.why }]) }).catch(() => {});
+        out.skipped++;
+      }
+      for (const a of plan.actions) {
+        if (a.kind === "be_alert") {
+          // الوقف ينتقل للدخول بالسجل من لحظة الإرسال فقط، وينكتب مرة وحدة (شرط be_at is null)
+          const upd = await db(`signals?id=eq.${encodeURIComponent(r.id)}&be_at=is.null&select=id`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ be_at: new Date(plan.beAt * 1000).toISOString() }) }).catch(() => []);
+          if (!upd || !upd.length) continue;
+        }
+        try { const k = await tgDeliver(r.id, a.kind, a.text, a.at); out.sent += k; } catch (e) { out.errors.push(e.message); continue; }
+        await db("signal_events", { method: "POST", body: JSON.stringify([{ signal_id: r.id, kind: "tg_" + a.kind, changes: { at: a.at, sent_at: nowS }, reason: a.reason || null }]) }).catch(() => {});
+      }
+    }
+  }
+  if (out.requests) await setCfg("tg_watch_used", JSON.stringify({ d: day, n }));
+  return out;
+}
+/** رسائل اختبار لقناة تجريبية خاصة فقط (tg_test_chat). يرفض إذا القناة التجريبية فارغة أو هي نفسها قناة رسمية. */
+export async function tgTest() {
+  const cfg = await getCfg(), test = String(cfg.tg_test_chat || "").trim();
+  if (!test) throw new Error("ما في قناة تجريبية (tg_test_chat)");
+  if (String(cfg.tg_chat || "").split(/[\s,]+/).includes(test)) throw new Error("القناة التجريبية هي نفسها قناة رسمية — مرفوض");
+  TG = { token: cfg.tg_token || "", chats: [test] };
+  let px = 3300; try { const m = await db("market_cache?select=data&sym=eq.XAU%2FUSD&tf=eq.H1"); px = +m[0].data.at(-1)[4]; } catch (_) {}
+  const e = Math.round(px * 100) / 100, sample = { sym: "XAU/USD", side: "buy", entry: e, tp1: e + 5, tp2: e + 10, tp3: e + 15, sl: e - 5, tf: "M15", dec: 2 };
+  const ids = [await tgOne(test, TGM.msgSignal(sample))];
+  for (const k of ["be_alert", "tp1", "tp2", "tp3"]) ids.push(await tgOne(test, TGM.MSG[k](), ids[0]));
+  const s2 = { ...sample, side: "sell", entry: e, tp1: e - 5, tp2: e - 10, tp3: e - 15, sl: e + 5, tf: "H1" }, id2 = await tgOne(test, TGM.msgSignal(s2));
+  for (const k of ["be_alert", "be_hit"]) ids.push(await tgOne(test, TGM.MSG[k](), id2));
+  for (const k of ["sl", "cancel"]) { const i = await tgOne(test, TGM.msgSignal({ ...sample, tf: "M15" })); ids.push(await tgOne(test, TGM.MSG[k](), i)); }
+  return { ok: true, chat: test, messages: ids.length + 3 };
+}
+
 export { trackable, simulate, SYMS, TFS, sigText, updText, updText2, sumText2, scanSym, newSignals, qualityCheck };
  
 if (typeof Deno !== "undefined" && Deno.serve && !Deno.env.get("ENGINE_TEST")) {
@@ -738,7 +848,7 @@ if (typeof Deno !== "undefined" && Deno.serve && !Deno.env.get("ENGINE_TEST")) {
       const cfg = await getCfg(), secret = req.headers.get("x-engine-secret") || "";
       if (!cfg.engine_secret || secret !== cfg.engine_secret) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403 });
       const body = await req.json().catch(() => ({}));
-      const r = await runOnce({ force: !!body.force });
+      const r = body.tgtest ? await tgTest() : body.watch ? await watchOnce() : await runOnce({ force: !!body.force });
       return new Response(JSON.stringify(r), { headers: { "Content-Type": "application/json" } });
     } catch (e) {
       try { await setCfg("engine_err", String(e.message || e)); } catch (_) { }

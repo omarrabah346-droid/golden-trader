@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>رسائل التليجرام والتأمين · VEXORA</title>
+<style>
+:root{--bg:#08090D;--card:#17181d;--card2:#101114;--gold:#D4AF37;--tx:#F5F5F5;--mut:#aaa;--ok:#4cc38a;--bad:#e5645b;--warn:#e0a83a;--tg:#0e1621;--bub:#182533;--bubIn:#2b5278}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 Tajawal,Cairo,system-ui,sans-serif;padding:18px;max-width:1150px;margin-inline:auto}
+h1{color:var(--gold);font-size:21px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}.m{color:var(--mut);font-size:13px}
+.banner{background:#2a1f05;border:1px solid var(--warn);color:#ffe2a8;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13.5px}
+.card{background:var(--card);border:1px solid rgba(212,175,55,.3);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}label.ck{flex-direction:row;align-items:center;gap:8px;color:var(--tx);background:var(--card2);border-radius:10px;padding:8px 10px}
+select,input[type=text],input[type=number]{background:var(--card2);color:var(--tx);border:1px solid #333;border-radius:8px;padding:7px;font:inherit}
+button{background:var(--gold);color:#111;border:0;border-radius:10px;padding:8px 16px;font:700 14px inherit;cursor:pointer}button.sec{background:#2a2b31;color:var(--tx)}button:disabled{opacity:.5}
+.chat{background:var(--tg);border-radius:14px;padding:14px;display:grid;gap:14px}
+.thread{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.bub{background:var(--bub);border-radius:12px;padding:8px 12px;max-width:340px;direction:ltr;text-align:left;white-space:pre-wrap;font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+.bub code{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(255,255,255,.06);border-radius:4px;padding:0 3px;cursor:pointer}.bub code:hover{background:rgba(255,255,255,.16)}
+.reply{border-inline-start:3px solid #64b5ef;padding-inline-start:8px;margin-bottom:4px;color:#8fc3ee;font-size:12px}
+.ttl{color:var(--mut);font-size:12px;margin:0 2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{padding:5px;border-bottom:1px solid #26272c;text-align:right}th{color:var(--gold)}.ltr{direction:ltr;unicode-bidi:plaintext}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style></head><body>
+<h1>رسائل التليجرام والتأمين المبكر</h1>
+<p class="m">صفحة المالك فقط. الإعدادات تنحفظ بجدول الإعدادات (للمدير). المعاينة تستخدم نفس ملف الرسائل اللي يستخدمه المحرك.</p>
+<div class="banner">ℹ️ <b>نتيجة الاختبار التاريخي:</b> التأمين المبكر (0.20–0.50R والديناميكي ATR) <b>قلّل صافي النتيجة</b> مقارنة بالتأمين التقليدي بعد الهدف الأول، على M15 و H1 وعلى بروكرين. أقل ضرر: 0.50R. لهذا هو <b>مطفي افتراضياً</b>. التفاصيل بالتقرير.</div>
+<div id="msg" class="m"></div>
+
+<div class="card"><h2>الإعدادات</h2>
+  <div class="row">
+    <label class="ck"><input type="checkbox" id="tf_M15"> نشر فريم M15</label>
+    <label class="ck"><input type="checkbox" id="tf_H1"> نشر فريم H1</label>
+    <label class="ck"><input type="checkbox" id="tp_msgs"> رسائل الأهداف (TP1/TP2/TP3)</label>
+    <label class="ck"><input type="checkbox" id="watch"> مراقب الدقيقة (متابعة بدون انتظار إغلاق الشمعة)</label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <label class="ck"><input type="checkbox" id="be_on"> التأمين المبكر (Smart Breakeven)</label>
+    <label>مسافة التأمين · M15<select id="be_M15"></select></label>
+    <label>مسافة التأمين · H1<select id="be_H1"></select></label>
+    <label>القناة التجريبية الخاصة (@username أو رقم)<input type="text" id="test_chat" class="ltr" placeholder="@my_private_test"></label>
+    <label>سقف طلبات المراقبة باليوم<input type="number" id="budget" min="0" max="800" class="ltr"></label>
+  </div>
+  <p style="margin-top:12px"><button id="save">حفظ الإعدادات</button> <button class="sec" id="test">📨 أرسل رسائل اختبار للقناة التجريبية</button></p>
+  <p class="m" id="saveMsg"></p>
+</div>
+
+<div class="card"><h2>المعاينة (نفس الشكل اللي يوصل للقناة)</h2>
+  <div class="row"><label>سعر الدخول<input type="number" id="pv_entry" value="3300" step="0.01" class="ltr"></label><label>المسافة للوقف<input type="number" id="pv_risk" value="5" step="0.01" class="ltr"></label></div>
+  <p class="m">اضغط على أي سعر بالمعاينة حتى تجرب النسخ (بالتليجرام نفس الشي: ضغطة وحدة تنسخ السعر).</p>
+  <div class="chat" id="chat"></div>
+</div>
+
+<div class="card"><h2>آخر الرسائل المرسلة (tg_messages)</h2><div id="log" class="m">يحتاج تطبيق ملف SQL ‏20261216_01 وتسجيل دخولك كمدير.</div></div>
+
+<script src="vx-supabase.js"></script>
+<script type="module">
+import { msgSignal, MSG } from "./engine-core/tg-messages.mjs";
+const $ = id => document.getElementById(id), el = (t, a, x) => { const e = document.createElement(t); if (a) for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; return e; };
+const DIST = [["0.2", "0.20R"], ["0.3", "0.30R"], ["0.4", "0.40R"], ["0.5", "0.50R"], ["atr", "ديناميكي (ATR)"]];
+for (const tf of ["M15", "H1"]) for (const [v, l] of DIST) $("be_" + tf).append(el("option", { value: v }, l));
+let SB = null; try { if (window.supabase?.createClient) SB = window.supabase.createClient("https://rczvkpzxkwxzoivyiblo.supabase.co", "sb_publishable_S4Huon2QXOIltvxoFIDdXQ_h79LR245"); } catch (_) {}
+const J = (v, d) => { try { return JSON.parse(v) ?? d; } catch (_) { return d; } };
+// عرض HTML تيليجرام بأمان: نسمح بـ <code> بس، وكل شي ثاني نص
+function bubble(html, replyTo) {
+  const b = el("div", { class: "bub" });
+  if (replyTo) b.append(el("div", { class: "reply" }, replyTo));
+  html.split(/(<code>[^<]*<\/code>)/).forEach(part => {
+    const m = /^<code>([^<]*)<\/code>$/.exec(part);
+    if (m) { const c = el("code", { title: "اضغط للنسخ" }, m[1]); c.onclick = () => navigator.clipboard?.writeText(m[1]).then(() => { c.textContent = "✓ نُسخ"; setTimeout(() => c.textContent = m[1], 800); }); b.append(c); }
+    else b.append(document.createTextNode(part.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")));
+  });
+  return b;
+}
+function preview() {
+  const e = +$("pv_entry").value || 3300, r = +$("pv_risk").value || 5, chat = $("chat"); chat.replaceChildren();
+  const S = (side, tf, kinds, title) => {
+    const d = side === "buy" ? 1 : -1, sig = { sym: "XAU/USD", side, entry: e, tp1: e + d * r, tp2: e + d * 2 * r, tp3: e + d * 3 * r, sl: e - d * r, tf, dec: 2 };
+    const th = el("div", { class: "thread" }); th.append(el("div", { class: "ttl" }, title), bubble(msgSignal(sig)));
+    const head = `${side === "buy" ? "🟢 GOLD BUY" : "🔴 GOLD SELL"} | XAUUSD`;
+    for (const k of kinds) th.append(bubble(MSG[k](), head));
+    chat.append(th);
+  };
+  S("buy", "M15", ["be_alert", "tp1", "tp2", "tp3"], "شراء: تأمين ثم كل الأهداف");
+  S("sell", "H1", ["be_alert", "be_hit"], "بيع: تأمين ثم الرجوع للدخول");
+  S("buy", "M15", ["sl"], "ضرب الوقف قبل التأمين");
+  S("sell", "M15", ["tp1", "be_hit"], "هدف أول ثم الخروج على الدخول");
+  S("buy", "H1", ["cancel"], "إلغاء صفقة غير مفعّلة (أمر معلّق)");
+}
+["pv_entry", "pv_risk"].forEach(id => $(id).oninput = preview); preview();
+async function load() {
+  if (!SB) { $("msg").textContent = "مكتبة الاتصال ما تحمّلت — المعاينة شغّالة، والحفظ لا."; return; }
+  const { data, error } = await SB.from("config").select("key,value").in("key", ["tg_tf_on", "tg_tp_msgs", "tg_watch", "tg_be_on", "tg_be_dist", "tg_test_chat", "tg_watch_budget"]);
+  if (error) { $("msg").textContent = "ما قدرت أقرأ الإعدادات (سجّل دخول كمدير): " + error.message; return; }
+  const c = Object.fromEntries((data || []).map(x => [x.key, x.value])), tf = J(c.tg_tf_on, {}), be = J(c.tg_be_dist, { M15: 0.5, H1: 0.5 });
+  $("tf_M15").checked = tf.M15 !== 0; $("tf_H1").checked = tf.H1 !== 0; $("tp_msgs").checked = c.tg_tp_msgs !== "0"; $("watch").checked = c.tg_watch === "1";
+  $("be_on").checked = c.tg_be_on === "1"; $("be_M15").value = String(be.M15 ?? "0.5"); $("be_H1").value = String(be.H1 ?? "0.5");
+  $("test_chat").value = c.tg_test_chat || ""; $("budget").value = c.tg_watch_budget || "300";
+  const { data: L, error: e2 } = await SB.from("tg_messages").select("signal_id,kind,chat,status,message_id,err,sent_at,created_at").order("id", { ascending: false }).limit(60);
+  if (!e2 && L) { const t = el("table"); t.innerHTML = "<tr><th>التوصية</th><th>النوع</th><th>القناة</th><th>الحالة</th><th>المعرّف</th><th>الوقت</th><th>ملاحظة</th></tr>";
+    for (const r of L) { const tr = el("tr"); [r.signal_id, r.kind, r.chat, r.status, r.message_id ?? "—", (r.sent_at || r.created_at || "").slice(0, 16).replace("T", " "), r.err || ""].forEach((v, i) => { const td = el("td", { class: i === 3 ? (v === "sent" ? "ok" : v === "failed" ? "bad" : "") : "ltr" }, String(v)); tr.append(td); }); t.append(tr); }
+    $("log").replaceChildren(t); }
+}
+$("save").onclick = async () => {
+  if (!SB) return; $("save").disabled = true;
+  const be = { M15: $("be_M15").value === "atr" ? "atr" : +$("be_M15").value, H1: $("be_H1").value === "atr" ? "atr" : +$("be_H1").value };
+  const tfOn = { M5: 1, M30: 1, H4: 1, M15: $("tf_M15").checked ? 1 : 0, H1: $("tf_H1").checked ? 1 : 0 };
+  const rows = [["tg_tf_on", JSON.stringify(tfOn)], ["tg_tp_msgs", $("tp_msgs").checked ? "1" : "0"], ["tg_watch", $("watch").checked ? "1" : "0"], ["tg_be_on", $("be_on").checked ? "1" : "0"],
+    ["tg_be_dist", JSON.stringify(be)], ["tg_test_chat", $("test_chat").value.trim()], ["tg_watch_budget", String(Math.max(0, Math.min(800, parseInt($("budget").value) || 0)))]].map(([key, value]) => ({ key, value }));
+  const { error } = await SB.from("config").upsert(rows, { onConflict: "key" }); $("save").disabled = false;
+  $("saveMsg").textContent = error ? "ما انحفظ: " + error.message : "انحفظ ✓";
+};
+$("test").onclick = async () => {
+  if (!SB) return; $("test").disabled = true;
+  const { error } = await SB.rpc("admin_tg_test"); $("test").disabled = false;
+  $("saveMsg").textContent = error ? "ما انرسل: " + (/TEST_CHAT_MISSING/.test(error.message) ? "أضف القناة التجريبية واحفظ أولاً" : /FORBIDDEN/.test(error.message) ? "للمدير فقط" : /function|schema/.test(error.message) ? "ملف SQL ‏20261216_01 ما انطبق بعد" : error.message) : "انطلب ✓ — الرسائل توصل للقناة التجريبية فقط خلال ثواني (المحرك يرفض إذا القناة رسمية).";
+};
+load();
+</script>
+</body></html>

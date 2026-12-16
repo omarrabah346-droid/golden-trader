@@ -489,7 +489,7 @@ async function tgOne(chat, text, replyTo = null) {
 }
 /* ===== تسليم مضمون بدون تكرار: نحجز صف (التوصية، النوع، القناة) قبل الإرسال. الحجز فريد بالقاعدة، فإعادة التشغيل أو دورتين بنفس الوقت ما يكررون. =====
    فشل الإرسال = نعيد المحاولة لحد 3 مرات ما دام الحدث جديد. إذا انقطع التشغيل بين الإرسال وحفظ المعرّف، الصف يبقى «claimed» وما ينعاد (نفضّل رسالة ناقصة على مكررة). */
-async function tgDeliver(signalId, kind, text, eventAt) {
+async function tgDeliver(signalId, kind, text, eventAt, legacy = null) {
   const rows = TG.chats.map(chat => ({ signal_id: signalId, kind, chat: String(chat), status: "claimed", text, event_at: new Date(eventAt * 1000).toISOString(), attempts: 1 }));
   let mine = [];
   try { mine = await db("tg_messages?on_conflict=signal_id,kind,chat&select=id,chat", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify(rows) }) || []; }
@@ -504,6 +504,12 @@ async function tgDeliver(signalId, kind, text, eventAt) {
   let ok = 0;
   for (const m of mine) {
     const parent = parents.find(x => x.chat === m.chat);
+    // صفقة منشورة قبل النظام الجديد (ولا قناة عندها رسالة أصلية محفوظة): نرسل التحديث كرسالة عادية وفوقه سطر يعرّف الصفقة
+    if (kind !== "signal" && !parent && legacy && !parents.length) {
+      try { const mid = await tgOne(m.chat, legacy + "\n\n" + text, null); await db(`tg_messages?id=eq.${m.id}`, { method: "PATCH", body: JSON.stringify({ status: "sent", message_id: mid, sent_at: new Date().toISOString(), err: "legacy: بدون Reply (الصفقة انرسلت قبل حفظ المعرّفات)" }) }); ok++; }
+      catch (e) { tgErr = `${m.chat}: ${e.message}`; await db(`tg_messages?id=eq.${m.id}`, { method: "PATCH", body: JSON.stringify({ status: "failed", err: String(e.message).slice(0, 300) }) }).catch(() => {}); }
+      continue;
+    }
     if (kind !== "signal" && !parent) { await db(`tg_messages?id=eq.${m.id}`, { method: "PATCH", body: JSON.stringify({ status: "skipped", err: "رسالة الصفقة الأصلية مو موجودة بهذي القناة" }) }).catch(() => {}); continue; }
     try {
       const mid = await tgOne(m.chat, text, parent ? parent.message_id : null);
@@ -828,7 +834,8 @@ export async function watchOnce(opts = {}) {
           const upd = await db(`signals?id=eq.${encodeURIComponent(r.id)}&be_alert_at=is.null&select=id`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ be_alert_at: new Date(plan.beAt * 1000).toISOString() }) }).catch(() => []);
           if (!upd || !upd.length) continue;
         }
-        try { const k = await tgDeliver(r.id, a.kind, a.text, a.at); out.sent += k; } catch (e) { out.errors.push(e.message); continue; }
+        const legacy = TGM.legacyHeader({ sym: s, side: r.side, tf: r.tf, entry: +r.entry, dec: sym.dec });
+        try { const k = await tgDeliver(r.id, a.kind, a.text, a.at, legacy); out.sent += k; } catch (e) { out.errors.push(e.message); continue; }
         await db("signal_events", { method: "POST", body: JSON.stringify([{ signal_id: r.id, kind: "tg_" + a.kind, changes: { at: a.at, sent_at: nowS, ...(a.kind === "tp1" ? { with_secure: !!a.secured } : {}), src: opts.feed ? "mt5" : "twelve" }, reason: a.reason || null }]) }).catch(() => {});
       }
     }

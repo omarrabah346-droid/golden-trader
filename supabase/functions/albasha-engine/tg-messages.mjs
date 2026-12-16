@@ -28,6 +28,11 @@ export const MSG = {
   be_hit: () => "🔐 BREAKEVEN HIT\n\n\u200Fتم الوصول إلى نقطة التعادل قبل تكاليف التنفيذ.\u200F",
   cancel: () => "🚫 TRADE CANCELLED\n\n\u200Fتم إلغاء التوصية قبل تفعيلها.\u200F",
 };
+/** للصفقات المنشورة قبل النظام الجديد (ما عندها message_id محفوظ): التحديث ينرسل كرسالة عادية وفوقه سطر يعرّف الصفقة */
+export function legacyHeader(sig) {
+  const [name, tk] = tick(sig.sym), buy = sig.side === "buy";
+  return `${buy ? "🟢" : "🔴"} ${name} ${buy ? "BUY" : "SELL"} | ${tk} · ⏱ ${sig.tf} · Entry: ${code(sig.entry, sig.dec ?? 2)}`;
+}
 export const KIND_ORDER = ["be_alert", "tp1", "tp2", "tp3", "be_hit", "sl", "cancel"];
 
 /** مسافة التأمين بالسعر. dist = رقم (R) أو "atr" (0.5×ATR محصور 0.2–0.6R) أو 0/null = متوقف */

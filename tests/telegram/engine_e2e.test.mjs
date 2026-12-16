@@ -138,4 +138,19 @@ await t("مصدر MT5: صفقة جديدة تتابع من شموع MT5 (Bid →
   assert.equal(nw.length, 2, JSON.stringify(r)); assert.ok(nw.every(m => m.text.startsWith("🥇 TP1 HIT ✅\n\n🔒 SECURE TRADE NOW")), "TP1 + تأمين بنفس الرسالة");
   assert.ok(r.open.some(o => o.id === "XAU/USD|H1|2"));
 });
+await t("صفقة قديمة (انرسلت قبل النظام الجديد، بدون معرّف محفوظ): التحديث رسالة عادية بسطر يعرّف الصفقة، والأحداث القديمة ما تنرسل", async () => {
+  const nowS = Math.floor(Date.now() / 1000), p3 = nowS - 40 * 60 - (nowS % 60);
+  T.signals.push({ id: "XAU/USD|M5|LEG", sym: "XAU/USD", tf: "M5", side: "buy", sig_time: new Date((p3 - 300) * 1000).toISOString(), entry: 3300, sl: 3295, tp1: 3305, tp2: 3310, tp3: 3315, order_type: "market", status: "open", tg_sent: 1, published_at: new Date(p3 * 1000).toISOString(), created_at: new Date(p3 * 1000).toISOString(), be_alert_at: null, closed_at: null });
+  const nowM = nowS - (nowS % 60), bb = [];
+  for (let k = p3; k < nowM - 120; k += 60) bb.push([k, 3299.8, 3300, 3299.6, 3299.8, 0.3]);
+  bb.push([nowM - 120, 3299.8, 3306.2, 3299.6, 3305.8, 0.3]); bb.push([nowM - 60, 3305.8, 3306, 3305.5, 3305.7, 0.3]);
+  const before = tgSent.length; await E.feedOnce({ sym: "XAU/USD", bars: bb }, "FEEDKEY");
+  const nw = tgSent.slice(before).filter(m => m.text.includes("M5"));
+  assert.equal(nw.length, 2); assert.ok(nw.every(m => !m.reply_parameters && m.text.startsWith("🟢 GOLD BUY | XAUUSD · ⏱ M5 · Entry: <code>3300.00</code>\n\n🥇 TP1 HIT ✅")), nw.map(m => m.text).join("|"));
+  // حدث أقدم من 15 دقيقة لصفقة قديمة ما ينرسل (حتى ما يتكرر شي أرسله المحرك القديم)
+  const p4 = nowS - 90 * 60 - (nowS % 60); T.signals.push({ ...T.signals.at(-1), id: "XAU/USD|M5|LEG2", side: "sell", sl: 3305, tp1: 3295, tp2: 3290, tp3: 3285, sig_time: new Date((p4 - 300) * 1000).toISOString(), published_at: new Date(p4 * 1000).toISOString(), created_at: new Date(p4 * 1000).toISOString() });
+  const b2 = []; for (let k = p4; k < nowM; k += 60) b2.push(k === p4 + 600 ? [k, 3300, 3300.1, 3294.0, 3294.2, 0.3] : [k, 3296, 3296.2, 3295.6, 3296, 0.3]);
+  const c2 = tgSent.length; await E.feedOnce({ sym: "XAU/USD", bars: b2 }, "FEEDKEY");
+  assert.equal(tgSent.slice(c2).filter(m => m.text.includes("SELL | XAUUSD · ⏱ M5")).length, 0);
+});
 console.log(`${n} passed`);

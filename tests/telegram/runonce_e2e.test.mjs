@@ -87,6 +87,16 @@ await t("صفقة قديمة عالقة (ما تنشرت، أقدم من 3 أي�
   setCfgAll(base); const r = await E.runOnce({ force: true });
   assert.equal(r.sent, 1, JSON.stringify(r).slice(0, 300)); assert.equal(tgSent.length - b, 2);
 });
+await t("وقف وأهداف ثابتة (sl_fixed=6، tp_fixed=6/12/18): الرسالة والسجل بالمستويات الجديدة والدخول نفسه", async () => {
+  T.signals.length = 0; T.tg_messages.length = 0; T.signal_rejections.length = 0; const b = tgSent.length;
+  setCfgAll(base); await E.runOnce({ force: true }); const ref = { ...T.signals[0] };
+  T.signals.length = 0; T.tg_messages.length = 0;
+  setCfgAll({ ...base, sl_fixed: JSON.stringify({ "XAU/USD": 6 }), tp_fixed: JSON.stringify({ "XAU/USD": [6, 12, 18] }) }); const r = await E.runOnce({ force: true });
+  assert.equal(r.sent, 1); const s = T.signals[0], d = s.side === "buy" ? 1 : -1;
+  assert.equal(s.entry, ref.entry); assert.equal(s.order_type, ref.order_type);
+  assert.equal(+(d * (s.entry - s.sl)).toFixed(2), 6); assert.equal(+(d * (s.tp1 - s.entry)).toFixed(2), 6); assert.equal(+(d * (s.tp2 - s.entry)).toFixed(2), 12); assert.equal(+(d * (s.tp3 - s.entry)).toFixed(2), 18);
+  const m = tgSent.slice(-1)[0].text; assert.ok(m.includes(`SL: <code>${s.sl.toFixed(2)}</code>`), m);
+});
 // ===== M15 و H1 بنفس الدورة: مستقلين (tf_independent=1) مقابل السلوك الحالي =====
 {
   const H1rows = fs.readFileSync("/home/claude/data/csv/XAUALL_H1.csv", "utf8").trim().split("\n").map(l => l.split(",").map(Number));

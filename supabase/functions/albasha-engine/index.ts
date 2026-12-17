@@ -4,7 +4,7 @@
 // إصلاح 2026-12-15: شموع مكتملة فقط · التوصية تنكتب مرة وحدة وما تتعدّل · متابعة مستمرة بدون حد يومي · منع التكرار والبيانات القديمة · المفتوحة ما تنحسب ربح.
 import * as C from "./vx-signal-core.mjs";
 import * as TGM from "./tg-messages.mjs";
-const ENGINE_VER = "engine-2026-12-17.1+" + C.CORE_VERSION;   // منطق توليد التوصيات (analyze/planFor) نفسه بدون تغيير منذ نسخة الإنتاج الحالية
+const ENGINE_VER = "engine-2026-12-17.2+" + C.CORE_VERSION;   // منطق توليد التوصيات (analyze/planFor) نفسه بدون تغيير منذ نسخة الإنتاج الحالية
 const TZ_DEFAULT = "Asia/Baghdad";
 let TZ = TZ_DEFAULT;
 let S = { sym: null, tf: "H1", key: "" };
@@ -556,6 +556,17 @@ function qScore(g, cs, news) {
   return { score: parts.reduce((s, x) => s + x[1], 0), parts };
 }
  
+/* ===== وقف وأهداف ثابتة بمسافة سعرية (طلب المالك 2026-12-17) =====
+   sl_fixed = {"XAU/USD":6}  → الوقف يبعد 6.00 عن الدخول.  tp_fixed = {"XAU/USD":[6,12,18]} → الأهداف تبعد 6 و12 و18.
+   الدخول ونوع الطلب ما يتغيرون. إذا الزوج مو موجود بالإعدادات تبقى مستويات المحرك الأصلية. */
+function fixLevels(cfg, sym, p, d) {
+  const sl = parseFloat(jcfg(cfg.sl_fixed || "{}", {})[sym.s]), tp = jcfg(cfg.tp_fixed || "{}", {})[sym.s];
+  const r = x => +x.toFixed(sym.dec);
+  if (isFinite(sl) && sl > 0) p.sl = r(p.entry - d * sl);
+  if (Array.isArray(tp) && tp.length === 3 && tp.every(x => isFinite(+x) && +x > 0)) tp.forEach((x, i) => { p.tps[i].p = r(p.entry + d * +x); });
+  return p;
+}
+
 /* ===== الصف بقاعدة البيانات: ينكتب مرة وحدة بس (ما يتعدّل بعد النشر) ===== */
 function mkRow(g, sym, tf, cs, t, cl, sent, newsFor, spread) {
   const p = g.plan, qs = qScore(g, cs, !!newsFor(sym)), risk = Math.abs(p.entry - p.sl);
@@ -684,6 +695,7 @@ export async function runOnce(opts = {}) {
             (r.tg_sent === 1 || Date.parse(r.created_at) >= Date.parse(since)) &&
             ((r.status === "pending" || r.status === "open") || (r.closed_at && Date.parse(r.closed_at) / 1000 + T > g.time)))) continue;
         const side = g.d > 0 ? "buy" : "sell", p = g.plan;
+        fixLevels(cfg, sym, p, g.d);   // طلب المالك 2026-12-17: وقف وأهداف ثابتة بالدولار (من الإعدادات sl_fixed / tp_fixed)
         const plan = { side, order_type: p.type, entry: p.entry, sl: p.sl, tp1: p.tps[0].p, tp2: p.tps[1].p, tp3: p.tps[2].p, sig_time: g.time, tfSec: T };
         const t = C.track(plan, cs, { spread }), cl = C.classify(t);
         const nw = newsFor(sym), fresh = g.age <= 2 * T && (cl.status === "pending" || cl.status === "open");

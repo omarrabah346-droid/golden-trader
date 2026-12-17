@@ -806,8 +806,12 @@ export async function watchOnce(opts = {}) {
   let n = used.d === day ? used.n || 0 : 0;
   const bySym = {}; for (const r of rows) (bySym[r.sym] = bySym[r.sym] || []).push(r);
   const maxLagSec = 60 * (parseFloat(cfg.tg_max_lag_min) || 15), beOn = cfg.tg_be_on === "1", dists = jcfg(cfg.tg_be_dist || "{}", {}), tpMsgs = cfg.tg_tp_msgs !== "0";
-  for (const [s, list] of Object.entries(bySym)) {
+  for (const [s, all] of Object.entries(bySym)) {
     const sym = SYMS.find(x => x.s === s); if (!sym) continue;
+    // شموع M1 من Twelve Data تغطي آخر 5000 دقيقة (~3.4 أيام). صفقة أقدم ما تنفع وياها المتابعة بالدقيقة (يتابعها المحرك على فريمها)،
+    // فما نصرف طلب عليها أصلاً — قبل كان كل دورة يطلب ويفشل.
+    const list = opts.feed ? all : all.filter(r => nowS - Date.parse(r.published_at || r.created_at) / 1000 < 4900 * 60);
+    if (!list.length) continue;
     const from = Math.min(...list.map(r => Date.parse(r.published_at || r.created_at) / 1000));
     let m1;
     if (opts.feed && opts.feed[s]) m1 = opts.feed[s];                 // من MT5 (بدون أي رصيد Twelve Data)

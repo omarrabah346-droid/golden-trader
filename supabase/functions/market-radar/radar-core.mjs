@@ -1,5 +1,5 @@
 // نسخة مبنية تلقائياً من radar/core بـ radar/build-edge.mjs — لا تعدّلها يدوياً
-// core-sha256: 29104d96d05de1a3
+// core-sha256: aab409eee8398517
 
 // radar/core/feeds.mjs
 var ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "\u2026", mdash: "\u2014", ndash: "\u2013", rsquo: "\u2019", lsquo: "\u2018", rdquo: "\u201D", ldquo: "\u201C" };
@@ -76,9 +76,19 @@ function parseViews(v) {
   if (!m) return null;
   return Math.round(+m[1] * (m[2].toUpperCase() === "K" ? 1e3 : m[2].toUpperCase() === "M" ? 1e6 : 1));
 }
+function parseFedReg(json, { limit = 20 } = {}) {
+  let j;
+  try {
+    j = typeof json === "string" ? JSON.parse(json) : json;
+  } catch (_) {
+    return [];
+  }
+  return (j?.results || []).slice(0, limit).map((r) => ({ title: String(r.title || "").trim(), link: r.html_url, guid: "fr:" + r.document_number, date: parseDate(r.publication_date + "T12:00:00Z"), desc: String(r.abstract || "").slice(0, 1500) })).filter((x) => x.title && x.link);
+}
 function parseSource(kind, body, opts) {
   if (kind === "tg") return parseTelegram(body, opts);
   if (kind === "rss") return parseFeed(body, opts);
+  if (kind === "fedreg") return parseFedReg(body, opts);
   if (kind === "json") {
     try {
       return JSON.parse(body);
@@ -608,10 +618,12 @@ function trackUrl(url, { src = "tg", campaign = "radar", content } = {}) {
 var inviteName = (kind, date) => `radar-${kind}-${String(date).slice(0, 10)}`.slice(0, 32);
 var DEFAULT_SCHEDULE = [
   { at: "09:00", kind: "agenda", ar: "\u0623\u062C\u0646\u062F\u0629 \u0627\u0644\u0623\u0633\u0648\u0627\u0642 \u0627\u0644\u064A\u0648\u0645" },
-  { at: "11:00", kind: "gold_radar", ar: "\u0631\u0627\u062F\u0627\u0631 \u0627\u0644\u0630\u0647\u0628" },
+  { at: "12:00", kind: "gold_radar", ar: "\u0631\u0627\u062F\u0627\u0631 \u0627\u0644\u0630\u0647\u0628" },
+  // كانت 11:00: تتعارض ويّا افتتاح لندن شتاءً,
   { at: "13:00", kind: "analysts", ar: "\u062A\u0648\u0642\u0639\u0627\u062A \u0627\u0644\u0645\u062D\u0644\u0644\u064A\u0646" },
   { at: "15:00", kind: "us_data", ar: "\u0627\u0644\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A\u0629 \u0627\u0644\u0623\u0645\u0631\u064A\u0643\u064A\u0629" },
-  { at: "17:00", kind: "markets_move", ar: "\u062A\u062D\u0631\u0643\u0627\u062A \u0627\u0644\u0623\u0633\u0648\u0627\u0642" },
+  { at: "18:00", kind: "markets_move", ar: "\u062A\u062D\u0631\u0643\u0627\u062A \u0627\u0644\u0623\u0633\u0648\u0627\u0642" },
+  // كانت 17:00: تتعارض ويّا افتتاح نيويورك شتاءً,
   { at: "19:00", kind: "challenge", ar: "\u0633\u0624\u0627\u0644 \u0648\u062A\u062D\u062F\u064A \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u064A\u0646" },
   { at: "21:00", kind: "daily_wrap", ar: "\u062D\u0635\u064A\u0644\u0629 \u0627\u0644\u064A\u0648\u0645" },
   { at: "23:00", kind: "next_day", ar: "\u0627\u0633\u062A\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u062A\u0627\u0644\u064A" }
@@ -649,6 +661,7 @@ function normalize(raw, src, { now = Date.now() } = {}) {
   return {
     source: src.key,
     source_name: src.name,
+    confirm_only: !!src.confirmOnly,
     group: src.group,
     tier: src.tier,
     region: src.region || "world",
@@ -677,6 +690,9 @@ async function processSource(src, body, { now = Date.now(), translate = null, se
     } else if (isAd(it)) {
       it.rejected = "\u0625\u0639\u0644\u0627\u0646 / \u0631\u0627\u0628\u0637 \u0625\u062D\u0627\u0644\u0629";
       stats.ads = (stats.ads || 0) + 1;
+    } else if (src.confirmOnly) {
+      it.rejected = "\u0645\u0635\u062F\u0631 \u062A\u0623\u0643\u064A\u062F \u0641\u0642\u0637 (\u0645\u0627 \u064A\u0646\u0639\u0631\u0636 \u0644\u062D\u0627\u0644\u0647)";
+      it.confirm_only = true;
     } else if (src.group === "trump" && /^RT @/.test(it.title)) it.rejected = "\u0625\u0639\u0627\u062F\u0629 \u0646\u0634\u0631 \u0644\u062D\u0633\u0627\u0628 \u062B\u0627\u0646\u064A (\u0645\u0648 \u062A\u0635\u0631\u064A\u062D \u062A\u0631\u0627\u0645\u0628 \u0646\u0641\u0633\u0647)";
     else if (src.group === "trump" && /^(Quote|Video|Image) post from/i.test(it.title)) it.rejected = "\u0645\u0646\u0634\u0648\u0631 \u0635\u0648\u0631\u0629/\u0641\u064A\u062F\u064A\u0648 \u0628\u062F\u0648\u0646 \u0646\u0635";
     fresh.push(it);
@@ -713,6 +729,8 @@ function enrich(x, { now = Date.now(), sourcesCount = 1 } = {}) {
   x.markets = marketsOf(x, x.topics);
   x.scenarios = ["critical", "high"].includes(x.level) ? scenarios(x.topics) : [];
   x.tab = tabOf(x, { sourceGroup: x.group, topics: x.topics, level: x.level });
+  const srcs = x.sources || [x.source];
+  if (x.level === "critical" && srcs.every((k) => k === "trumpstruth")) x.level = "high";
   if (x.group === "trump") {
     x.trump_topics = trumpTopics(`${x.title} ${x.desc}`);
     x.market_relevant = trumpMarketRelevant(`${x.title} ${x.desc}`);
@@ -725,7 +743,7 @@ ${x.desc}`, { analyst: x.source_name, source: x.source, link: x.link, at: x.date
 function dedupe(newItems, recent = [], { now = Date.now() } = {}) {
   const out = [], dups = [];
   const pool = [...recent];
-  for (const it of newItems.filter((x) => !x.rejected)) {
+  for (const it of newItems.filter((x) => !x.rejected || x.confirm_only)) {
     const m = pool.find((p) => p.source !== it.source && sameStory(p, it).same) || pool.find((p) => p.guid === it.guid || p.link === it.link);
     if (m) {
       if (m.guid === it.guid || m.link === it.link) continue;
@@ -735,6 +753,7 @@ function dedupe(newItems, recent = [], { now = Date.now() } = {}) {
       dups.push({ dup: it, of: m.guid, upgraded: before !== m.verify ? `${before}\u2192${m.verify}` : null });
       continue;
     }
+    if (it.confirm_only) continue;
     it.sources = [it.source];
     pool.push(it);
     out.push(it);
@@ -749,6 +768,322 @@ var shortSummary = (s) => {
   return i > 120 ? cut.slice(0, i + 1) : cut.replace(/\s+\S*$/, "") + "\u2026";
 };
 
+// radar/core/planner.mjs
+var RLM2 = "\u200F";
+var esc2 = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+var f2 = (v, d = 2) => (+v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+var sign = (v) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + f2(Math.abs(v));
+var foot = (ch) => RLM2 + (ch ? `<a href="${esc2(ch)}">${BRAND}</a>` : BRAND);
+var bgdKey = (iso) => new Date(Date.parse(iso) + 3 * 36e5).toISOString().slice(0, 10);
+var bgdDow = (iso) => new Date(Date.parse(iso) + 3 * 36e5).getUTCDay();
+function sessionOpens(dateIso) {
+  const at = (tz, hh) => {
+    const d = new Date(dateIso), y = d.getUTCFullYear(), mo = d.getUTCMonth(), da = d.getUTCDate();
+    for (let off = -12; off <= 14; off++) {
+      const t = new Date(Date.UTC(y, mo, da, hh - off, 0));
+      if (+new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).format(t) === hh) return baghdadTime(t.toISOString());
+    }
+    return null;
+  };
+  return { london: at("Europe/London", 8), ny: at("America/New_York", 9) };
+}
+function buildSchedule(nowIso, base = DEFAULT_SCHEDULE) {
+  const s = [...base], o = sessionOpens(nowIso), dow = bgdDow(nowIso);
+  if (o.london) s.push({ at: o.london, kind: "london_open", ar: "\u0627\u0641\u062A\u062A\u0627\u062D \u0644\u0646\u062F\u0646" });
+  if (o.ny) s.push({ at: o.ny, kind: "ny_open", ar: "\u0627\u0641\u062A\u062A\u0627\u062D \u0646\u064A\u0648\u064A\u0648\u0631\u0643" });
+  if (dow === 5) s.push({ at: "22:30", kind: "weekly_wrap", ar: "\u062D\u0635\u064A\u0644\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639" });
+  if (dow === 6) s.push({ at: "12:00", kind: "whales", ar: "\u062A\u062D\u0631\u0643\u0627\u062A \u0627\u0644\u0623\u0645\u0648\u0627\u0644 \u0627\u0644\u0643\u0628\u064A\u0631\u0629 (COT)" });
+  const weekend = dow === 6 || dow === 0 && false;
+  return s.filter((x) => !weekend || ["daily_wrap", "whales", "challenge", "quiz"].includes(x.kind)).sort((a, b) => a.at.localeCompare(b.at));
+}
+function slotNow(nowIso, schedule, tol = 4) {
+  const [h, m] = baghdadTime(nowIso).split(":").map(Number), cur = h * 60 + m;
+  return schedule.find((s) => {
+    const [a, b] = s.at.split(":").map(Number);
+    return Math.abs(a * 60 + b - cur) <= tol;
+  }) || null;
+}
+function canPost({ kind, level }, state, cfg, nowMs) {
+  const crit = level === "critical", max = +cfg.daily_max || 12, gap = (+cfg.min_gap_min || 25) * 6e4;
+  if (state.sentToday >= max + (crit ? 3 : 0)) return { ok: false, why: `\u0648\u0635\u0644 \u0627\u0644\u062D\u062F \u0627\u0644\u064A\u0648\u0645\u064A (${state.sentToday})` };
+  if (!crit && state.lastSentAt && nowMs - Date.parse(state.lastSentAt) < gap) return { ok: false, why: "\u0623\u0642\u0644 \u0645\u0646 \u0627\u0644\u0641\u0627\u0635\u0644 \u0628\u064A\u0646 \u0645\u0646\u0634\u0648\u0631\u064A\u0646" };
+  if (kind === "gold_move" && state.lastKindAt?.gold_move && nowMs - Date.parse(state.lastKindAt.gold_move) < (+cfg.gold_cooldown_min || 90) * 6e4) return { ok: false, why: "\u062D\u0631\u0643\u0629 \u0630\u0647\u0628 \u0627\u0646\u0631\u0633\u0644\u062A \u0642\u0628\u0644 \u0634\u0648\u064A\u0629" };
+  return { ok: true };
+}
+function goldMove(bars, { usd = 12, nowS = Date.now() / 1e3, maxLagMin = 12 } = {}) {
+  if (!bars || bars.length < 4) return null;
+  const last = bars[bars.length - 1], closeT = +last[0] + 300;
+  if (nowS - closeT > maxLagMin * 60) return { stale: true };
+  const ref = bars[bars.length - 4], d = +last[4] - +ref[4];
+  if (Math.abs(d) < usd) return null;
+  const win = bars.slice(-25);
+  return {
+    prev: +ref[4],
+    now: +last[4],
+    from: new Date((+ref[0] + 300) * 1e3).toISOString(),
+    to: new Date(closeT * 1e3).toISOString(),
+    delta: d,
+    pct: d / +ref[4] * 100,
+    series: win.map((b) => +b[4]),
+    hi: Math.max(...win.map((b) => +b[2])),
+    lo: Math.min(...win.map((b) => +b[3]))
+  };
+}
+function levels24h(h1bars) {
+  const xs = (h1bars || []).slice(-24);
+  if (!xs.length) return [];
+  return [{ p: Math.max(...xs.map((b) => +b[2])), why: "\u0623\u0639\u0644\u0649 \u0633\u0639\u0631 \u0622\u062E\u0631 24 \u0633\u0627\u0639\u0629" }, { p: Math.min(...xs.map((b) => +b[3])), why: "\u0623\u062F\u0646\u0649 \u0633\u0639\u0631 \u0622\u062E\u0631 24 \u0633\u0627\u0639\u0629" }];
+}
+function nearEvent(items, toIso, min = 30) {
+  const t = Date.parse(toIso), rank = { critical: 4, high: 3, medium: 2, analysis: 1, general: 0 };
+  return (items || []).filter((x) => x.title_ar && Math.abs(Date.parse(x.date) - t) <= min * 6e4 && (x.markets || []).some((m) => ["gold", "usd"].includes(m))).sort((a, b) => (rank[b.level] || 0) - (rank[a.level] || 0))[0] || null;
+}
+function goldMovePlan(mv, { items = [], h1 = [], ch } = {}) {
+  if (!mv || mv.stale) return { skip: mv?.stale ? "\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0630\u0647\u0628 \u0642\u062F\u064A\u0645\u0629" : "\u0627\u0644\u062D\u0631\u0643\u0629 \u0623\u0642\u0644 \u0645\u0646 \u0627\u0644\u062D\u062F" };
+  const up = mv.delta > 0, ev = nearEvent(items, mv.to), lv = levels24h(h1);
+  const html = [
+    `${RLM2}<b>\u{1F6A8} \u0645\u0627\u0630\u0627 \u062D\u062F\u062B \u0644\u0644\u0630\u0647\u0628 \u062E\u0644\u0627\u0644 \u0622\u062E\u0631 15 \u062F\u0642\u064A\u0642\u0629\u061F</b>`,
+    "",
+    `${RLM2}\u{1F947} \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0633\u0627\u0628\u0642: <code>${f2(mv.prev)}</code> (${baghdadTime(mv.from)})`,
+    `${RLM2}${up ? "\u{1F4C8}" : "\u{1F4C9}"} \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u062D\u0627\u0644\u064A: <code>${f2(mv.now)}</code> (${baghdadTime(mv.to)})`,
+    `${RLM2}\u26A1 \u0645\u0642\u062F\u0627\u0631 \u0627\u0644\u062D\u0631\u0643\u0629: <b>${sign(mv.delta)}$ (${sign(mv.pct)}%)</b>`,
+    `${RLM2}\u{1F4F0} \u0627\u0644\u062D\u062F\u062B \u0627\u0644\u0645\u062A\u0632\u0627\u0645\u0646: ${ev ? esc2(ev.title_ar) : "\u0645\u0627 \u0631\u0635\u062F\u0646\u0627 \u062E\u0628\u0631 \u0645\u0624\u0643\u062F \u0628\u0646\u0641\u0633 \u0627\u0644\u062A\u0648\u0642\u064A\u062A"}`,
+    ...lv.length ? ["", `${RLM2}\u{1F441} <b>\u0645\u0633\u062A\u0648\u064A\u0627\u062A \u062A\u0633\u062A\u062D\u0642 \u0627\u0644\u0645\u0631\u0627\u0642\u0628\u0629</b>`, ...lv.map((l) => `${RLM2}\u2022 <code>${f2(l.p)}</code> ${l.why}`)] : [],
+    "",
+    foot(ch)
+  ].join("\n");
+  return {
+    kind: "gold_move",
+    template: up ? "gold_up" : "gold_down",
+    level: "high",
+    html,
+    campaign: "radar-gold",
+    data: { time: baghdadTime(mv.to, { withDate: true }) + " \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", window: `\u0645\u0646 ${baghdadTime(mv.from)} \u0625\u0644\u0649 ${baghdadTime(mv.to)}`, prev: mv.prev, now: mv.now, series: mv.series, levels: lv.map((l) => ({ v: l.p, label: l.why })), event: ev?.title_ar || "", source: "\u0623\u0633\u0639\u0627\u0631 XAU/USD \u0645\u0646 \u0645\u062D\u0631\u0643 \u0641\u064A\u0643\u0633\u0648\u0631\u0627" }
+  };
+}
+var CUR = { USD: "\u{1F1FA}\u{1F1F8}", EUR: "\u{1F1EA}\u{1F1FA}", GBP: "\u{1F1EC}\u{1F1E7}", JPY: "\u{1F1EF}\u{1F1F5}", CNY: "\u{1F1E8}\u{1F1F3}", CAD: "\u{1F1E8}\u{1F1E6}", AUD: "\u{1F1E6}\u{1F1FA}", NZD: "\u{1F1F3}\u{1F1FF}", CHF: "\u{1F1E8}\u{1F1ED}" };
+function eventsBetween(events, aIso, bIso, { high = true } = {}) {
+  const a = Date.parse(aIso), b = Date.parse(bIso);
+  return (events || []).filter((e) => {
+    const t = Date.parse(e.at);
+    return t >= a && t < b && (!high || e.impact === "High");
+  }).sort((x, y) => Date.parse(x.at) - Date.parse(y.at));
+}
+function eventsPlan(kind, title, evs, { ch, empty }) {
+  if (!evs.length) return { skip: empty };
+  const html = [
+    `${RLM2}<b>${title}</b>`,
+    "",
+    ...evs.slice(0, 10).map((e) => `${RLM2}${CUR[e.country] || "\u{1F30D}"} <code>${baghdadTime(e.at)}</code> ${esc2(e.title_ar || e.title)}${e.forecast ? ` \xB7 \u0627\u0644\u0645\u062A\u0648\u0642\u0639 <code>${esc2(e.forecast)}</code>` : ""}${e.previous ? ` \xB7 \u0627\u0644\u0633\u0627\u0628\u0642 <code>${esc2(e.previous)}</code>` : ""}`),
+    "",
+    `${RLM2}\u{1F550} \u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F`,
+    "",
+    foot(ch)
+  ].join("\n");
+  return {
+    kind,
+    template: "week_ahead",
+    level: "medium",
+    html,
+    campaign: "radar-news",
+    data: { title, time: "\u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", range: "", events: evs.slice(0, 8).map((e) => ({ name: e.title_ar || e.title, when: baghdadTime(e.at), high: e.impact === "High" })), source: "\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A" }
+  };
+}
+var agendaPlan = (events, nowIso, o = {}) => {
+  const d0 = bgdKey(nowIso);
+  return eventsPlan("agenda", "\u{1F4C5} \u0623\u062C\u0646\u062F\u0629 \u0627\u0644\u0623\u0633\u0648\u0627\u0642 \u0627\u0644\u064A\u0648\u0645", eventsBetween(events, nowIso, new Date(Date.parse(d0 + "T21:00:00Z")).toISOString()), { ...o, empty: "\u0645\u0627\u0643\u0648 \u0623\u062D\u062F\u0627\u062B \u0645\u0647\u0645\u0629 \u0628\u0627\u0642\u064A \u0627\u0644\u064A\u0648\u0645" });
+};
+var nextDayPlan = (events, nowIso, o = {}) => {
+  const d0 = bgdKey(nowIso), a = new Date(Date.parse(d0 + "T21:00:00Z")), b = /* @__PURE__ */ new Date(+a + 864e5);
+  return eventsPlan("next_day", "\u{1F319} \u0627\u0633\u062A\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u062A\u0627\u0644\u064A", eventsBetween(events, a.toISOString(), b.toISOString()), { ...o, empty: "\u0645\u0627\u0643\u0648 \u0623\u062D\u062F\u0627\u062B \u0645\u0647\u0645\u0629 \u0628\u0627\u062C\u0631" });
+};
+var upcomingPlan = (events, nowIso, o = {}) => eventsPlan("upcoming", "\u23F3 \u0623\u0647\u0645 \u0627\u0644\u0623\u062D\u062F\u0627\u062B \u062E\u0644\u0627\u0644 \u0627\u0644\u0633\u0627\u0639\u0627\u062A \u0627\u0644\u062C\u0627\u064A\u0629", eventsBetween(events, nowIso, new Date(Date.parse(nowIso) + 6 * 36e5).toISOString()), { ...o, empty: "\u0645\u0627\u0643\u0648 \u0623\u062D\u062F\u0627\u062B \u0645\u0647\u0645\u0629 \u062E\u0644\u0627\u0644 6 \u0633\u0627\u0639\u0627\u062A" });
+var VS = /(.+?)\s+([+−-]?\d[\d.,]*\s?[%KkMmBb]?)\s+vs\.?\s+([+−-]?\d[\d.,]*\s?[%KkMmBb]?)\s*(estimate|expected|exp|prior)?/i;
+function parseVs(title) {
+  const m = VS.exec(String(title || ""));
+  return m ? { name: m[1].replace(/^(US|U\.S\.)\s+/i, "").trim(), actual: m[2].replace(/\s/g, ""), forecast: m[3].replace(/\s/g, "") } : null;
+}
+function usDataPlan(items, events, nowIso, { ch } = {}) {
+  const t = Date.parse(nowIso), rows = (items || []).filter((x) => x.region === "us" && t - Date.parse(x.date) < 8 * 36e5).map((x) => ({ x, v: parseVs(x.title) })).filter((z) => z.v).slice(0, 5);
+  const up = eventsBetween((events || []).filter((e) => e.country === "USD"), nowIso, new Date(t + 8 * 36e5).toISOString());
+  if (!rows.length && !up.length) return { skip: "\u0645\u0627\u0643\u0648 \u0628\u064A\u0627\u0646\u0627\u062A \u0623\u0645\u0631\u064A\u0643\u064A\u0629 \u0627\u0644\u064A\u0648\u0645" };
+  const html = [
+    `${RLM2}<b>\u{1F1FA}\u{1F1F8} \u0627\u0644\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A\u0629 \u0627\u0644\u0623\u0645\u0631\u064A\u0643\u064A\u0629</b>`,
+    "",
+    ...rows.map(({ x, v }) => `${RLM2}\u{1F4CA} ${esc2(x.title_ar || v.name)}: <b>${esc2(v.actual)}</b> \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0645\u062A\u0648\u0642\u0639 <code>${esc2(v.forecast)}</code>`),
+    ...up.length ? ["", `${RLM2}\u23F3 <b>\u0627\u0644\u062C\u0627\u064A \u0627\u0644\u064A\u0648\u0645</b>`, ...up.slice(0, 5).map((e) => `${RLM2}\u2022 <code>${baghdadTime(e.at)}</code> ${esc2(e.title_ar || e.title)}`)] : [],
+    "",
+    foot(ch)
+  ].join("\n");
+  return {
+    kind: "us_data",
+    template: rows.length ? "economy" : "week_ahead",
+    level: "medium",
+    html,
+    campaign: "radar-news",
+    data: rows.length ? { title: "\u0628\u064A\u0627\u0646\u0627\u062A \u0623\u0645\u0631\u064A\u0643\u064A\u0629: \u0627\u0644\u0641\u0639\u0644\u064A \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0645\u062A\u0648\u0642\u0639", time: baghdadTime(nowIso, { withDate: true }) + " \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", rows: rows.map(({ x, v }) => ({ name: x.title_ar || v.name, country: "\u0627\u0644\u0648\u0644\u0627\u064A\u0627\u062A \u0627\u0644\u0645\u062A\u062D\u062F\u0629", actual: v.actual, forecast: v.forecast, beat: 0 })), source: "\u0627\u0644\u0645\u0635\u0627\u062F\u0631: \u0628\u064A\u0627\u0646\u0627\u062A \u0631\u0633\u0645\u064A\u0629 \u0648\u0639\u0646\u0627\u0648\u064A\u0646 \u0627\u0644\u0648\u0643\u0627\u0644\u0627\u062A" } : { title: "\u0627\u0644\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0623\u0645\u0631\u064A\u0643\u064A\u0629 \u0627\u0644\u062C\u0627\u064A\u0629", time: "\u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", events: up.map((e) => ({ name: e.title_ar || e.title, when: baghdadTime(e.at), high: true })) }
+  };
+}
+function marketsPlan(kind, title, prices, extra = {}, { ch, nowIso } = {}) {
+  const ps = Object.entries(prices || {}).filter(([, p]) => isFinite(p.last) && isFinite(p.ref));
+  if (!ps.length) return { skip: "\u0645\u0627\u0643\u0648 \u0623\u0633\u0639\u0627\u0631 \u0645\u062D\u062F\u0651\u062B\u0629" };
+  const L = ps.map(([s, p]) => {
+    const ch2 = (p.last - p.ref) / p.ref * 100;
+    return { s, name: p.name || s, last: p.last, pct: ch2, dec: p.dec ?? 2 };
+  });
+  const html = [
+    `${RLM2}<b>${title}</b>`,
+    "",
+    ...L.map((x) => `${RLM2}${x.pct >= 0 ? "\u{1F7E2}" : "\u{1F534}"} ${esc2(x.name)}: <code>${f2(x.last, x.dec)}</code> (${sign(x.pct)}%)`),
+    ...extra.effr ? [`${RLM2}\u{1F3E6} \u0627\u0644\u0641\u0627\u0626\u062F\u0629 \u0627\u0644\u0641\u0639\u0644\u064A\u0629 \u0628\u0627\u0644\u0641\u064A\u062F\u0631\u0627\u0644\u064A (EFFR): <code>${f2(extra.effr)}%</code>`] : [],
+    ...extra.y10 ? [`${RLM2}\u{1F4DC} \u0639\u0627\u0626\u062F \u0633\u0646\u062F\u0627\u062A 10 \u0633\u0646\u0648\u0627\u062A: <code>${f2(extra.y10)}%</code>${extra.y2 ? ` \xB7 \u0633\u0646\u062A\u064A\u0646 <code>${f2(extra.y2)}%</code>` : ""}`] : [],
+    "",
+    `${RLM2}<i>\u0627\u0644\u062A\u063A\u064A\u0651\u0631 \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0646\u0641\u0633 \u0627\u0644\u0648\u0642\u062A \u0623\u0645\u0633.</i>`,
+    "",
+    foot(ch)
+  ].join("\n");
+  return {
+    kind,
+    template: "daily_wrap",
+    level: "medium",
+    html,
+    campaign: "radar-wrap",
+    data: { title: title.replace(/^\S+\s/, ""), time: nowIso ? baghdadTime(nowIso, { withDate: true }) + " \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F" : "", date: "", items: L.map((x) => ({ t: x.name, v: `${sign(x.pct)}%`, col: x.pct >= 0 ? "#22C687" : "#F0606F" })), source: "\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0645\u0646\u0635\u0629 \xB7 \u0645\u0635\u0627\u062F\u0631 \u0631\u0633\u0645\u064A\u0629" }
+  };
+}
+var RANK = { critical: 4, high: 3, medium: 2, analysis: 1, general: 0 };
+function wrapPlan(kind, items, prices, { ch, nowIso, days = 1 } = {}) {
+  const t = Date.parse(nowIso), top = (items || []).filter((x) => x.title_ar && t - Date.parse(x.date) < days * 864e5 && x.level !== "general" && x.level !== "analysis").sort((a, b) => RANK[b.level] - RANK[a.level] || Date.parse(b.date) - Date.parse(a.date));
+  const seen = /* @__PURE__ */ new Set(), pick = [];
+  for (const x of top) {
+    const k = x.tab + (x.markets || [])[0];
+    if (pick.length >= 6) break;
+    if (seen.has(x.title_ar)) continue;
+    seen.add(x.title_ar);
+    pick.push(x);
+  }
+  const g = prices?.["XAU/USD"];
+  if (pick.length < 2 && !g) return { skip: "\u0645\u0627\u0643\u0648 \u0623\u062E\u0628\u0627\u0631 \u0643\u0627\u0641\u064A\u0629 \u0644\u0644\u062D\u0635\u064A\u0644\u0629" };
+  const title = days > 1 ? "\u{1F4C6} \u062D\u0635\u064A\u0644\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639" : "\u{1F319} \u062D\u0635\u064A\u0644\u0629 \u0627\u0644\u064A\u0648\u0645";
+  const html = [
+    `${RLM2}<b>${title}</b>`,
+    "",
+    ...pick.map((x) => `${RLM2}${x.level === "critical" ? "\u{1F534}" : x.level === "high" ? "\u{1F7E0}" : "\u{1F7E1}"} ${esc2(x.title_ar)}`),
+    ...g ? ["", `${RLM2}\u{1F947} \u0627\u0644\u0630\u0647\u0628: <code>${f2(g.last)}</code> (${sign((g.last - g.ref) / g.ref * 100)}% ${days > 1 ? "\u062E\u0644\u0627\u0644 \u0627\u0644\u0623\u0633\u0628\u0648\u0639" : "\u062E\u0644\u0627\u0644 \u0627\u0644\u064A\u0648\u0645"})`] : [],
+    "",
+    foot(ch)
+  ].join("\n");
+  return {
+    kind,
+    template: "daily_wrap",
+    level: "medium",
+    html,
+    campaign: "radar-wrap",
+    data: { title: title.replace(/^\S+\s/, ""), time: baghdadTime(nowIso, { withDate: true }) + " \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", items: pick.slice(0, 5).map((x) => ({ t: x.title_ar, v: "", col: x.level === "critical" ? "#F0606F" : x.level === "high" ? "#F0A040" : "#E9BF4F" })), source: "\u0645\u0635\u0627\u062F\u0631 \u0627\u0644\u0631\u0627\u062F\u0627\u0631" }
+  };
+}
+var QUIZ = [
+  ["\u0634\u0646\u0648 \u064A\u0639\u0646\u064A \xAB\u0627\u0644\u0633\u0628\u0631\u064A\u062F\xBB\u061F", ["\u0627\u0644\u0641\u0631\u0642 \u0628\u064A\u0646 \u0633\u0639\u0631 \u0627\u0644\u0634\u0631\u0627\u0621 \u0648\u0627\u0644\u0628\u064A\u0639", "\u0639\u0645\u0648\u0644\u0629 \u0634\u0647\u0631\u064A\u0629 \u062B\u0627\u0628\u062A\u0629", "\u062D\u062C\u0645 \u0627\u0644\u0635\u0641\u0642\u0629", "\u0627\u0644\u0631\u0628\u062D \u0627\u0644\u0645\u062A\u0648\u0642\u0639"], 0, "\u0627\u0644\u0633\u0628\u0631\u064A\u062F \u0647\u0648 \u0627\u0644\u0641\u0631\u0642 \u0628\u064A\u0646 \u0633\u0639\u0631 \u0627\u0644\u0634\u0631\u0627\u0621 (Ask) \u0648\u0633\u0639\u0631 \u0627\u0644\u0628\u064A\u0639 (Bid)\u060C \u0648\u0647\u0648 \u0643\u0644\u0641\u0629 \u062A\u062F\u0641\u0639\u0647\u0627 \u0645\u0639 \u0643\u0644 \u0635\u0641\u0642\u0629."],
+  ["\u0625\u0630\u0627 \u0637\u0644\u0639 \u0627\u0644\u062A\u0636\u062E\u0645 \u0627\u0644\u0623\u0645\u0631\u064A\u0643\u064A \u0623\u0639\u0644\u0649 \u0645\u0646 \u0627\u0644\u0645\u062A\u0648\u0642\u0639\u060C \u0634\u0646\u0648 \u0627\u0644\u062A\u0623\u062B\u064A\u0631 \u0627\u0644\u0623\u0642\u0631\u0628 \u0639\u0644\u0649 \u0627\u0644\u062F\u0648\u0644\u0627\u0631 \u0639\u0627\u062F\u0629\u061F", ["\u064A\u0642\u0648\u0649 \u063A\u0627\u0644\u0628\u0627\u064B", "\u064A\u0636\u0639\u0641 \u062F\u0627\u0626\u0645\u0627\u064B", "\u0645\u0627 \u064A\u062A\u0623\u062B\u0631", "\u064A\u062A\u0648\u0642\u0641 \u0627\u0644\u062A\u062F\u0627\u0648\u0644"], 0, "\u062A\u0636\u062E\u0645 \u0623\u0639\u0644\u0649 \u064A\u0631\u0641\u0639 \u0627\u062D\u062A\u0645\u0627\u0644 \u0641\u0627\u0626\u062F\u0629 \u0623\u0639\u0644\u0649 \u0644\u0641\u062A\u0631\u0629 \u0623\u0637\u0648\u0644\u060C \u0648\u0647\u0630\u0627 \u0639\u0627\u062F\u0629 \u064A\u062F\u0639\u0645 \u0627\u0644\u062F\u0648\u0644\u0627\u0631. \u0645\u0648 \u0642\u0627\u0639\u062F\u0629 \u062B\u0627\u0628\u062A\u0629 \u0644\u0643\u0644 \u0645\u0631\u0629."],
+  ["\u0634\u0646\u0648 \u0648\u0638\u064A\u0641\u0629 \xAB\u0648\u0642\u0641 \u0627\u0644\u062E\u0633\u0627\u0631\u0629\xBB\u061F", ["\u064A\u0633\u0643\u0651\u0631 \u0627\u0644\u0635\u0641\u0642\u0629 \u0639\u0646\u062F \u062D\u062F \u062E\u0633\u0627\u0631\u0629 \u0645\u062D\u062F\u062F", "\u064A\u0632\u064A\u062F \u0627\u0644\u0631\u0627\u0641\u0639\u0629", "\u064A\u0641\u062A\u062D \u0635\u0641\u0642\u0629 \u0639\u0643\u0633\u064A\u0629", "\u064A\u0636\u0627\u0639\u0641 \u0627\u0644\u0631\u0628\u062D"], 0, "\u0648\u0642\u0641 \u0627\u0644\u062E\u0633\u0627\u0631\u0629 \u064A\u062D\u062F\u062F \u0623\u0642\u0635\u0649 \u062E\u0633\u0627\u0631\u0629 \u062A\u0642\u0628\u0644\u0647\u0627 \u0628\u0627\u0644\u0635\u0641\u0642\u0629 \u0648\u064A\u0633\u0643\u0651\u0631\u0647\u0627 \u062A\u0644\u0642\u0627\u0626\u064A\u0627\u064B."],
+  ["\u0625\u0630\u0627 \u062A\u062E\u0627\u0637\u0631 \u0628\u0640 1% \u0645\u0646 \u062D\u0633\u0627\u0628\u0643 \u0628\u0643\u0644 \u0635\u0641\u0642\u0629\u060C \u0648\u062D\u0633\u0627\u0628\u0643 1000$\u060C \u0643\u0645 \u0627\u0644\u062E\u0633\u0627\u0631\u0629 \u0627\u0644\u0642\u0635\u0648\u0649 \u0628\u0627\u0644\u0635\u0641\u0642\u0629\u061F", ["10$", "100$", "1$", "50$"], 0, "1% \u0645\u0646 1000$ = 10$. \u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u062E\u0627\u0637\u0631\u0629 \u062A\u062D\u0645\u064A\u0643 \u0645\u0646 \u0633\u0644\u0633\u0644\u0629 \u062E\u0633\u0627\u0626\u0631."],
+  ["\u0634\u0646\u0648 \u064A\u0639\u0646\u064A \xAB\u0646\u0633\u0628\u0629 \u0627\u0644\u0639\u0627\u0626\u062F \u0644\u0644\u0645\u062E\u0627\u0637\u0631\u0629 1:2\xBB\u061F", ["\u0627\u0644\u0647\u062F\u0641 \u0636\u0639\u0641 \u0645\u0633\u0627\u0641\u0629 \u0627\u0644\u0648\u0642\u0641", "\u0627\u0644\u0648\u0642\u0641 \u0636\u0639\u0641 \u0627\u0644\u0647\u062F\u0641", "\u062A\u0631\u0628\u062D \u0645\u0631\u062A\u064A\u0646 \u0645\u0646 \u062B\u0644\u0627\u062B", "\u0631\u0627\u0641\u0639\u0629 1:200"], 0, "\u0625\u0630\u0627 \u0627\u0644\u0648\u0642\u0641 10$ \u0648\u0627\u0644\u0647\u062F\u0641 20$ \u0641\u0627\u0644\u0646\u0633\u0628\u0629 1:2."],
+  ["\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0648\u0638\u0627\u0626\u0641 \u0627\u0644\u0623\u0645\u0631\u064A\u0643\u064A (NFP) \u064A\u0637\u0644\u0639 \u0639\u0627\u062F\u0629 \u0628\u0623\u064A \u064A\u0648\u0645\u061F", ["\u0623\u0648\u0644 \u062C\u0645\u0639\u0629 \u0645\u0646 \u0627\u0644\u0634\u0647\u0631", "\u0643\u0644 \u0627\u062B\u0646\u064A\u0646", "\u0622\u062E\u0631 \u062E\u0645\u064A\u0633", "\u0643\u0644 \u064A\u0648\u0645"], 0, "\u064A\u0635\u062F\u0631 \u0639\u0627\u062F\u0629 \u0623\u0648\u0644 \u062C\u0645\u0639\u0629 \u0645\u0646 \u0627\u0644\u0634\u0647\u0631\u060C \u0648\u0647\u0648 \u0645\u0646 \u0623\u0643\u062B\u0631 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062A\u062D\u0631\u064A\u0643\u0627\u064B \u0644\u0644\u0630\u0647\u0628 \u0648\u0627\u0644\u062F\u0648\u0644\u0627\u0631."],
+  ["\u0634\u0646\u0648 \u062A\u0642\u064A\u0633 \xAB\u0637\u0644\u0628\u0627\u062A \u0625\u0639\u0627\u0646\u0629 \u0627\u0644\u0628\u0637\u0627\u0644\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u064A\u0629\xBB\u061F", ["\u0639\u062F\u062F \u0627\u0644\u0645\u062A\u0642\u062F\u0645\u064A\u0646 \u0627\u0644\u062C\u062F\u062F \u0644\u0644\u0625\u0639\u0627\u0646\u0629", "\u0646\u0633\u0628\u0629 \u0627\u0644\u062A\u0636\u062E\u0645", "\u0645\u064A\u0632\u0627\u0646 \u0627\u0644\u062A\u062C\u0627\u0631\u0629", "\u0627\u0644\u0646\u0627\u062A\u062C \u0627\u0644\u0645\u062D\u0644\u064A"], 0, "\u062A\u0635\u062F\u0631 \u0643\u0644 \u062E\u0645\u064A\u0633 \u0645\u0646 \u0648\u0632\u0627\u0631\u0629 \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u0623\u0645\u0631\u064A\u0643\u064A\u0629\u060C \u0648\u0627\u0646\u062E\u0641\u0627\u0636\u0647\u0627 \u064A\u0639\u0646\u064A \u0633\u0648\u0642 \u0639\u0645\u0644 \u0623\u0642\u0648\u0649."],
+  ["\u0631\u0641\u0639 \u0627\u0644\u0641\u0627\u0626\u062F\u0629 \u0627\u0644\u0623\u0645\u0631\u064A\u0643\u064A\u0629 \u0639\u0627\u062F\u0629 \u0634\u0646\u0648 \u064A\u0633\u0648\u064A \u0628\u0627\u0644\u0630\u0647\u0628\u061F", ["\u064A\u0636\u063A\u0637 \u0639\u0644\u064A\u0647 \u063A\u0627\u0644\u0628\u0627\u064B", "\u064A\u0631\u0641\u0639\u0647 \u062F\u0627\u0626\u0645\u0627\u064B", "\u0645\u0627 \u0625\u0644\u0647 \u0639\u0644\u0627\u0642\u0629", "\u064A\u0648\u0642\u0641 \u062A\u062F\u0627\u0648\u0644\u0647"], 0, "\u0627\u0644\u0641\u0627\u0626\u062F\u0629 \u0627\u0644\u0623\u0639\u0644\u0649 \u062A\u0631\u0641\u0639 \u0643\u0644\u0641\u0629 \u0627\u0644\u0627\u062D\u062A\u0641\u0627\u0638 \u0628\u0627\u0644\u0630\u0647\u0628 (\u0645\u0627 \u064A\u0639\u0637\u064A \u0639\u0627\u0626\u062F)\u060C \u0641\u064A\u0636\u063A\u0637 \u0639\u0644\u064A\u0647 \u063A\u0627\u0644\u0628\u0627\u064B."],
+  ["\u0634\u0646\u0648 \u0647\u0648 \xAB\u0627\u0644\u0637\u0644\u0628 \u0627\u0644\u0645\u0639\u0644\u0651\u0642 Limit\xBB\u061F", ["\u0623\u0645\u0631 \u064A\u062A\u0646\u0641\u0630 \u0639\u0646\u062F \u0633\u0639\u0631 \u062A\u062D\u062F\u062F\u0647 \u0623\u0646\u062A", "\u0635\u0641\u0642\u0629 \u062A\u062A\u0646\u0641\u0630 \u0641\u0648\u0631\u0627\u064B \u0628\u0633\u0639\u0631 \u0627\u0644\u0633\u0648\u0642", "\u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0635\u0641\u0642\u0629", "\u062A\u0642\u0631\u064A\u0631 \u064A\u0648\u0645\u064A"], 0, "\u0627\u0644\u0623\u0645\u0631 \u0627\u0644\u0645\u0639\u0644\u0651\u0642 \u064A\u0646\u062A\u0638\u0631 \u0648\u0635\u0648\u0644 \u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0645\u0633\u062A\u0648\u0649 \u0627\u0644\u0644\u064A \u062D\u062F\u062F\u062A\u0647."],
+  ["\u0627\u0644\u0631\u0627\u0641\u0639\u0629 \u0627\u0644\u0645\u0627\u0644\u064A\u0629 \u0627\u0644\u0639\u0627\u0644\u064A\u0629 \u0634\u0646\u0648 \u062A\u0633\u0648\u064A\u061F", ["\u062A\u0643\u0628\u0651\u0631 \u0627\u0644\u0631\u0628\u062D \u0648\u0627\u0644\u062E\u0633\u0627\u0631\u0629", "\u062A\u0642\u0644\u0644 \u0627\u0644\u0645\u062E\u0627\u0637\u0631\u0629", "\u062A\u0636\u0645\u0646 \u0627\u0644\u0631\u0628\u062D", "\u062A\u0644\u063A\u064A \u0627\u0644\u0633\u0628\u0631\u064A\u062F"], 0, "\u0627\u0644\u0631\u0627\u0641\u0639\u0629 \u0633\u0644\u0627\u062D \u0630\u0648 \u062D\u062F\u064A\u0646: \u0646\u0641\u0633 \u0627\u0644\u062D\u0631\u0643\u0629 \u062A\u0643\u0628\u0651\u0631 \u0627\u0644\u0631\u0628\u062D \u0648\u062A\u0643\u0628\u0651\u0631 \u0627\u0644\u062E\u0633\u0627\u0631\u0629."],
+  ["\u0634\u0646\u0648 \u064A\u0639\u0646\u064A \xAB\u0627\u0644\u062F\u0639\u0645\xBB \u0628\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0627\u0644\u0641\u0646\u064A\u061F", ["\u0645\u0633\u062A\u0648\u0649 \u064A\u0631\u062A\u062F \u0645\u0646\u0647 \u0627\u0644\u0633\u0639\u0631 \u0644\u0644\u0623\u0639\u0644\u0649 \u0639\u0627\u062F\u0629", "\u0642\u0645\u0629 \u0633\u0627\u0628\u0642\u0629", "\u062E\u0628\u0631 \u0627\u0642\u062A\u0635\u0627\u062F\u064A", "\u062D\u062C\u0645 \u0627\u0644\u062A\u062F\u0627\u0648\u0644"], 0, "\u0627\u0644\u062F\u0639\u0645 \u0645\u0646\u0637\u0642\u0629 \u064A\u0643\u062B\u0631 \u0641\u064A\u0647\u0627 \u0627\u0644\u0637\u0644\u0628 \u0641\u064A\u0631\u062A\u062F \u0627\u0644\u0633\u0639\u0631 \u0645\u0646\u0647\u0627 \u063A\u0627\u0644\u0628\u0627\u064B\u060C \u0645\u0648 \u062F\u0627\u0626\u0645\u0627\u064B."],
+  ["\u062A\u0642\u0631\u064A\u0631 COT \u0645\u0646 CFTC \u064A\u0643\u0634\u0641 \u0634\u0646\u0648\u061F", ["\u0645\u0631\u0627\u0643\u0632 \u0627\u0644\u0645\u062A\u062F\u0627\u0648\u0644\u064A\u0646 \u0627\u0644\u0643\u0628\u0627\u0631 \u0628\u0627\u0644\u0639\u0642\u0648\u062F \u0627\u0644\u0622\u062C\u0644\u0629", "\u0623\u0631\u0628\u0627\u062D \u0627\u0644\u0634\u0631\u0643\u0627\u062A", "\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0641\u0627\u0626\u062F\u0629", "\u0639\u062F\u062F \u0627\u0644\u0648\u0638\u0627\u0626\u0641"], 0, "\u064A\u0635\u062F\u0631 \u0643\u0644 \u062C\u0645\u0639\u0629 \u0648\u064A\u0648\u0636\u062D \u0635\u0627\u0641\u064A \u0645\u0631\u0627\u0643\u0632 \u0627\u0644\u0645\u0636\u0627\u0631\u0628\u064A\u0646 \u0627\u0644\u0643\u0628\u0627\u0631 \u0644\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0633\u0627\u0628\u0642."],
+  ["\u0634\u0646\u0648 \u0623\u0641\u0636\u0644 \u062A\u0635\u0631\u0641 \u0628\u0639\u062F \u062B\u0644\u0627\u062B \u062E\u0633\u0627\u0626\u0631 \u0645\u062A\u062A\u0627\u0644\u064A\u0629\u061F", ["\u062A\u0631\u0627\u062C\u0639 \u0627\u0644\u062E\u0637\u0629 \u0648\u062A\u0644\u062A\u0632\u0645 \u0628\u062D\u062C\u0645 \u0627\u0644\u0645\u062E\u0627\u0637\u0631\u0629", "\u062A\u0636\u0627\u0639\u0641 \u0627\u0644\u062D\u062C\u0645 \u0644\u0644\u062A\u0639\u0648\u064A\u0636", "\u062A\u0634\u064A\u0644 \u0648\u0642\u0641 \u0627\u0644\u062E\u0633\u0627\u0631\u0629", "\u062A\u0641\u062A\u062D \u0635\u0641\u0642\u0627\u062A \u0623\u0643\u062B\u0631"], 0, "\u0645\u0636\u0627\u0639\u0641\u0629 \u0627\u0644\u062D\u062C\u0645 \u0644\u0644\u062A\u0639\u0648\u064A\u0636 \u0623\u0633\u0631\u0639 \u0637\u0631\u064A\u0642 \u0644\u062E\u0633\u0627\u0631\u0629 \u0627\u0644\u062D\u0633\u0627\u0628. \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645 \u0628\u0627\u0644\u062E\u0637\u0629 \u0623\u0647\u0645."],
+  ["\u0623\u064A \u062C\u0644\u0633\u0629 \u064A\u0643\u0648\u0646 \u0641\u064A\u0647\u0627 \u062A\u062F\u0627\u0648\u0644 \u0627\u0644\u0630\u0647\u0628 \u0639\u0627\u062F\u0629 \u0623\u0646\u0634\u0637\u061F", ["\u062A\u062F\u0627\u062E\u0644 \u0644\u0646\u062F\u0646 \u0648\u0646\u064A\u0648\u064A\u0648\u0631\u0643", "\u0645\u0646\u062A\u0635\u0641 \u0644\u064A\u0644 \u0622\u0633\u064A\u0627", "\u0639\u0637\u0644\u0629 \u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639", "\u0642\u0628\u0644 \u0627\u0641\u062A\u062A\u0627\u062D \u0633\u064A\u062F\u0646\u064A"], 0, "\u062A\u062F\u0627\u062E\u0644 \u062C\u0644\u0633\u062A\u064A \u0644\u0646\u062F\u0646 \u0648\u0646\u064A\u0648\u064A\u0648\u0631\u0643 \u0641\u064A\u0647 \u0623\u0639\u0644\u0649 \u0633\u064A\u0648\u0644\u0629 \u0648\u062D\u0631\u0643\u0629."]
+];
+function quizPlan(dateKey, { ch } = {}) {
+  const n2 = [...dateKey].reduce((s, c) => s + c.charCodeAt(0), 0), [q, opts, ok, ex] = QUIZ[n2 % QUIZ.length];
+  const rot = n2 % 4, order = [0, 1, 2, 3].map((i) => (i + rot) % 4), options = order.map((i) => opts[i]), correct = order.indexOf(ok);
+  const html = [`${RLM2}<b>\u2753 \u0633\u0624\u0627\u0644 \u0627\u0644\u064A\u0648\u0645</b>`, "", `${RLM2}${esc2(q)}`, "", `${RLM2}\u062C\u0627\u0648\u0628 \u0628\u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631 \u062A\u062D\u062A \u{1F447} \u0648\u0627\u0644\u0625\u062C\u0627\u0628\u0629 \u062A\u0637\u0644\u0639 \u0623\u0648\u0644 \u0645\u0627 \u062A\u062E\u062A\u0627\u0631.`, "", foot(ch)].join("\n");
+  return {
+    kind: "quiz",
+    template: "challenge",
+    level: "general",
+    html,
+    campaign: "radar-quiz",
+    poll: { kind: "quiz", question: q.slice(0, 300), options, correct_option: correct, explanation: ex.slice(0, 200), close_h: 24 },
+    data: { title: "\u0633\u0624\u0627\u0644 \u0627\u0644\u064A\u0648\u0645", time: "\u0627\u062E\u062A\u0628\u0631 \u0645\u0639\u0644\u0648\u0645\u0627\u062A\u0643", question: q, options, source: "\u0645\u0633\u0627\u0628\u0642\u0629 \u062A\u0639\u0644\u064A\u0645\u064A\u0629" }
+  };
+}
+function challengePlan(goldLast, nowIso, { ch, step = 25 } = {}) {
+  if (!isFinite(goldLast)) return { skip: "\u0645\u0627 \u0623\u0643\u0648 \u0633\u0639\u0631 \u0630\u0647\u0628 \u0645\u062D\u062F\u0651\u062B" };
+  const lo = Math.floor(goldLast / step) * step, hi = lo + step * 2, d0 = bgdKey(nowIso), closes = new Date(Date.parse(d0 + "T20:00:00Z")).toISOString();
+  if (Date.parse(closes) - Date.parse(nowIso) < 36e5) return { skip: "\u0627\u0644\u0648\u0642\u062A \u0642\u0631\u064A\u0628 \u0645\u0646 \u0627\u0644\u0625\u063A\u0644\u0627\u0642" };
+  const options = [`\u0641\u0648\u0642 ${hi}`, `\u0628\u064A\u0646 ${lo} \u0648${hi}`, `\u062A\u062D\u062A ${lo}`];
+  const html = [`${RLM2}<b>\u{1F3AF} \u062A\u062D\u062F\u064A \u0627\u0644\u0630\u0647\u0628</b>`, "", `${RLM2}\u0627\u0644\u0630\u0647\u0628 \u0627\u0644\u062D\u064A\u0646 <code>${f2(goldLast)}</code>. \u0648\u064A\u0646 \u062A\u062A\u0648\u0642\u0639 \u064A\u0643\u0648\u0646 \u0627\u0644\u0633\u0627\u0639\u0629 23:00 \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F\u061F`, "", `${RLM2}\u0635\u0648\u0651\u062A \u062A\u062D\u062A \u{1F447} \u0648\u0627\u0644\u0646\u062A\u064A\u062C\u0629 \u062A\u0646\u0632\u0644 \u0628\u0648\u0642\u062A\u0647\u0627 \u0648\u064A\u0651\u0627 \u0646\u0633\u0628\u0629 \u0627\u0644\u0644\u064A \u062A\u0648\u0642\u0639\u0648\u0627 \u0635\u062D.`, "", foot(ch)].join("\n");
+  return {
+    kind: "challenge",
+    template: "challenge",
+    level: "general",
+    html,
+    campaign: "radar-challenge",
+    poll: { kind: "gold_challenge", question: "\u0648\u064A\u0646 \u064A\u0643\u0648\u0646 \u0627\u0644\u0630\u0647\u0628 \u0627\u0644\u0633\u0627\u0639\u0629 23:00 \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F\u061F", options, bounds: [lo, hi], ref_price: goldLast, closes_at: closes },
+    data: { title: "\u062A\u062D\u062F\u064A \u0627\u0644\u0630\u0647\u0628", time: baghdadTime(nowIso, { withDate: true }) + " \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", question: `\u0627\u0644\u0630\u0647\u0628 \u0627\u0644\u062D\u064A\u0646 ${f2(goldLast)}. \u0648\u064A\u0646 \u064A\u0643\u0648\u0646 \u0627\u0644\u0633\u0627\u0639\u0629 23:00\u061F`, options, deadline: "\u0627\u0644\u0633\u0627\u0639\u0629 23:00 \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", source: "\u062A\u062D\u062F\u064A \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u064A\u0646" }
+  };
+}
+function challengeResultPlan(poll, closePrice, { ch } = {}) {
+  if (!isFinite(closePrice)) return { skip: "\u0645\u0627 \u0623\u0643\u0648 \u0633\u0639\u0631 \u0625\u063A\u0644\u0627\u0642" };
+  const [lo, hi] = poll.bounds || poll.outcome?.bounds || [], correct = closePrice > hi ? 0 : closePrice >= lo ? 1 : 2;
+  const res = poll.results || [], tot = res.reduce((s, r) => s + (r.voter_count || 0), 0), pct = (i) => tot ? Math.round((res[i]?.voter_count || 0) / tot * 100) : 0;
+  const html = [
+    `${RLM2}<b>\u{1F3C1} \u0646\u062A\u064A\u062C\u0629 \u062A\u062D\u062F\u064A \u0627\u0644\u0630\u0647\u0628</b>`,
+    "",
+    `${RLM2}\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0633\u0627\u0639\u0629 23:00: <code>${f2(closePrice)}</code>`,
+    `${RLM2}\u0627\u0644\u062C\u0648\u0627\u0628 \u0627\u0644\u0635\u062D\u064A\u062D: <b>${esc2(poll.options[correct])}</b>`,
+    "",
+    ...poll.options.map((o, i) => `${RLM2}${i === correct ? "\u2705" : "\u25AB\uFE0F"} ${esc2(o)}: <b>${pct(i)}%</b>`),
+    "",
+    `${RLM2}\u{1F465} \u0639\u062F\u062F \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u064A\u0646: <b>${tot}</b>`,
+    "",
+    `${RLM2}\u062A\u062D\u062F\u064A \u062C\u062F\u064A\u062F \u0628\u0627\u062C\u0631 \u0627\u0644\u0633\u0627\u0639\u0629 19:00 \u{1F501}`,
+    "",
+    foot(ch)
+  ].join("\n");
+  return {
+    kind: "challenge_result",
+    template: "results",
+    level: "general",
+    html,
+    campaign: "radar-challenge",
+    correct,
+    total: tot,
+    data: { title: "\u0646\u062A\u064A\u062C\u0629 \u062A\u062D\u062F\u064A \u0627\u0644\u0630\u0647\u0628", time: "", period: `\u0627\u0644\u0633\u0639\u0631 ${f2(closePrice)} \xB7 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u064A\u0646 ${tot}`, n: tot, wins: tot ? Math.round(pct(correct) * tot / 100) : 0, losses: tot - (tot ? Math.round(pct(correct) * tot / 100) : 0), net: 0, rows: poll.options.map((o, i) => ({ sym: o, side: "", label: i === correct ? "\u0627\u0644\u0635\u062D\u064A\u062D" : "", r: null })) }
+  };
+}
+function analystsPlan(c, { ch } = {}) {
+  if (!c || c.n < 3) return { skip: `\u0639\u064A\u0646\u0629 \u0627\u0644\u0645\u062D\u0644\u0644\u064A\u0646 ${c?.n || 0} (\u0623\u0642\u0644 \u0645\u0646 3)` };
+  const html = [
+    `${RLM2}<b>\u{1F30D} \u0645\u0627\u0630\u0627 \u064A\u062A\u0648\u0642\u0639 \u0627\u0644\u0645\u062D\u0644\u0644\u0648\u0646 \u0644\u0644\u0630\u0647\u0628\u061F</b>`,
+    "",
+    `${RLM2}\u{1F7E2} \u064A\u062A\u0648\u0642\u0639\u0648\u0646 \u0627\u0644\u0635\u0639\u0648\u062F: <b>${c.up}</b>`,
+    `${RLM2}\u{1F534} \u064A\u062A\u0648\u0642\u0639\u0648\u0646 \u0627\u0644\u0647\u0628\u0648\u0637: <b>${c.down}</b>`,
+    `${RLM2}\u{1F7E1} \u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0644\u062A\u0623\u0643\u064A\u062F: <b>${c.wait}</b>`,
+    "",
+    `${RLM2}\u{1F4CA} \u0646\u0633\u0628\u0629 \u062A\u0648\u0627\u0641\u0642 \u0627\u0644\u0622\u0631\u0627\u0621: <b>${c.agreement}%</b> \u0645\u0646 <b>${c.n}</b> \u0645\u062D\u0644\u0644\u064A\u0646`,
+    `${RLM2}<i>\u0627\u0644\u062A\u0648\u0627\u0641\u0642 \u0645\u0627 \u064A\u0636\u0645\u0646 \u0646\u062C\u0627\u062D \u0627\u0644\u0635\u0641\u0642\u0629.</i>`,
+    "",
+    `${RLM2}\u0625\u0646\u062A \u0634\u0646\u0648 \u062A\u062A\u0648\u0642\u0639\u061F \u{1F447}`,
+    "",
+    foot(ch)
+  ].join("\n");
+  return {
+    kind: "analysts",
+    template: "analysts_vs",
+    level: "general",
+    html,
+    campaign: "radar-gold",
+    poll: { kind: "opinion", question: "\u0634\u0646\u0648 \u062A\u062A\u0648\u0642\u0639 \u0644\u0644\u0630\u0647\u0628 \u0644\u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u064A\u0648\u0645\u061F", options: ["\u{1F44D} \u0635\u0639\u0648\u062F", "\u{1F525} \u0647\u0628\u0648\u0637", "\u{1F440} \u0627\u0646\u062A\u0638\u0627\u0631"], close_h: 10 },
+    data: { title: "\u0645\u0627\u0630\u0627 \u064A\u062A\u0648\u0642\u0639 \u0627\u0644\u0645\u062D\u0644\u0644\u0648\u0646 \u0644\u0644\u0630\u0647\u0628\u061F", time: "", n: c.n, up: c.up, down: c.down, wait: c.wait, agreement: c.agreement }
+  };
+}
+
 // radar/core/sources.mjs
 var SOURCE_GROUPS = { us: "\u0627\u0644\u0645\u0635\u0627\u062F\u0631 \u0627\u0644\u0623\u0645\u0631\u064A\u0643\u064A\u0629", gold: "\u0627\u0644\u0630\u0647\u0628 \u0648\u0627\u0644\u0623\u0633\u0648\u0627\u0642", cb: "\u0627\u0644\u0628\u0646\u0648\u0643 \u0627\u0644\u0645\u0631\u0643\u0632\u064A\u0629 \u0648\u0627\u0644\u0645\u0624\u0633\u0633\u0627\u062A", world: "\u0623\u062E\u0628\u0627\u0631 \u0639\u0627\u0644\u0645\u064A\u0629", ru: "\u0627\u0644\u0645\u062D\u0644\u0644\u0648\u0646 \u0627\u0644\u0631\u0648\u0633", trump: "\u062A\u0635\u0631\u064A\u062D\u0627\u062A \u062A\u0631\u0627\u0645\u0628" };
 var SOURCES = [
@@ -757,9 +1092,9 @@ var SOURCES = [
   { key: "whitehouse", name: "White House", group: "us", region: "us", kind: "rss", tier: "official", url: "https://www.whitehouse.gov/news/feed/", status: "ok", http: 200, items: 30, use: "public", note: "\u0627\u0644\u0645\u0644\u0641 \u0643\u0628\u064A\u0631 (~600KB): \u0646\u0642\u0631\u0623 \u0623\u0648\u0644 20 \u0639\u0646\u0635\u0631 \u0628\u0633." },
   { key: "truth", name: "Truth Social \u2014 @realDonaldTrump", group: "trump", region: "us", kind: "rss", tier: "official", url: "https://truthsocial.com/@realDonaldTrump.rss", status: "blocked", http: 403, use: "blocked", note: "Cloudflare \u064A\u0631\u0641\u0636 \u0627\u0644\u062E\u0648\u0627\u062F\u0645 (Just a moment). \u0645\u0627 \u0646\u062A\u062C\u0627\u0648\u0632 \u0627\u0644\u062D\u0645\u0627\u064A\u0629." },
   { key: "trumpstruth", name: "Trump's Truth (\u0623\u0631\u0634\u064A\u0641 \u0639\u0627\u0645 \u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062A Truth Social)", group: "trump", region: "us", kind: "rss", tier: "media", url: "https://trumpstruth.org/feed", status: "ok", http: 200, items: 100, use: "headline", note: "\u0623\u0631\u0634\u064A\u0641 \u063A\u064A\u0631 \u0631\u0633\u0645\u064A \u064A\u0646\u0642\u0644 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062A \u062D\u0631\u0641\u064A\u0627\u064B \u0645\u0639 \u0627\u0644\u0648\u0642\u062A. \u0646\u0639\u0631\u0636 \u062A\u0631\u062C\u0645\u0629 \u0628\u062A\u0635\u0631\u0651\u0641 + \u0631\u0627\u0628\u0637. \u0646\u0639\u0627\u0645\u0644\u0647 \xAB\u0645\u0646\u0642\u0648\u0644\xBB \u0645\u0648 \xAB\u0631\u0633\u0645\u064A\xBB." },
-  { key: "bls", name: "BLS", group: "us", region: "us", kind: "rss", tier: "official", url: "https://www.bls.gov/feed/bls_latest.rss", status: "blocked", http: 403, use: "public", note: "BLS \u064A\u062D\u062C\u0628 \u062E\u0648\u0627\u062F\u0645 \u0627\u0644\u0633\u062D\u0627\u0628\u0629 (403). \u0645\u0644\u0627\u062D\u0638\u0629: \u0645\u0635\u0627\u062F\u0631 BLS \u0627\u0644\u0645\u0648\u062C\u0648\u062F\u0629 \u0628\u0646\u0638\u0627\u0645 \u0627\u0644\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u063A\u0627\u0644\u0628\u0627\u064B \u0645\u062A\u0623\u062B\u0631\u0629 \u0628\u0646\u0641\u0633 \u0627\u0644\u062D\u062C\u0628. \u0627\u0644\u0628\u062F\u064A\u0644: \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A." },
-  { key: "bea", name: "BEA", group: "us", region: "us", kind: "rss", tier: "official", url: "https://apps.bea.gov/rss/rss.xml", status: "error", http: 400, use: "public", note: "\u064A\u0631\u062C\u0639 400 \u0644\u0644\u062E\u0648\u0627\u062F\u0645. \u064A\u062D\u062A\u0627\u062C \u0641\u062D\u0635 \u062B\u0627\u0646\u064A \u0628\u062F\u0648\u0646 \u062A\u0631\u0648\u064A\u0633\u0629 User-Agent \u0627\u0644\u0645\u062E\u0635\u0635\u0629 (\u0627\u0644\u0646\u0638\u0627\u0645 \u0627\u0644\u062D\u0627\u0644\u064A \u064A\u0633\u062A\u062E\u062F\u0645\u0647)." },
-  { key: "treasury", name: "US Treasury (\u0628\u064A\u0627\u0646\u0627\u062A \u0635\u062D\u0641\u064A\u0629)", group: "us", region: "us", kind: "rss", tier: "official", url: "https://home.treasury.gov/news/press-releases/feed", status: "error", http: 404, use: "public", note: "\u0631\u0627\u0628\u0637 \u0627\u0644\u062E\u0644\u0627\u0635\u0629 \u062A\u063A\u064A\u0651\u0631 (404). \u0628\u062F\u064A\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A: Fiscal Data API." },
+  { key: "bls", name: "BLS (\u0622\u062E\u0631 \u0627\u0644\u0625\u0635\u062F\u0627\u0631\u0627\u062A)", group: "us", region: "us", kind: "rss", tier: "official", url: "https://www.bls.gov/feed/bls_latest.rss", status: "ok", http: 200, hdr: "legacy", use: "public", note: "\u064A\u0634\u062A\u063A\u0644 \u0628\u0646\u0641\u0633 \u062A\u0631\u0648\u064A\u0633\u0629 \u0646\u0638\u0627\u0645 \u0627\u0644\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0642\u062F\u064A\u0645 (\u0641\u062D\u0635 17-12 \u0645\u0633\u0627\u0621\u064B). \u0628\u062F\u0648\u0646\u0647\u0627 \u064A\u0631\u062C\u0639 403. \u0646\u0638\u0627\u0645 BLS \u0627\u0644\u0642\u062F\u064A\u0645 \u0645\u0648 \u0645\u0639\u0637\u0651\u0644: \u0622\u062E\u0631 \u062E\u0628\u0631 CPI \u0627\u0646\u0634\u0627\u0641 10-12 \u062D\u0633\u0628 \u0645\u0648\u0639\u062F \u0627\u0644\u0625\u0635\u062F\u0627\u0631." },
+  { key: "bea", name: "BEA", group: "us", region: "us", kind: "rss", tier: "official", url: "https://apps.bea.gov/rss/rss.xml", status: "ok", http: 200, hdr: "none", items: 51, use: "public", note: "\u064A\u0634\u062A\u063A\u0644 \u0628\u062F\u0648\u0646 \u062A\u0631\u0648\u064A\u0633\u0627\u062A (\u0623\u064A User-Agent \u0645\u062E\u0635\u0635 \u064A\u0631\u062C\u0651\u0639 400)." },
+  { key: "treasury", name: "US Treasury (\u0628\u064A\u0627\u0646\u0627\u062A \u0635\u062D\u0641\u064A\u0629)", group: "us", region: "us", kind: "web", tier: "official", url: "https://home.treasury.gov/news/press-releases", status: "error", http: 404, use: "public", note: "\u0631\u0627\u0628\u0637 RSS \u0627\u0646\u0634\u0627\u0644 (404)\u060C \u0648\u0627\u0644\u0635\u0641\u062D\u0629 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u062A\u062D\u0645\u0651\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0628\u062C\u0627\u0641\u0627\u0633\u0643\u0631\u0628\u062A (\u0645\u0627 \u0628\u064A\u0647\u0627 \u0639\u0646\u0627\u0648\u064A\u0646 \u0628\u0627\u0644\u0640 HTML). \u0627\u0644\u0628\u062F\u0627\u0626\u0644 \u0627\u0644\u0631\u0633\u0645\u064A\u0629: Fiscal Data API \u0648 Federal Register \u0648\u0627\u0644\u0639\u0648\u0627\u0626\u062F \u0627\u0644\u064A\u0648\u0645\u064A\u0629 \u0645\u0646 \u0645\u0648\u0642\u0639 \u0627\u0644\u062E\u0632\u0627\u0646\u0629." },
   { key: "fiscaldata", name: "US Treasury Fiscal Data", group: "us", region: "us", kind: "json", tier: "official", url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?page%5Bsize%5D=1&sort=-record_date", status: "ok", http: 200, use: "data", note: "API \u0645\u062C\u0627\u0646\u064A \u0628\u062F\u0648\u0646 \u0645\u0641\u062A\u0627\u062D." },
   { key: "fred", name: "FRED", group: "us", region: "us", kind: "csv", tier: "official", url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10", status: "error", http: null, use: "data", note: "\u062E\u0637\u0623 HTTP/2 \u0645\u0646 \u0627\u0644\u062E\u0627\u062F\u0645. \u0627\u0644\u0628\u062F\u064A\u0644 \u0627\u0644\u0631\u0633\u0645\u064A: FRED API \u0628\u0645\u0641\u062A\u0627\u062D \u0645\u062C\u0627\u0646\u064A (\u064A\u062D\u062A\u0627\u062C \u062A\u0633\u062C\u064A\u0644 \u0645\u0646\u0643)." },
   { key: "cftc", name: "CFTC (\u062A\u0642\u0631\u064A\u0631 COT)", group: "us", region: "us", kind: "json", tier: "official", url: "https://publicreporting.cftc.gov/resource/6dca-aqww.json?$limit=1", status: "ok", http: 200, use: "data", note: "\u0645\u0633\u062A\u062E\u062F\u0645 \u0623\u0635\u0644\u0627\u064B \u0628\u0640 cot_tick. \u0646\u0639\u064A\u062F \u0627\u0633\u062A\u062E\u062F\u0627\u0645\u0647 \u0644\u062A\u0628\u0648\u064A\u0628 \xAB\u062A\u062D\u0631\u0643\u0627\u062A \u0627\u0644\u0623\u0645\u0648\u0627\u0644 \u0627\u0644\u0643\u0628\u064A\u0631\u0629\xBB." },
@@ -767,24 +1102,24 @@ var SOURCES = [
   // ===== الذهب والأسواق =====
   { key: "wgc", name: "World Gold Council", group: "gold", region: "world", kind: "web", tier: "official", url: "https://www.gold.org/goldhub/news", status: "error", http: 404, use: "blocked", note: "\u0645\u0627\u0643\u0648 RSS \u0639\u0627\u0645\u060C \u0648\u0634\u0631\u0648\u0637 \u0627\u0644\u0645\u0648\u0642\u0639 \u062A\u0645\u0646\u0639 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0646\u0634\u0631. \u0646\u0643\u062A\u0641\u064A \u0628\u0631\u0627\u0628\u0637 \u0644\u062A\u0642\u0627\u0631\u064A\u0631\u0647\u0645." },
   { key: "lbma", name: "LBMA Gold Price", group: "gold", region: "world", kind: "json", tier: "official", url: "https://prices.lbma.org.uk/json/gold_pm.json", status: "blocked", http: 403, use: "blocked", note: "\u0645\u062D\u062C\u0648\u0628 \u0644\u0644\u062E\u0648\u0627\u062F\u0645\u060C \u0648\u0625\u0639\u0627\u062F\u0629 \u062A\u0648\u0632\u064A\u0639 \u0633\u0639\u0631 LBMA \u062A\u062D\u062A\u0627\u062C \u062A\u0631\u062E\u064A\u0635." },
-  { key: "kitco", name: "Kitco News", group: "gold", region: "world", kind: "rss", tier: "media", url: "https://www.kitco.com/rss/KitcoNews.xml", status: "error", http: 404, use: "headline", note: "\u0631\u0627\u0628\u0637 RSS \u0627\u0644\u0642\u062F\u064A\u0645 \u0627\u0646\u0634\u0627\u0644 (404)." },
+  { key: "kitco", name: "Kitco News", group: "gold", region: "world", kind: "web", tier: "media", url: "https://www.kitco.com/news/category/commodities/gold", status: "blocked", http: 404, use: "blocked", note: "Kitco \u0634\u0627\u0644 RSS \u0646\u0647\u0627\u0626\u064A\u0627\u064B. \u0645\u0627 \u0646\u0642\u0631\u0623 \u0635\u0641\u062D\u0627\u062A\u0647\u0645 (\u0645\u062D\u062A\u0648\u0649 \u0645\u062D\u0645\u064A). \u0627\u0644\u0628\u062F\u064A\u0644: \u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0630\u0647\u0628 \u0645\u0646 Investing \u0648 ForexLive \u0648\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0631\u0633\u0645\u064A\u0629." },
   { key: "investing", name: "Investing.com (\u0633\u0644\u0639)", group: "gold", region: "world", kind: "rss", tier: "media", url: "https://www.investing.com/rss/news_11.rss", status: "ok", http: 200, items: 10, use: "headline", note: "\u0639\u0646\u0648\u0627\u0646 + \u0645\u0644\u062E\u0635 \u0628\u0643\u0644\u0645\u0627\u062A\u0646\u0627 + \u0631\u0627\u0628\u0637." },
   { key: "forexlive", name: "ForexLive / investingLive", group: "gold", region: "world", kind: "rss", tier: "media", url: "https://www.forexlive.com/feed/news", status: "ok", http: 200, items: 25, use: "headline", note: "\u0633\u0631\u064A\u0639 \u062C\u062F\u0627\u064B \u0628\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A\u0629. \u0639\u0646\u0648\u0627\u0646 + \u0645\u0644\u062E\u0635 + \u0631\u0627\u0628\u0637." },
   { key: "ffcal", name: "Forex Factory (\u062A\u0642\u0648\u064A\u0645)", group: "gold", region: "world", kind: "json", tier: "media", url: "https://nfs.faireconomy.media/ff_calendar_thisweek.json", status: "ok", http: 200, use: "data", note: "\u0645\u0633\u062A\u062E\u062F\u0645 \u0623\u0635\u0644\u0627\u064B (news_provider=forexfactory). \u0646\u0639\u064A\u062F \u0627\u0633\u062A\u062E\u062F\u0627\u0645 econ_events." },
-  { key: "fxstreet", name: "FXStreet", group: "gold", region: "world", kind: "rss", tier: "media", url: "https://www.fxstreet.com/rss/news", status: "blocked", http: 403, use: "headline", note: "\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0645\u062D\u062C\u0648\u0628 \u0628\u0640 Cloudflare. \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 ar.fxstreet.com \u0634\u063A\u0651\u0627\u0644\u0629 \u0628\u0627\u0644\u0646\u0638\u0627\u0645 \u0627\u0644\u062D\u0627\u0644\u064A." },
+  { key: "fxstreet", name: "FXStreet (EN + AR)", group: "gold", region: "world", kind: "rss", tier: "media", url: "https://www.fxstreet.com/rss/news", status: "blocked", http: 403, use: "blocked", note: "Cloudflare \u064A\u062D\u062C\u0628 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0648\u0627\u0644\u0639\u0631\u0628\u064A. \u0627\u0646\u062A\u0628\u0627\u0647: \u0645\u0635\u062F\u0631 \xABFXStreet \u0639\u0631\u0628\u064A\xBB \u0628\u0646\u0638\u0627\u0645 \u0627\u0644\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0642\u062F\u064A\u0645 \u0641\u0627\u0634\u0644 \u0645\u0646 \u0641\u062A\u0631\u0629 (1290 \u0645\u062D\u0627\u0648\u0644\u0629 403)." },
   { key: "tradingecon", name: "Trading Economics", group: "gold", region: "world", kind: "rss", tier: "media", url: "https://tradingeconomics.com/rss/news.aspx", status: "blocked", http: 403, use: "blocked", note: "\u0645\u062D\u062C\u0648\u0628\u060C \u0648\u0627\u0644\u0640 API \u0645\u062F\u0641\u0648\u0639." },
   // ===== البنوك المركزية والمؤسسات =====
   { key: "ecb", name: "ECB", group: "cb", region: "eu", kind: "rss", tier: "official", url: "https://www.ecb.europa.eu/rss/press.xml", status: "ok", http: 200, items: 15, use: "public", note: "\u0645\u0648\u062C\u0648\u062F \u0628\u0627\u0644\u0646\u0638\u0627\u0645 \u0627\u0644\u062D\u0627\u0644\u064A." },
   { key: "boe", name: "Bank of England", group: "cb", region: "uk", kind: "rss", tier: "official", url: "https://www.bankofengland.co.uk/rss/news", status: "ok", http: 200, items: 50, use: "public" },
   { key: "boj", name: "Bank of Japan", group: "cb", region: "jp", kind: "rss", tier: "official", url: "https://www.boj.or.jp/en/rss/whatsnew.xml", status: "ok", http: 200, items: 43, use: "public" },
-  { key: "imf", name: "IMF", group: "cb", region: "world", kind: "rss", tier: "official", url: "https://www.imf.org/en/News/rss?language=eng", status: "blocked", http: 403, use: "public", note: "Akamai \u064A\u062D\u062C\u0628 \u0627\u0644\u062E\u0648\u0627\u062F\u0645." },
+  { key: "imf", name: "IMF", group: "cb", region: "world", kind: "rss", tier: "official", url: "https://www.imf.org/en/News/rss?language=eng", status: "blocked", http: 403, use: "blocked", note: "Akamai \u064A\u062D\u062C\u0628 \u0627\u0644\u062E\u0648\u0627\u062F\u0645 \u0628\u0623\u064A \u062A\u0631\u0648\u064A\u0633\u0629 (403/400). \u0623\u062E\u0628\u0627\u0631\u0647 \u062A\u0648\u0635\u0644 \u0639\u0628\u0631 \u0627\u0644\u0648\u0643\u0627\u0644\u0627\u062A." },
   { key: "bis", name: "BIS", group: "cb", region: "world", kind: "rss", tier: "official", url: "https://www.bis.org/doclist/all_pressrels.rss", status: "ok", http: 200, items: 7, use: "public" },
   { key: "opec", name: "OPEC", group: "cb", region: "world", kind: "web", tier: "official", url: "https://www.opec.org/opec_web/en/press_room/28.htm", status: "blocked", http: 403, use: "blocked", note: "Cloudflare. \u0623\u062E\u0628\u0627\u0631 \u0623\u0648\u0628\u0643 \u062A\u0648\u0635\u0644\u0646\u0627 \u0639\u0628\u0631 \u0627\u0644\u0648\u0643\u0627\u0644\u0627\u062A (\u0639\u0646\u0648\u0627\u0646 + \u0631\u0627\u0628\u0637)." },
-  { key: "eia", name: "EIA", group: "cb", region: "us", kind: "rss", tier: "official", url: "https://www.eia.gov/rss/todayinenergy.xml", status: "error", http: 400, use: "public", note: "\u064A\u0631\u062C\u0639 400 \u0644\u0644\u062E\u0648\u0627\u062F\u0645\u060C \u0646\u0641\u0633 \u0633\u0644\u0648\u0643 BEA (\u064A\u062D\u062A\u0627\u062C \u0641\u062D\u0635 \u0628\u062F\u0648\u0646 \u062A\u0631\u0648\u064A\u0633\u0629 \u0645\u062E\u0635\u0635\u0629)." },
+  { key: "eia", name: "EIA (Today in Energy)", group: "cb", region: "us", kind: "rss", tier: "official", url: "https://www.eia.gov/rss/todayinenergy.xml", status: "ok", http: 200, hdr: "none", items: 19, use: "public", note: "\u064A\u0634\u062A\u063A\u0644 \u0628\u062F\u0648\u0646 \u062A\u0631\u0648\u064A\u0633\u0627\u062A." },
   { key: "pboc", name: "\u0628\u0646\u0643 \u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u0635\u064A\u0646\u064A", group: "cb", region: "cn", kind: "web", tier: "official", url: "http://www.pbc.gov.cn/en/3688110/3688172/index.html", status: "partial", http: 200, use: "public", note: "\u0635\u0641\u062D\u0629 HTML \u0628\u062F\u0648\u0646 RSS (\u0645\u0645\u0643\u0646 \u0646\u0642\u0631\u0623 \u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0644\u0627\u062D\u0642\u0627\u064B). \u0645\u0627 \u0645\u0641\u0639\u0651\u0644 \u0628\u0627\u0644\u0645\u0631\u062D\u0644\u0629 \u0627\u0644\u0623\u0648\u0644\u0649." },
   { key: "cbr", name: "\u0627\u0644\u0628\u0646\u0643 \u0627\u0644\u0645\u0631\u0643\u0632\u064A \u0627\u0644\u0631\u0648\u0633\u064A", group: "cb", region: "ru", kind: "rss", tier: "official", url: "https://www.cbr.ru/rss/RssNews", status: "ok", http: 200, items: 100, lang: "ru", use: "public" },
   { key: "snb", name: "Swiss National Bank", group: "cb", region: "ch", kind: "rss", tier: "official", url: "https://www.snb.ch/public/en/rss/news", status: "ok", http: 200, items: 20, use: "public" },
-  { key: "rba", name: "Reserve Bank of Australia", group: "cb", region: "au", kind: "rss", tier: "official", url: "https://www.rba.gov.au/rss/rss-cb-media-releases.xml", status: "blocked", http: 403, use: "public", note: "Akamai \u064A\u062D\u062C\u0628 \u0627\u0644\u062E\u0648\u0627\u062F\u0645." },
+  { key: "rba", name: "Reserve Bank of Australia", group: "cb", region: "au", kind: "rss", tier: "official", url: "https://www.rba.gov.au/rss/rss-cb-media-releases.xml", status: "ok", http: 200, hdr: "legacy", use: "public", note: "\u064A\u0634\u062A\u063A\u0644 \u0628\u062A\u0631\u0648\u064A\u0633\u0629 \u0627\u0644\u0646\u0638\u0627\u0645 \u0627\u0644\u0642\u062F\u064A\u0645." },
   { key: "boc", name: "Bank of Canada", group: "cb", region: "ca", kind: "rss", tier: "official", url: "https://www.bankofcanada.ca/content_type/press-releases/feed/", status: "ok", http: 200, items: 11, use: "public" },
   // ===== عالمية =====
   { key: "bbc", name: "BBC Business", group: "world", region: "world", kind: "rss", tier: "media", url: "https://feeds.bbci.co.uk/news/business/rss.xml", status: "ok", http: 200, items: 49, use: "headline" },
@@ -796,24 +1131,44 @@ var SOURCES = [
   { key: "tg_solfer", name: "SOLFER \u0410\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", group: "ru", region: "ru", kind: "tg", tier: "social", url: "https://t.me/s/solfergroup", status: "ok", http: 200, items: 19, lang: "ru", use: "summary" },
   { key: "tg_breakout", name: "\u0422\u0440\u0435\u0439\u0434 \u0420\u0430\u0434\u0430\u0440 (breakoutsystem)", group: "ru", region: "ru", kind: "tg", tier: "social", url: "https://t.me/s/breakoutsystem", status: "ok", http: 200, items: 19, lang: "ru", use: "summary" },
   { key: "tg_ruinv", name: "Investing.com \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u043E\u043C", group: "ru", region: "ru", kind: "tg", tier: "media", url: "https://t.me/s/ruinvestingcom", status: "ok", http: 200, items: 18, lang: "ru", use: "summary", note: "\u0623\u063A\u0644\u0628 \u0645\u0646\u0634\u0648\u0631\u0627\u062A\u0647\u0627 \u0635\u0648\u0631 \u0628\u062F\u0648\u0646 \u0646\u0635: \u0627\u0644\u0641\u0627\u0626\u062F\u0629 \u0645\u062D\u062F\u0648\u062F\u0629." },
-  { key: "tg_selfinv", name: "\u0421\u0430\u043C \u0442\u044B \u0438\u043D\u0432\u0435\u0441\u0442\u043E\u0440!", group: "ru", region: "ru", kind: "tg", tier: "social", url: "https://t.me/s/selfinvestor", status: "ok", http: 200, items: 20, lang: "ru", use: "summary" }
+  { key: "tg_selfinv", name: "\u0421\u0430\u043C \u0442\u044B \u0438\u043D\u0432\u0435\u0441\u0442\u043E\u0440!", group: "ru", region: "ru", kind: "tg", tier: "social", url: "https://t.me/s/selfinvestor", status: "ok", http: 200, items: 20, lang: "ru", use: "summary" },
+  // ===== بدائل رسمية مجانية (فحص 17-12 مساءً) =====
+  { key: "dol", name: "US Department of Labor (\u0637\u0644\u0628\u0627\u062A \u0625\u0639\u0627\u0646\u0629 \u0627\u0644\u0628\u0637\u0627\u0644\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u064A\u0629)", group: "us", region: "us", kind: "rss", tier: "official", url: "https://www.dol.gov/rss/releases.xml", status: "ok", http: 200, hdr: "legacy", items: 10, use: "public", note: "\u0627\u0644\u0645\u0635\u062F\u0631 \u0627\u0644\u0631\u0633\u0645\u064A \u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062E\u0645\u064A\u0633." },
+  { key: "wh_actions", name: "White House \u2014 Presidential Actions", group: "trump", region: "us", kind: "rss", tier: "official", url: "https://www.whitehouse.gov/presidential-actions/feed/", status: "ok", http: 200, hdr: "legacy", items: 30, use: "public", note: "\u0627\u0644\u0642\u0631\u0627\u0631\u0627\u062A \u0627\u0644\u0631\u0633\u0645\u064A\u0629 \u0644\u0644\u0631\u0626\u064A\u0633 (\u0631\u0633\u0648\u0645\u060C \u0623\u0648\u0627\u0645\u0631 \u062A\u0646\u0641\u064A\u0630\u064A\u0629). \u0645\u0635\u062F\u0631 \u0631\u0633\u0645\u064A \u064A\u0623\u0643\u062F \u062A\u0635\u0631\u064A\u062D\u0627\u062A \u062A\u0631\u0627\u0645\u0628." },
+  { key: "fedreg_pres", name: "Federal Register \u2014 Presidential Documents", group: "trump", region: "us", kind: "fedreg", tier: "official", url: "https://www.federalregister.gov/api/v1/documents.json?conditions%5Btype%5D%5B%5D=PRESDOCU&order=newest&per_page=20", status: "ok", http: 200, hdr: "legacy", use: "public", note: "API \u0631\u0633\u0645\u064A \u0645\u062C\u0627\u0646\u064A: \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062A \u0627\u0644\u0631\u0626\u0627\u0633\u064A\u0629 \u0648\u0627\u0644\u0631\u0633\u0648\u0645 \u0628\u0646\u0635\u0647\u0627 \u0627\u0644\u0631\u0633\u0645\u064A." },
+  { key: "gnews_trump", name: "Google News \u2014 Trump/tariffs/Fed (\u0639\u0646\u0627\u0648\u064A\u0646)", group: "trump", region: "us", kind: "rss", tier: "media", url: "https://news.google.com/rss/search?q=Trump+(tariff+OR+Fed+OR+China+OR+Russia+OR+Iran+OR+oil+OR+gold)+when:1d&hl=en-US&gl=US&ceid=US:en", status: "ok", http: 200, hdr: "legacy", items: 61, use: "headline", confirmOnly: true, note: "\u0644\u0644\u062A\u0623\u0643\u064A\u062F \u0628\u0633: \u064A\u0631\u0641\u0639 \u062E\u0628\u0631 \u062A\u0631\u0627\u0645\u0628 \u0644\u0640\xAB\u0645\u0624\u0643\u062F\xBB \u0625\u0630\u0627 \u0646\u0642\u0644\u062A\u0647 \u0648\u0643\u0627\u0644\u0627\u062A. \u0646\u0641\u0633 \u0646\u0648\u0639 \u0627\u0644\u0645\u0635\u062F\u0631 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0628\u0646\u0638\u0627\u0645 \u0627\u0644\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0642\u062F\u064A\u0645." },
+  { key: "nyfed_effr", name: "NY Fed \u2014 \u0633\u0639\u0631 \u0627\u0644\u0641\u0627\u0626\u062F\u0629 \u0627\u0644\u0641\u0639\u0644\u064A EFFR", group: "us", region: "us", kind: "data", tier: "official", url: "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/5.json", status: "ok", http: 200, hdr: "legacy", use: "data", note: "\u0628\u062F\u064A\u0644 \u0631\u0633\u0645\u064A \u0645\u062C\u0627\u0646\u064A \u0644\u062C\u0632\u0621 \u0645\u0646 FedWatch (\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0641\u0639\u0644\u064A\u060C \u0645\u0648 \u0627\u0644\u0627\u062D\u062A\u0645\u0627\u0644\u0627\u062A)." },
+  { key: "ust_yield", name: "US Treasury \u2014 \u0639\u0648\u0627\u0626\u062F \u0627\u0644\u0633\u0646\u062F\u0627\u062A \u0627\u0644\u064A\u0648\u0645\u064A\u0629", group: "us", region: "us", kind: "data", tier: "official", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month={YYYYMM}", status: "ok", http: 200, hdr: "legacy", use: "data", note: "\u0639\u0648\u0627\u0626\u062F 2 \u064810 \u0633\u0646\u0648\u0627\u062A \u0627\u0644\u0631\u0633\u0645\u064A\u0629." },
+  { key: "bls_api", name: "BLS Public API v1 (CPI)", group: "us", region: "us", kind: "data", tier: "official", url: "https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0", status: "ok", http: 200, use: "data", note: "\u0628\u062F\u0648\u0646 \u062A\u0633\u062C\u064A\u0644. \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062A\u0636\u062E\u0645 \u0627\u0644\u0631\u0633\u0645\u064A\u0629 \u0644\u0644\u0628\u0637\u0627\u0642\u0627\u062A." }
 ];
+var HEADERS = { legacy: { "User-Agent": "Mozilla/5.0 (GoldenAITrader news bot)", Accept: "application/rss+xml, application/xml, text/xml" }, none: {} };
+var headersFor = (s) => HEADERS[s.hdr || "legacy"] || HEADERS.legacy;
 
 // radar/core/index.mjs
 var RADAR_CORE_VERSION = "radar-core-2026-12-17.1";
 export {
   BRAND,
   DEFAULT_SCHEDULE,
+  HEADERS,
   LEVELS,
   MARKET_AR,
+  QUIZ,
   RADAR_CORE_VERSION,
   SOURCES,
   SOURCE_GROUPS,
   TRUMP_AR,
   TRUMP_TOPICS,
   VERIFY_AR,
+  agendaPlan,
+  analystsPlan,
   baghdadTime,
+  bgdDow,
+  bgdKey,
+  buildSchedule,
   buttons,
+  canPost,
+  challengePlan,
+  challengeResultPlan,
   cluster,
   consensus,
   consensusPoll,
@@ -825,30 +1180,43 @@ export {
   enrich,
   evaluateCall,
   eventKey,
+  eventsBetween,
   extractCall,
   fingerprint,
+  goldMove,
+  goldMovePlan,
   goldMovePost,
   hashCall,
+  headersFor,
   impactOf,
   inviteName,
   isAd,
   isOpinion,
   jaccard,
+  levels24h,
   marketsOf,
+  marketsPlan,
+  nearEvent,
   newsPost,
+  nextDayPlan,
   normalize,
   parseDate,
+  parseFedReg,
   parseFeed,
   parseSource,
   parseTelegram,
   parseViews,
+  parseVs,
   processSource,
+  quizPlan,
   rankAnalysts,
   revise,
   sameStory,
   scenarios,
+  sessionOpens,
   sessionsBaghdad,
   shortSummary,
+  slotNow,
   slotReady,
   staleCheck,
   stripHtml,
@@ -859,5 +1227,8 @@ export {
   trumpMarketRelevant,
   trumpPost,
   trumpTopics,
-  verifyLevel
+  upcomingPlan,
+  usDataPlan,
+  verifyLevel,
+  wrapPlan
 };

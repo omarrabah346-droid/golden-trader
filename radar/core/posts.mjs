@@ -85,10 +85,10 @@ export const inviteName = (kind, date) => `radar-${kind}-${String(date).slice(0,
 /* ===== جدول النشر ===== */
 export const DEFAULT_SCHEDULE = [
   { at: "09:00", kind: "agenda", ar: "أجندة الأسواق اليوم" },
-  { at: "11:00", kind: "gold_radar", ar: "رادار الذهب" },
+  { at: "12:00", kind: "gold_radar", ar: "رادار الذهب" },   // كانت 11:00: تتعارض ويّا افتتاح لندن شتاءً,
   { at: "13:00", kind: "analysts", ar: "توقعات المحللين" },
   { at: "15:00", kind: "us_data", ar: "الأخبار الاقتصادية الأمريكية" },
-  { at: "17:00", kind: "markets_move", ar: "تحركات الأسواق" },
+  { at: "18:00", kind: "markets_move", ar: "تحركات الأسواق" }, // كانت 17:00: تتعارض ويّا افتتاح نيويورك شتاءً,
   { at: "19:00", kind: "challenge", ar: "سؤال وتحدي المتابعين" },
   { at: "21:00", kind: "daily_wrap", ar: "حصيلة اليوم" },
   { at: "23:00", kind: "next_day", ar: "استعدادات اليوم التالي" },

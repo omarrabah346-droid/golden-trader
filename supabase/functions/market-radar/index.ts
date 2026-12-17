@@ -5,7 +5,7 @@
 // الملفات *.mjs بهذا المجلد نسخ مطابقة لـ radar/core و radar/studio (يتحقق منها tests/radar/edge_parity.test.mjs).
 import * as R from "./radar-core.mjs";
 import { renderSVG } from "./studio.mjs";
-export const RADAR_FN_VER = "market-radar-2026-12-17.1";
+export const RADAR_FN_VER = "market-radar-2026-12-17.2";
 
 const SB = Deno.env.get("SUPABASE_URL"), SK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const H = { apikey: SK, Authorization: "Bearer " + SK, "Content-Type": "application/json" };
@@ -14,16 +14,19 @@ export async function db(path, opt = {}) {
   if (!r.ok) throw new Error("DB " + r.status + ": " + (await r.text()).slice(0, 200));
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
-async function getCfg() { const rows = await db("config?select=key,value&or=(key.like.radar_*,key.in.(engine_secret,tg_token,anthropic_key,ai_model,ai_price_in,ai_price_out))"); const o = {}; (rows || []).forEach(r => o[r.key] = r.value); return o; }
+async function getCfg() { const rows = await db("config?select=key,value&or=(key.like.radar_*,key.in.(engine_secret,tg_token,anthropic_key,ai_model,ai_price_in,ai_price_out,cf_account,cf_ai_token))"); const o = {}; (rows || []).forEach(r => o[r.key] = r.value); return o; }
 const J = (v, d) => { try { return JSON.parse(v); } catch (_) { return d; } };
 const num = (v, d) => { const x = parseFloat(v); return isFinite(x) ? x : d; };   // "0" لازم يبقى صفر (مو الافتراضي)
 const now = () => Date.now();
 
 /* ===== الجلب ===== */
-async function fetchText(url, ms = 15000) {
+// الترويسات حسب المصدر: legacy = نفس نظام الأخبار القديم (BLS و DOL و RBA تقبلها)، none = بدون (BEA و EIA ترفض أي User-Agent مخصص)
+const HDR = { legacy: { "User-Agent": "Mozilla/5.0 (GoldenAITrader news bot)", Accept: "application/rss+xml, application/xml, text/xml" }, none: {} };
+const urlFor = (s, T = now()) => s.url.replace("{YYYYMM}", new Date(T).toISOString().slice(0, 7).replace("-", ""));
+async function fetchText(url, ms = 15000, hdr = "legacy") {
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms), t0 = now();
   try {
-    const r = await fetch(url, { signal: ac.signal, headers: { "User-Agent": "Mozilla/5.0 (compatible; VEXORA-Radar/1.0; +https://albashafx.com)", Accept: "application/rss+xml, application/xml, text/xml, text/html, application/json;q=0.9, */*;q=0.5" } });
+    const r = await fetch(url, { signal: ac.signal, headers: HDR[hdr] || HDR.legacy });
     const body = await r.text(); return { ok: r.ok, status: r.status, body: body.slice(0, 700000), ms: now() - t0 };
   } catch (e) { return { ok: false, status: 0, body: "", ms: now() - t0, err: e.name === "AbortError" ? "مهلة الاتصال" : String(e.message || e) }; }
   finally { clearTimeout(to); }
@@ -33,25 +36,47 @@ async function fetchText(url, ms = 15000) {
 const TR_SYS = `أنت محرر أخبار اقتصادية عربي. لكل خبر: ترجم العنوان للعربية الفصحى المبسطة (أقل من 90 حرف)، واكتب ملخص من جملتين بحد أقصى 220 حرف بكلماتك (لا تنسخ النص)، وترجم العنوان للإنجليزية.
 قواعد: لا تضف أي معلومة غير موجودة. حافظ على الأرقام والنسب والأسماء كما هي. إذا الخبر غير مؤكد قل ذلك. لا تتوقع اتجاه السعر. لا تستخدم كلمة «عاجل».
 أرجع JSON فقط: مصفوفة بنفس الترتيب، كل عنصر {"title_ar":"","summary_ar":"","title_en":""}.`;
+const rpc = (fn, args) => db("rpc/" + fn, { method: "POST", body: JSON.stringify(args) });
+/** المترجم: يحجز الحصة قبل كل طلب (عدد الأخبار الفعلي، يوم بغداد، قفل ضد التشغيل المتزامن). إذا ماكو حصة ما يطلب أصلاً. provider: anthropic | cloudflare */
 export function makeTranslator(cfg, usage) {
+  const provider = cfg.radar_tr_provider || "anthropic";
   return async items => {
-    const key = cfg.anthropic_key; if (!key) throw new Error("ما في مفتاح Anthropic");
-    const input = items.map((x, i) => `${i + 1}. [${x.lang}] ${x.title}\n${(x.desc || "").slice(0, 600)}`).join("\n\n");
-    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: cfg.ai_model || "claude-haiku-5-5", max_tokens: 220 * items.length + 200, system: TR_SYS, messages: [{ role: "user", content: input }] }) });
-    const j = await r.json(); if (!r.ok) throw new Error("Anthropic " + r.status + ": " + (j.error?.message || "").slice(0, 120));
-    usage.in += j.usage?.input_tokens || 0; usage.out += j.usage?.output_tokens || 0; usage.calls++;
-    const txt = (j.content || []).map(c => c.text || "").join(""), m = txt.match(/\[[\s\S]*\]/);
-    const arr = m ? J(m[0], []) : []; if (arr.length !== items.length) throw new Error("رد الترجمة ناقص");
-    return arr.map(a => ({ title_ar: String(a.title_ar || "").slice(0, 140), summary_ar: String(a.summary_ar || "").slice(0, 300), title_en: String(a.title_en || "").slice(0, 200) }));
+    const est = provider === "anthropic" ? costOf(cfg, { in: 450 * items.length, out: 140 * items.length }) : 0;
+    const rid = await rpc("radar_tr_reserve", { p_n: items.length, p_est_usd: est });
+    if (!rid) throw new Error("خلصت حصة الترجمة (اليوم أو الشهر)");
+    const t0 = now(), u0 = { in: usage.in, out: usage.out };
+    try {
+      const out = provider === "cloudflare" ? await trCloudflare(cfg, items, usage) : await trAnthropic(cfg, items, usage);
+      await rpc("radar_tr_settle", { p_id: rid, p_ok: true, p_n: items.length, p_in: usage.in - u0.in, p_out: usage.out - u0.out, p_usd: provider === "anthropic" ? costOf(cfg, { in: usage.in - u0.in, out: usage.out - u0.out }) : 0, p_ms: now() - t0, p_err: null });
+      return out;
+    } catch (e) {
+      await rpc("radar_tr_settle", { p_id: rid, p_ok: false, p_n: items.length, p_in: 0, p_out: 0, p_usd: 0, p_ms: now() - t0, p_err: String(e.message || e) }).catch(() => {});
+      throw e;
+    }
   };
 }
-async function trBudget(cfg) {
-  const day = new Date(now() - 3 * 3600e3).toISOString().slice(0, 10);   // اليوم بتوقيت بغداد تقريباً
-  const rows = await db(`radar_runs?select=translated,cost_usd,at&action=eq.translate&at=gte.${new Date(Date.parse(day) - 31 * 864e5).toISOString()}`) || [];
-  const today = rows.filter(r => r.at >= day + "T00:00:00").reduce((s, r) => s + (r.translated ? 1 : 0), 0);
-  const month = rows.filter(r => r.at >= new Date().toISOString().slice(0, 7) + "-01").reduce((s, r) => s + (+r.cost_usd || 0), 0);
-  return { ok: today < num(cfg.radar_ai_daily, 60) && month < num(cfg.radar_ai_month_usd, 3), today, month };
+async function trAnthropic(cfg, items, usage) {
+  const key = cfg.anthropic_key; if (!key) throw new Error("ما في مفتاح Anthropic");
+  const input = items.map((x, i) => `${i + 1}. [${x.lang}] ${x.title}\n${(x.desc || "").slice(0, 600)}`).join("\n\n");
+  const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: cfg.ai_model || "claude-haiku-5-5", max_tokens: 220 * items.length + 200, system: TR_SYS, messages: [{ role: "user", content: input }] }) });
+  const j = await r.json(); if (!r.ok) throw new Error("Anthropic " + r.status + ": " + (j.error?.message || "").slice(0, 120));
+  usage.in += j.usage?.input_tokens || 0; usage.out += j.usage?.output_tokens || 0; usage.calls++;
+  const txt = (j.content || []).map(c => c.text || "").join(""), m = txt.match(/\[[\s\S]*\]/);
+  const arr = m ? J(m[0], []) : []; if (arr.length !== items.length) throw new Error("رد الترجمة ناقص");
+  return arr.map(a => ({ title_ar: String(a.title_ar || "").slice(0, 140), summary_ar: String(a.summary_ar || "").slice(0, 300), title_en: String(a.title_en || "").slice(0, 200) }));
+}
+/** Cloudflare Workers AI (m2m100) بالحصة المجانية اليومية: ترجمة بس (العنوان وأول جملتين)، بدون تلخيص ذكي */
+async function trCloudflare(cfg, items, usage) {
+  if (!cfg.cf_account || !cfg.cf_ai_token) throw new Error("ما في حساب Cloudflare");
+  const LANG = { en: "english", ru: "russian", zh: "chinese", ja: "japanese" };
+  const one = async (text, src) => {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${cfg.cf_account}/ai/run/@cf/meta/m2m100-1.2b`, { method: "POST", headers: { Authorization: "Bearer " + cfg.cf_ai_token, "Content-Type": "application/json" }, body: JSON.stringify({ text, source_lang: LANG[src] || "english", target_lang: "arabic" }) });
+    const j = await r.json(); if (!j.success) throw new Error("Cloudflare: " + (j.errors?.[0]?.message || r.status)); usage.calls++; return String(j.result?.translated_text || "");
+  };
+  const out = [];
+  for (const x of items) { const lead = R.shortSummary((x.desc || "").split(/(?<=[.!?])\s/).slice(0, 2).join(" ")); out.push({ title_ar: (await one(x.title, x.lang)).slice(0, 140), summary_ar: lead ? (await one(lead, x.lang)).slice(0, 300) : "", title_en: x.lang === "en" ? x.title : "" }); }
+  return out;
 }
 const costOf = (cfg, u) => +((u.in * num(cfg.ai_price_in, 1) + u.out * num(cfg.ai_price_out, 5)) / 1e6).toFixed(5);
 
@@ -86,6 +111,8 @@ const inQuiet = (q, nowIso) => { const m = /^(\d\d):(\d\d)-(\d\d):(\d\d)$/.exec(
 
 /* ===== منشور من خبر ===== */
 const TPL = { breaking: "breaking", trump: "trump" };
+/** رابط الموقع بكود حملة (?c=) حتى نظام الحملات الموجود يحسب الزيارات والتسجيلات (camp_visits + signup_campaign) */
+const siteFor = code => `https://albashafx.com/app.html?c=${code}#radar`;
 function postFor(x, cfg) {
   const ch = cfg.radar_channel_link || "https://t.me/vexoranews123";
   const kind = x.group === "trump" ? "trump" : x.level === "critical" ? "breaking" : null;
@@ -93,10 +120,21 @@ function postFor(x, cfg) {
   if (kind === "trump" && !(x.market_relevant && x.title_ar)) return null;
   if (!x.title_ar) return null;   // ما ننشر بدون ترجمة
   const body_html = kind === "trump" ? R.trumpPost(x, { channelLink: ch }) : R.newsPost(x, { channelLink: ch });
-  const kb = R.buttons({ shareText: x.title_ar, channelLink: ch, siteUrl: "https://albashafx.com/app.html#radar", campaign: "radar_" + kind });
+  const kb = R.buttons({ shareText: x.title_ar, channelLink: ch, siteUrl: siteFor(kind === "trump" ? "radar-trump" : "radar-news"), campaign: kind });
   const data = kind === "trump" ? { time: R.baghdadTime(x.date, { withDate: true }) + " بتوقيت بغداد", topics: (x.trump_topics || []).map(k => R.TRUMP_AR[k]).filter(Boolean), quote: x.title_ar, source: "المصدر: " + x.source_name }
     : { level: x.level, time: R.baghdadTime(x.date, { withDate: true }) + " بتوقيت بغداد", title: x.title_ar, summary: x.summary_ar || "", markets: (x.markets || []).map(m => R.MARKET_AR[m].replace(/^\S+\s/, "")), source: "المصدر: " + x.source_name };
   return { kind, template: TPL[kind], body_html, kb, data };
+}
+
+/* ===== بيانات رسمية للبطاقات ===== */
+export function parseData(key, body) {
+  try {
+    if (key === "nyfed_effr") { const r = JSON.parse(body).refRates || []; return r.length ? { effr: +r[0].percentRate, date: r[0].effectiveDate, series: r.map(x => +x.percentRate).reverse() } : null; }
+    if (key === "ust_yield") { const es = [...body.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => m[1]); const L = es[es.length - 1]; if (!L) return null;
+      const g = k => +(new RegExp(`<d:${k}[^>]*>([\\d.]+)<`).exec(L)?.[1]); const d = /<d:NEW_DATE[^>]*>([^<]+)</.exec(L)?.[1]; return { y2: g("BC_2YEAR"), y10: g("BC_10YEAR"), date: d?.slice(0, 10) }; }
+    if (key === "bls_api") { const s = JSON.parse(body).Results?.series?.[0]?.data || []; return s.length ? { cpi: +s[0].value, period: s[0].periodName + " " + s[0].year, prev: +s[1]?.value } : null; }
+  } catch (_) { }
+  return null;
 }
 
 /* ===== الدورة ===== */
@@ -108,23 +146,23 @@ export async function tick({ only = null, cfgOverride = null } = {}) {
   const srcs = (await db("radar_sources?select=*&enabled=eq.true&use_mode=neq.blocked") || [])
     .filter(s => !only || only.includes(s.key)).filter(s => only || !s.last_try_at || T - Date.parse(s.last_try_at) >= s.every_min * 6e4).slice(0, 10);
   const recent = (await db(`radar_items?select=id,guid,source,sources,link,title,title_en,title_ar,date,fp,tier:source,verify,level&date=gte.${new Date(T - 36 * 3600e3).toISOString()}&order=date.desc&limit=600`) || []);
-  const budget = cfg.radar_tr_on === "1" ? await trBudget(cfg) : { ok: false };
   const usage = { in: 0, out: 0, calls: 0 };
-  const translate = budget.ok ? makeTranslator(cfg, usage) : null;
+  const translate = cfg.radar_tr_on === "1" && cfg.radar_tr_provider !== "none" ? makeTranslator(cfg, usage) : null;   // الحصة تنفحص قبل كل طلب (radar_tr_reserve)
   const all = [];
   await Promise.all(srcs.map(async s => {
-    const f = await fetchText(s.url), meta = { key: s.key, name: s.name, group: s.grp, tier: s.tier, region: s.region, kind: s.kind, lang: s.lang, maxAgeH: s.grp === "ru" ? 48 : 36 };
+    const f = await fetchText(urlFor(s, T), 15000, s.hdr), meta = { key: s.key, name: s.name, group: s.grp, tier: s.tier, region: s.region, kind: s.kind, lang: s.lang, maxAgeH: s.grp === "ru" ? 48 : 36, confirmOnly: !!s.confirm_only };
     const health = { last_try_at: iso, last_ms: f.ms, http: f.status, updated_at: iso };
     if (!f.ok) { out.errors.push(`${s.key}: ${f.err || "HTTP " + f.status}`); await db(`radar_sources?key=eq.${s.key}`, { method: "PATCH", body: JSON.stringify({ ...health, status: "error", last_err: (f.err || "HTTP " + f.status).slice(0, 200), fail_count: (s.fail_count || 0) + 1 }) }); await logRun({ action: "fetch", source: s.key, ms: f.ms, err: f.err || "HTTP " + f.status }); return; }
+    if (s.kind === "data") { const d = parseData(s.key, f.body); if (d) await db("radar_data?on_conflict=key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify([{ key: s.key, data: d, source: s.name, updated_at: iso }]) });
+      await db(`radar_sources?key=eq.${s.key}`, { method: "PATCH", body: JSON.stringify({ ...health, status: d ? "ok" : "error", last_ok_at: d ? iso : s.last_ok_at, last_err: d ? null : "تنسيق غير متوقع" }) }); return; }
     const u0 = { ...usage };
     const r = await R.processSource(meta, f.body, { now: T, translate, seenLookup: fp => { const m = recent.find(x => x.fp === fp); return m ? { at: m.date } : null; } });
     await db(`radar_sources?key=eq.${s.key}`, { method: "PATCH", body: JSON.stringify({ ...health, status: "ok", last_ok_at: iso, last_err: null, fail_count: 0, items_24h: r.items.filter(x => T - Date.parse(x.date) < 864e5).length }) });
-    const tr = usage.in - u0.in > 0 ? r.items.filter(x => x.title_ar && x.lang !== "ar").length : 0;
+    const tr = usage.calls > (u0.calls || 0) ? r.items.filter(x => x.title_ar && x.lang !== "ar").length : 0;
     await logRun({ action: "fetch", source: s.key, ms: f.ms, parsed: r.stats.parsed, kept: r.stats.kept, stale: r.stats.stale, translated: tr, tr_ms: r.stats.ms_translate });
     out.fetched.push({ key: s.key, ms: f.ms, parsed: r.stats.parsed, kept: r.stats.kept, tr_ms: r.stats.ms_translate });
     all.push(...r.items);
   }));
-  if (usage.calls) await logRun({ action: "translate", translated: usage.calls, tokens_in: usage.in, tokens_out: usage.out, cost_usd: costOf(cfg, usage) });
   // 2) منع التكرار ويّا آخر 36 ساعة + بين المصادر بنفس الدفعة
   const known = new Set(recent.map(x => x.guid));
   const rejected = all.filter(x => x.rejected && !known.has(x.guid));
@@ -146,7 +184,10 @@ export async function tick({ only = null, cfgOverride = null } = {}) {
   const byGuid = Object.fromEntries(saved.map(s => [s.guid, s.id]));
   const drafts = fresh.map(x => ({ x, p: postFor(x, cfg) })).filter(z => z.p && byGuid[z.x.guid]).map(({ x, p }) => ({ kind: p.kind, item_id: byGuid[x.guid], template: p.template, data: p.data, body_html: p.body_html, kb: p.kb, status: auto.has(p.kind) ? "approved" : "draft", auto: auto.has(p.kind) }));
   if (drafts.length) { await db("radar_posts?on_conflict=kind,item_id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify(drafts) }); out.drafts = drafts.length; }
-  // 5) الإرسال
+  // 5) النشر التلقائي (الجدول، حركة الذهب) والاستطلاعات المنتهية
+  if (cfg.radar_slots_on === "1") { try { out.auto = await planAuto(cfg, T, [...recent, ...fresh]); } catch (e) { out.errors.push("auto: " + e.message); } }
+  if (cfg.radar_polls_on === "1") { try { out.polls = await resolvePolls(cfg, T); } catch (e) { out.errors.push("polls: " + e.message); } }
+  // 6) الإرسال
   out.sent = await sendApproved(cfg, T, out);
   return out;
 }
@@ -160,9 +201,13 @@ export async function sendApproved(cfg, T = now(), out = { errors: [] }) {
   if (left <= 0) return 0;
   const queue = (await db("radar_posts?select=*&status=eq.approved&order=created_at.asc&limit=5")) || [];
   const quiet = inQuiet(cfg.radar_quiet, new Date(T).toISOString());
+  const last = ((await db(`radar_posts?select=sent_at&status=eq.sent&order=sent_at.desc&limit=1`)) || [])[0];
+  let lastAt = last?.sent_at || null;
   for (const p of queue) {
     if (left <= 0) break;
-    if (quiet && p.data?.level !== "critical") continue;
+    const crit = p.data?.level === "critical";
+    if (quiet && !crit) continue;
+    if (!crit && lastAt && T - Date.parse(lastAt) < num(cfg.radar_min_gap_min, 25) * 6e4) continue;   // منع الإفراط: فاصل بين المنشورات
     // حجز قبل الإرسال حتى دورتين متزامنتين ما يرسلون نفس المنشور
     const claim = await db(`radar_posts?id=eq.${p.id}&status=eq.approved`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "failed", reason: "قيد الإرسال", attempts: (p.attempts || 0) + 1 }) });
     if (!claim || !claim.length) continue;
@@ -173,15 +218,109 @@ export async function sendApproved(cfg, T = now(), out = { errors: [] }) {
         res = await tg(cfg, "sendPhoto", { chat_id: chat, caption: p.body_html.slice(0, 1024), parse_mode: "HTML", reply_markup: p.kb }, { field: "photo", data: png, name: "radar.png" });
         if (p.body_html.length > 1024) await tg(cfg, "sendMessage", { chat_id: chat, text: p.body_html, parse_mode: "HTML", disable_web_page_preview: true, reply_parameters: { message_id: res.message_id } });
       } else res = await tg(cfg, "sendMessage", { chat_id: chat, text: p.body_html, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: p.kb });
-      if (p.poll) await tg(cfg, "sendPoll", { chat_id: chat, ...p.poll });
-      await db(`radar_posts?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ status: "sent", sent_at: new Date().toISOString(), chat, tg_message_id: res.message_id, reason: null }) });
-      n++; left--;
+      if (p.poll) await sendPoll(cfg, chat, p, T);
+      await db(`radar_posts?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ status: "sent", sent_at: new Date(T).toISOString(), chat, tg_message_id: res.message_id, reason: null }) });
+      n++; left--; lastAt = new Date(T).toISOString();
     } catch (e) {
       out.errors.push(`post ${p.id}: ${e.message}`);
       await db(`radar_posts?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ status: (p.attempts || 0) + 1 >= 3 ? "failed" : "approved", reason: String(e.message).slice(0, 200) }) });
     }
   }
   return n;
+}
+
+/* ===== النشر التلقائي: الجدول اليومي + حركة الذهب ===== */
+const bars = d => (d || []).map(x => [+x[0], +x[1], +x[2], +x[3], +x[4]]);
+async function prices(T) {
+  const mc = (await db(`market_cache?select=sym,tf,data&tf=in.(M5,H1)&sym=in.(XAU/USD,BTC/USD,EUR/USD)`)) || [];
+  const out = {}, NAME = { "XAU/USD": ["الذهب", 2], "BTC/USD": ["البيتكوين", 0], "EUR/USD": ["اليورو/دولار", 4] };
+  for (const s of Object.keys(NAME)) {
+    const h1 = bars(mc.find(m => m.sym === s && m.tf === "H1")?.data), m5 = bars(mc.find(m => m.sym === s && m.tf === "M5")?.data);
+    const src = m5.length ? m5 : h1, last = src[src.length - 1];
+    if (!last || T / 1000 - last[0] > 6 * 3600) continue;                          // أسعار قديمة = ما نعرضها
+    const ref = h1.length >= 25 ? h1[h1.length - 25][4] : null;
+    if (ref) out[s] = { last: last[4], ref, name: NAME[s][0], dec: NAME[s][1] };
+  }
+  return { out, xauM5: bars(mc.find(m => m.sym === "XAU/USD" && m.tf === "M5")?.data), xauH1: bars(mc.find(m => m.sym === "XAU/USD" && m.tf === "H1")?.data) };
+}
+async function calendar(T) {
+  const a = new Date(T - 2 * 3600e3).toISOString(), b = new Date(T + 36 * 3600e3).toISOString();
+  return (await db(`econ_events?select=title,title_ar,country,at,impact,forecast,previous&at=gte.${a}&at=lte.${b}&order=at.asc`).catch(() => [])) || [];
+}
+async function draft(cfg, plan, dayKey, T) {
+  if (!plan || plan.skip) return { skipped: plan?.skip || "ماكو محتوى" };
+  const auto = new Set(J(cfg.radar_auto_kinds, [])), ch = cfg.radar_channel_link || "https://t.me/vexoranews123";
+  const kb = R.buttons({ shareText: (plan.data?.title || "") + " · رادار السوق", channelLink: ch, siteUrl: siteFor(plan.campaign || "radar-news"), campaign: plan.kind });
+  const row = { created_at: new Date(T).toISOString(), kind: plan.kind, day_key: dayKey, template: plan.template, data: { ...plan.data, level: plan.level }, body_html: plan.html, kb, poll: plan.poll || null, campaign: plan.campaign || null,
+    status: auto.has(plan.kind) || auto.has("slot:" + plan.kind) ? "approved" : "draft", auto: auto.has(plan.kind) };
+  const r = await db("radar_posts?on_conflict=kind,day_key", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify([row]) });
+  return r && r.length ? { drafted: plan.kind } : { skipped: "انكتب قبل" };
+}
+export async function planAuto(cfg, T = now(), items = []) {
+  const iso = new Date(T).toISOString(), day = R.bgdKey(iso), res = [];
+  const P = await prices(T), ch = cfg.radar_channel_link || "https://t.me/vexoranews123";
+  // حركة الذهب خلال 15 دقيقة (كل دورة)
+  const mv = R.goldMove(P.xauM5, { usd: num(cfg.radar_gold_move_usd, 12), nowS: T / 1000 });
+  if (mv && !mv.stale) {
+    const lastMv = ((await db(`radar_posts?select=created_at&kind=eq.gold_move&order=created_at.desc&limit=1`)) || [])[0];
+    if (!lastMv || T - Date.parse(lastMv.created_at) >= num(cfg.radar_gold_cooldown_min, 90) * 6e4) res.push(await draft(cfg, R.goldMovePlan(mv, { items, h1: P.xauH1, ch }), `${day}-${Math.floor(T / 9e5)}`, T));
+  }
+  // فتحة الجدول المستحقة الحين (بتوقيت بغداد)
+  const base = J(cfg.radar_schedule, null) || undefined, sl = R.slotNow(iso, R.buildSchedule(iso, base));
+  if (!sl) return res;
+  const ev = await calendar(T), data = Object.fromEntries((((await db(`radar_data?select=key,data`)) || [])).map(r => [r.key, r.data]));
+  const extra = { effr: data.nyfed_effr?.effr, y2: data.ust_yield?.y2, y10: data.ust_yield?.y10 };
+  const g = P.out["XAU/USD"];
+  const B = {
+    agenda: () => R.agendaPlan(ev, iso, { ch }), next_day: () => R.nextDayPlan(ev, iso, { ch }),
+    london_open: () => R.marketsPlan("london_open", "🇬🇧 افتتاح لندن: وين واقفة الأسواق؟", P.out, extra, { ch, nowIso: iso }),
+    ny_open: () => R.marketsPlan("ny_open", "🇺🇸 افتتاح نيويورك: لقطة الأسواق", P.out, extra, { ch, nowIso: iso }),
+    gold_radar: () => g ? R.marketsPlan("gold_radar", "🥇 ماذا ينتظر الذهب اليوم؟", { "XAU/USD": g }, extra, { ch, nowIso: iso }) : { skip: "ما أكو سعر ذهب محدّث" },
+    us_data: () => R.usDataPlan(items, ev, iso, { ch }), markets_move: () => R.marketsPlan("markets_move", "📊 تحركات الأسواق", P.out, extra, { ch, nowIso: iso }),
+    challenge: () => cfg.radar_polls_on === "1" ? R.challengePlan(g?.last, iso, { ch }) : R.quizPlan(day, { ch }),
+    quiz: () => R.quizPlan(day, { ch }),
+    daily_wrap: () => R.wrapPlan("daily_wrap", items, P.out, { ch, nowIso: iso }), weekly_wrap: () => R.wrapPlan("weekly_wrap", items, P.out, { ch, nowIso: iso, days: 7 }),
+    analysts: async () => { const c = ((await db(`rpc/radar_analysts`, { method: "POST", body: JSON.stringify({ p_days: 7, p_min: 3 }) }).catch(() => null))?.consensus || []).find(x => x.asset === "XAU/USD"); return R.analystsPlan(c && { ...c, agreement: c.n ? Math.round(Math.max(c.up, c.down, c.wait) / c.n * 100) : 0 }, { ch }); },
+  };
+  if (B[sl.kind]) res.push({ slot: sl.kind, ...(await draft(cfg, await B[sl.kind](), day, T)) });
+  return res;
+}
+
+/* ===== الاستطلاعات: إرسال، ثم إيقاف بوقتها وتسجيل النتيجة (stopPoll يرجّع عدد الأصوات لكل خيار) ===== */
+async function sendPoll(cfg, chat, p, T) {
+  const q = p.poll, closes = q.closes_at || new Date(T + (q.close_h || 24) * 3600e3).toISOString();
+  const body = { chat_id: chat, question: q.question, options: q.options.map(text => ({ text })), is_anonymous: true };
+  if (q.kind === "quiz") Object.assign(body, { type: "quiz", correct_option_id: q.correct_option, explanation: q.explanation });
+  const m = await tg(cfg, "sendPoll", body);
+  await db("radar_polls", { method: "POST", body: JSON.stringify([{ post_id: p.id, kind: q.kind, question: q.question, options: q.options, correct_option: q.correct_option ?? null, explanation: q.explanation || null,
+    ref_price: q.ref_price ?? null, ref_at: new Date(T).toISOString(), closes_at: closes, chat, tg_message_id: m.message_id, tg_poll_id: m.poll?.id || null, outcome: q.bounds ? { bounds: q.bounds } : null }]) });
+}
+export async function resolvePolls(cfg, T = now()) {
+  const due = (await db(`radar_polls?select=*&resolved_at=is.null&closes_at=lte.${new Date(T).toISOString()}&limit=5`)) || [];
+  let n = 0;
+  for (const pl of due) {
+    let poll = null; try { poll = await tg(cfg, "stopPoll", { chat_id: pl.chat, message_id: pl.tg_message_id }); } catch (e) { if (!/already closed|not found/i.test(e.message)) throw e; }
+    const results = (poll?.options || []).map(o => ({ text: o.text, voter_count: o.voter_count })), total = poll?.total_voter_count ?? results.reduce((s, r) => s + r.voter_count, 0);
+    let outcome = pl.outcome || {};
+    if (pl.kind === "gold_challenge") {
+      const P = await prices(T), close = P.xauM5[P.xauM5.length - 1]?.[4];
+      const plan = R.challengeResultPlan({ ...pl, bounds: outcome.bounds, results }, close, { ch: cfg.radar_channel_link });
+      outcome = { ...outcome, close, correct: plan.correct };
+      await draft(cfg, plan, R.bgdKey(new Date(T).toISOString()), T);
+    }
+    await db(`radar_polls?id=eq.${pl.id}`, { method: "PATCH", body: JSON.stringify({ results, total_voters: total, resolved_at: new Date(T).toISOString(), outcome }) });
+    n++;
+  }
+  return { resolved: n };
+}
+
+/* ===== روابط دعوة منفصلة لكل حملة (createChatInviteLink) ===== */
+export async function createInvite(name) {
+  if (!/^radar-[a-z0-9-]{2,24}$/.test(name)) throw new Error("اسم الرابط لازم يبدي radar- وبحروف إنجليزية صغيرة");
+  const cfg = await getCfg(), chat = (cfg.radar_chat || "").trim(); if (!chat) throw new Error("حدد قناة الرادار أول");
+  const r = await tg(cfg, "createChatInviteLink", { chat_id: chat, name });
+  await db("radar_invites?on_conflict=name", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify([{ name, chat, link: r.invite_link }]) });
+  return { name, link: r.invite_link };
 }
 
 /** تقييم توقعات المحللين على أسعار الذهب المخزّنة (market_cache)، بدون طلبات أسعار إضافية */
@@ -208,7 +347,7 @@ if (typeof Deno !== "undefined" && Deno.serve && !Deno.env.get("RADAR_TEST")) {
       const cfg = await db("config?select=value&key=eq.engine_secret"), secret = req.headers.get("x-engine-secret") || "";
       if (!cfg?.[0]?.value || secret !== cfg[0].value) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403 });
       const b = await req.json().catch(() => ({}));
-      const r = b.evaluate ? await evaluate() : await tick({ only: Array.isArray(b.only) ? b.only : null });
+      const r = b.evaluate ? await evaluate() : b.invite ? await createInvite(String(b.invite)) : await tick({ only: Array.isArray(b.only) ? b.only : null });
       return new Response(JSON.stringify(r), { headers: { "Content-Type": "application/json" } });
     } catch (e) { return new Response(JSON.stringify({ error: String(e.message || e) }), { status: 500 }); }
   });

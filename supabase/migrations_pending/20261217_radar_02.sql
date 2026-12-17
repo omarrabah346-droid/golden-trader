@@ -61,7 +61,8 @@ select x.name, 'رادار السوق: زيارات وتسجيلات من منش
   ('رادار · سؤال اليوم', 'radar-quiz'), ('رادار · الحصيلة', 'radar-wrap'), ('رادار · الستوري', 'radar-story')) x(name, code)
 where not exists (select 1 from public.campaigns c where c.code = x.code);
 
--- 6) إعدادات جديدة (مطفية / محافظة)
+-- 6) إعدادات جديدة (مطفية / محافظة). الجدول: رادار الذهب 12:00 وتحركات الأسواق 18:00 حتى ما يتعارضون ويّا افتتاح لندن ونيويورك شتاءً
+update public.config set value = '[{"at":"09:00","kind":"agenda"},{"at":"12:00","kind":"gold_radar"},{"at":"13:00","kind":"analysts"},{"at":"15:00","kind":"us_data"},{"at":"18:00","kind":"markets_move"},{"at":"19:00","kind":"challenge"},{"at":"21:00","kind":"daily_wrap"},{"at":"23:00","kind":"next_day"}]' where key = 'radar_schedule' and value like '%"11:00","kind":"gold_radar"%';
 insert into public.config (key, value, members) values
   ('radar_tr_provider', 'anthropic', false),     -- anthropic (مدفوع) | cloudflare (مجاني بحد يومي، يحتاج حساب) | none
   ('radar_min_gap_min', '25', false),            -- أقل فاصل بين منشورين عاديين (العاجل مستثنى)
@@ -163,3 +164,8 @@ on conflict (key) do nothing;
 
 -- 10) (اختياري، بموافقة المالك) مصدر «FXStreet عربي» بنظام الأخبار القديم فاشل من فترة طويلة (403 من Cloudflare):
 -- update public.news_feeds set enabled = false where id = 1 and url like '%ar.fxstreet.com%';
+
+-- 11) منشورات الجدول: نوع واحد باليوم (حتى لو دورتين اشتغلن بنفس الوقت)
+alter table public.radar_posts add column if not exists day_key text;
+create unique index if not exists radar_posts_kind_day_uq on public.radar_posts (kind, day_key) where day_key is not null;
+alter table public.radar_posts add column if not exists campaign text;

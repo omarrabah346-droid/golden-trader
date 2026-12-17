@@ -4,7 +4,7 @@
 // إصلاح 2026-12-15: شموع مكتملة فقط · التوصية تنكتب مرة وحدة وما تتعدّل · متابعة مستمرة بدون حد يومي · منع التكرار والبيانات القديمة · المفتوحة ما تنحسب ربح.
 import * as C from "./vx-signal-core.mjs";
 import * as TGM from "./tg-messages.mjs";
-const ENGINE_VER = "engine-2026-12-16.1+" + C.CORE_VERSION;   // منطق توليد التوصيات (analyze/planFor) نفسه بدون تغيير منذ نسخة الإنتاج الحالية
+const ENGINE_VER = "engine-2026-12-17.1+" + C.CORE_VERSION;   // منطق توليد التوصيات (analyze/planFor) نفسه بدون تغيير منذ نسخة الإنتاج الحالية
 const TZ_DEFAULT = "Asia/Baghdad";
 let TZ = TZ_DEFAULT;
 let S = { sym: null, tf: "H1", key: "" };
@@ -678,7 +678,10 @@ export async function runOnce(opts = {}) {
         if (known[g.id]) continue;                                // (1) الموجودة ما ننكتب عليها أبداً
         // نفس سلوك المحرك القديم (until): ما نولّد إشارة جديدة على نفس الزوج والفريم ما دام أكو إشارة قبلها لسه فعّالة (منشورة أو لا)
         // (تشمل اللي انسكرت بعد شمعة الإشارة: إذا الإشارة لشمعة قديمة شوية، نتأكد إن السابقة ما كانت فعّالة وقتها)
+        // إصلاح 2026-12-17: صفقة قديمة عالقة (ما تنشرت ومحد يتابعها لأن شموعها طلعت برا الكاش) كانت تمنع كل إشارة جديدة على الزوج للأبد.
+        // المحرك القديم كان يشوف بس آخر 3 أيام، فنرجع لنفس الحد: اللي أقدم من 3 أيام وما انرسلت ما تمنع.
         if (Object.values(known).some(r => r.sym === sym.s && r.tf === tf && Date.parse(r.sig_time) / 1000 < g.time &&
+            (r.tg_sent === 1 || Date.parse(r.created_at) >= Date.parse(since)) &&
             ((r.status === "pending" || r.status === "open") || (r.closed_at && Date.parse(r.closed_at) / 1000 + T > g.time)))) continue;
         const side = g.d > 0 ? "buy" : "sell", p = g.plan;
         const plan = { side, order_type: p.type, entry: p.entry, sl: p.sl, tp1: p.tps[0].p, tp2: p.tps[1].p, tp3: p.tps[2].p, sig_time: g.time, tfSec: T };
@@ -806,8 +809,12 @@ export async function watchOnce(opts = {}) {
   let n = used.d === day ? used.n || 0 : 0;
   const bySym = {}; for (const r of rows) (bySym[r.sym] = bySym[r.sym] || []).push(r);
   const maxLagSec = 60 * (parseFloat(cfg.tg_max_lag_min) || 15), beOn = cfg.tg_be_on === "1", dists = jcfg(cfg.tg_be_dist || "{}", {}), tpMsgs = cfg.tg_tp_msgs !== "0";
-  for (const [s, list] of Object.entries(bySym)) {
+  for (const [s, all] of Object.entries(bySym)) {
     const sym = SYMS.find(x => x.s === s); if (!sym) continue;
+    // شموع M1 من Twelve Data تغطي آخر 5000 دقيقة (~3.4 أيام). صفقة أقدم ما تنفع وياها المتابعة بالدقيقة (يتابعها المحرك على فريمها)،
+    // فما نصرف طلب عليها أصلاً — قبل كان كل دورة يطلب ويفشل.
+    const list = opts.feed ? all : all.filter(r => nowS - Date.parse(r.published_at || r.created_at) / 1000 < 4900 * 60);
+    if (!list.length) continue;
     const from = Math.min(...list.map(r => Date.parse(r.published_at || r.created_at) / 1000));
     let m1;
     if (opts.feed && opts.feed[s]) m1 = opts.feed[s];                 // من MT5 (بدون أي رصيد Twelve Data)

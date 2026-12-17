@@ -153,4 +153,10 @@ await t("صفقة قديمة (انرسلت قبل النظام الجديد، ب
   const c2 = tgSent.length; await E.feedOnce({ sym: "XAU/USD", bars: b2 }, "FEEDKEY");
   assert.equal(tgSent.slice(c2).filter(m => m.text.includes("SELL | XAUUSD · ⏱ M5")).length, 0);
 });
+await t("صفقة أقدم من تغطية شموع M1 (~3.4 أيام): ما يصرف أي طلب Twelve Data عليها", async () => {
+  T.signals.length = 0; const nowS = Math.floor(Date.now() / 1000);
+  T.signals.push({ id: "EUR/USD|M15|OLD", sym: "EUR/USD", tf: "M15", side: "sell", sig_time: new Date((nowS - 30 * 86400) * 1000).toISOString(), entry: 1.1, sl: 1.11, tp1: 1.09, tp2: 1.08, tp3: 1.07, order_type: "market", status: "open", tg_sent: 1, published_at: new Date((nowS - 30 * 86400) * 1000).toISOString(), created_at: new Date((nowS - 30 * 86400) * 1000).toISOString(), be_alert_at: null, closed_at: null });
+  const c = Object.fromEntries(T.config.map(x => [x.key, x.value])); c.tg_watch_budget = "300"; const b = tdCalls;
+  const r = await E.watchOnce({ cfg: c, ignoreClosed: true }); assert.equal(tdCalls, b); assert.equal(r.requests, 0);
+});
 console.log(`${n} passed`);

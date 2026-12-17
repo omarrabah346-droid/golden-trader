@@ -678,7 +678,10 @@ export async function runOnce(opts = {}) {
         if (known[g.id]) continue;                                // (1) الموجودة ما ننكتب عليها أبداً
         // نفس سلوك المحرك القديم (until): ما نولّد إشارة جديدة على نفس الزوج والفريم ما دام أكو إشارة قبلها لسه فعّالة (منشورة أو لا)
         // (تشمل اللي انسكرت بعد شمعة الإشارة: إذا الإشارة لشمعة قديمة شوية، نتأكد إن السابقة ما كانت فعّالة وقتها)
+        // إصلاح 2026-12-17: صفقة قديمة عالقة (ما تنشرت ومحد يتابعها لأن شموعها طلعت برا الكاش) كانت تمنع كل إشارة جديدة على الزوج للأبد.
+        // المحرك القديم كان يشوف بس آخر 3 أيام، فنرجع لنفس الحد: اللي أقدم من 3 أيام وما انرسلت ما تمنع.
         if (Object.values(known).some(r => r.sym === sym.s && r.tf === tf && Date.parse(r.sig_time) / 1000 < g.time &&
+            (r.tg_sent === 1 || Date.parse(r.created_at) >= Date.parse(since)) &&
             ((r.status === "pending" || r.status === "open") || (r.closed_at && Date.parse(r.closed_at) / 1000 + T > g.time)))) continue;
         const side = g.d > 0 ? "buy" : "sell", p = g.plan;
         const plan = { side, order_type: p.type, entry: p.entry, sl: p.sl, tp1: p.tps[0].p, tp2: p.tps[1].p, tp3: p.tps[2].p, sig_time: g.time, tfSec: T };

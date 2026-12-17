@@ -81,6 +81,12 @@ await t("إيقاف فريم M15 من لوحة التحكم: الإشارة تن
   assert.equal(tgSent.length, b); assert.equal(r.sent, 0);
   assert.ok(T.signal_rejections.some(x => x.reasons.some(y => /موقوف/.test(y))));
 });
+await t("صفقة قديمة عالقة (ما تنشرت، أقدم من 3 أيام، شموعها برا الكاش) ما تمنع الإشارات الجديدة على الزوج", async () => {
+  T.signals.length = 0; T.tg_messages.length = 0; T.signal_rejections.length = 0; const b = tgSent.length, old = new Date(NOW - 10 * 864e5).toISOString();
+  T.signals.push({ id: "XAU/USD|M15|STUCK", sym: "XAU/USD", tf: "M15", side: "buy", sig_time: old, created_at: old, entry: 9000, sl: 8990, tp1: 9010, tp2: 9020, tp3: 9030, order_type: "market", status: "open", tg_sent: 0, published_at: null, closed_at: null });
+  setCfgAll(base); const r = await E.runOnce({ force: true });
+  assert.equal(r.sent, 1, JSON.stringify(r).slice(0, 300)); assert.equal(tgSent.length - b, 2);
+});
 // ===== M15 و H1 بنفس الدورة: مستقلين (tf_independent=1) مقابل السلوك الحالي =====
 {
   const H1rows = fs.readFileSync("/home/claude/data/csv/XAUALL_H1.csv", "utf8").trim().split("\n").map(l => l.split(",").map(Number));

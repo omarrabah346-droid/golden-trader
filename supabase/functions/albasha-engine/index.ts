@@ -4,7 +4,7 @@
 // إصلاح 2026-12-15: شموع مكتملة فقط · التوصية تنكتب مرة وحدة وما تتعدّل · متابعة مستمرة بدون حد يومي · منع التكرار والبيانات القديمة · المفتوحة ما تنحسب ربح.
 import * as C from "./vx-signal-core.mjs";
 import * as TGM from "./tg-messages.mjs";
-const ENGINE_VER = "engine-2026-12-16.1+" + C.CORE_VERSION;   // منطق توليد التوصيات (analyze/planFor) نفسه بدون تغيير منذ نسخة الإنتاج الحالية
+const ENGINE_VER = "engine-2026-12-17.1+" + C.CORE_VERSION;   // منطق توليد التوصيات (analyze/planFor) نفسه بدون تغيير منذ نسخة الإنتاج الحالية
 const TZ_DEFAULT = "Asia/Baghdad";
 let TZ = TZ_DEFAULT;
 let S = { sym: null, tf: "H1", key: "" };

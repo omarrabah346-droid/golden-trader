@@ -11,7 +11,9 @@ const isLatin = w => /[A-Za-z]/.test(w) && !/[\u0600-\u06FF]/.test(w);
 const MIR = { "(": ")", ")": "(", "«": "»", "»": "«", "[": "]", "]": "[" };
 /** كلمة عربية تنرسم كنص مستقل باتجاه LTR (resvg ما يطبق اتجاه الفقرة): علامات الترقيم بالطرفين تتبادل وتنعكس حتى تطلع بمكانها الصحيح بالقراءة من اليمين */
 export function rtlWord(w) {
-  if (!/[\u0600-\u06FF]/.test(w)) return w;
+  if (!/[\u0600-\u06FF]/.test(w)) {   // رقم بنهاية جملة عربية: النقطة/الفاصلة تروح لليسار
+    const m2 = /^([^A-Za-z]*?)([.,،؛:!?؟…]+)$/.exec(w); return m2 && !/[A-Za-z]/.test(w) ? m2[2] + m2[1] : w;
+  }
   const m = /^([(«\[]*)(.*?)([.,،؛:!?؟…)»\]%]*)$/u.exec(w); if (!m) return w;
   const mir = x => [...x].map(c => MIR[c] || c).join("");
   return mir([...m[3]].reverse().join("")) + m[2] + mir([...m[1]].reverse().join(""));

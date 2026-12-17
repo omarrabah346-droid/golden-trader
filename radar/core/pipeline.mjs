@@ -29,6 +29,8 @@ export async function processSource(src, body, { now = Date.now(), translate = n
     const st = staleCheck(it, { now, maxAgeH: src.maxAgeH || 36, seen: seenLookup ? seenLookup(it.fp) : null });
     if (st.stale) { it.rejected = "قديم: " + st.why.join("، "); stats.stale++; }
     else if (isAd(it)) { it.rejected = "إعلان / رابط إحالة"; stats.ads = (stats.ads || 0) + 1; }
+    else if (src.group === "trump" && /^RT @/.test(it.title)) it.rejected = "إعادة نشر لحساب ثاني (مو تصريح ترامب نفسه)";
+    else if (src.group === "trump" && /^(Quote|Video|Image) post from/i.test(it.title)) it.rejected = "منشور صورة/فيديو بدون نص";
     fresh.push(it);
   }
   const need = fresh.filter(x => !x.rejected && x.lang !== "ar");

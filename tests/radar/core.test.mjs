@@ -87,6 +87,12 @@ await t("ترامب: المنشور السياسي العام ما ينعلّم 
   assert.equal(R.trumpMarketRelevant("For 4 years, the Biden Administration did NOTHING on Epstein"), false);
   assert.deepEqual(R.trumpTopics("We will put a 25% Tariff on China and the Fed must cut Interest Rates").sort(), ["china", "fed", "rates", "tariffs"].sort());
 });
+await t("أرشيف ترامب الحقيقي: إعادة النشر (RT) ومنشورات الفيديو/الصور بدون نص تنرفض بسبب واضح", async () => {
+  const r = await R.processSource(R.SOURCES.find(s => s.key === "trumpstruth"), rd("trumpstruth.xml"), { now: NOW });
+  assert.ok(r.items.some(x => /^RT @/.test(x.title) && /إعادة نشر/.test(x.rejected)));
+  assert.ok(r.items.some(x => /^Video post/.test(x.title) && /بدون نص/.test(x.rejected)));
+  const own = r.items.find(x => /Epstein/.test(x.title)); assert.ok(own && !own.rejected); assert.equal(own.market_relevant, false);
+});
 await t("خط المعالجة على مصادر حقيقية: بنك إنجلترا يطلع قرار الفائدة بتبويب البنوك المركزية", async () => {
   const r = await R.processSource(R.SOURCES.find(s => s.key === "boe"), rd("boe.xml"), { now: NOW });
   const x = r.items.find(i => /Bank Rate maintained/.test(i.title)); assert.ok(x && !x.rejected); assert.equal(x.tab, "central_banks"); assert.ok(["high", "critical"].includes(x.level), x.level);

@@ -73,10 +73,16 @@ export function parseViews(v) {
   return Math.round(+m[1] * (m[2].toUpperCase() === "K" ? 1e3 : m[2].toUpperCase() === "M" ? 1e6 : 1));
 }
 
+/** Federal Register API (وثائق رئاسية رسمية) */
+export function parseFedReg(json, { limit = 20 } = {}) {
+  let j; try { j = typeof json === "string" ? JSON.parse(json) : json; } catch (_) { return []; }
+  return (j?.results || []).slice(0, limit).map(r => ({ title: String(r.title || "").trim(), link: r.html_url, guid: "fr:" + r.document_number, date: parseDate(r.publication_date + "T12:00:00Z"), desc: String(r.abstract || "").slice(0, 1500) })).filter(x => x.title && x.link);
+}
 /** يقرر شلون يقرأ حسب نوع المصدر */
 export function parseSource(kind, body, opts) {
   if (kind === "tg") return parseTelegram(body, opts);
   if (kind === "rss") return parseFeed(body, opts);
+  if (kind === "fedreg") return parseFedReg(body, opts);
   if (kind === "json") { try { return JSON.parse(body); } catch (_) { return []; } }
   return [];
 }

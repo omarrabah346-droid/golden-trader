@@ -8,7 +8,7 @@ import { extractCall } from "./analysts.mjs";
 export function normalize(raw, src, { now = Date.now() } = {}) {
   const lang = src.lang || detectLang(`${raw.title} ${raw.desc || ""}`);
   return {
-    source: src.key, source_name: src.name, group: src.group, tier: src.tier, region: src.region || "world",
+    source: src.key, source_name: src.name, confirm_only: !!src.confirmOnly, group: src.group, tier: src.tier, region: src.region || "world",
     link: raw.link, guid: raw.guid || raw.link, date: raw.date, lang,
     title: raw.title, desc: (raw.desc || "").slice(0, 1500), views: raw.views ?? null,
     fp: fingerprint(raw.title + " " + (raw.desc || "").slice(0, 200)), fetched_at: new Date(now).toISOString(),
@@ -29,6 +29,7 @@ export async function processSource(src, body, { now = Date.now(), translate = n
     const st = staleCheck(it, { now, maxAgeH: src.maxAgeH || 36, seen: seenLookup ? seenLookup(it.fp) : null });
     if (st.stale) { it.rejected = "قديم: " + st.why.join("، "); stats.stale++; }
     else if (isAd(it)) { it.rejected = "إعلان / رابط إحالة"; stats.ads = (stats.ads || 0) + 1; }
+    else if (src.confirmOnly) { it.rejected = "مصدر تأكيد فقط (ما ينعرض لحاله)"; it.confirm_only = true; }
     else if (src.group === "trump" && /^RT @/.test(it.title)) it.rejected = "إعادة نشر لحساب ثاني (مو تصريح ترامب نفسه)";
     else if (src.group === "trump" && /^(Quote|Video|Image) post from/i.test(it.title)) it.rejected = "منشور صورة/فيديو بدون نص";
     fresh.push(it);
@@ -59,6 +60,9 @@ export function enrich(x, { now = Date.now(), sourcesCount = 1 } = {}) {
   x.markets = marketsOf(x, x.topics);
   x.scenarios = ["critical", "high"].includes(x.level) ? scenarios(x.topics) : [];
   x.tab = tabOf(x, { sourceGroup: x.group, topics: x.topics, level: x.level });
+  // أرشيف ترامب لحاله ما يكفي لخبر «عاجل»: لازم تأكيد من مصدر رسمي (البيت الأبيض / السجل الفدرالي) أو مصدر ثاني
+  const srcs = x.sources || [x.source];
+  if (x.level === "critical" && srcs.every(k => k === "trumpstruth")) x.level = "high";
   if (x.group === "trump") { x.trump_topics = trumpTopics(`${x.title} ${x.desc}`); x.market_relevant = trumpMarketRelevant(`${x.title} ${x.desc}`); if (!x.market_relevant && x.level !== "general") x.level = "general"; }
   if (x.group === "ru") x.call = extractCall(`${x.title}\n${x.desc}`, { analyst: x.source_name, source: x.source, link: x.link, at: x.date });
   return x;
@@ -68,7 +72,7 @@ export function enrich(x, { now = Date.now(), sourcesCount = 1 } = {}) {
 export function dedupe(newItems, recent = [], { now = Date.now() } = {}) {
   const out = [], dups = [];
   const pool = [...recent];
-  for (const it of newItems.filter(x => !x.rejected)) {
+  for (const it of newItems.filter(x => !x.rejected || x.confirm_only)) {
     const m = pool.find(p => p.source !== it.source && sameStory(p, it).same) || pool.find(p => p.guid === it.guid || p.link === it.link);
     if (m) {
       if (m.guid === it.guid || m.link === it.link) continue;            // نفس الرابط: نتجاهله تماماً
@@ -77,6 +81,7 @@ export function dedupe(newItems, recent = [], { now = Date.now() } = {}) {
       dups.push({ dup: it, of: m.guid, upgraded: before !== m.verify ? `${before}→${m.verify}` : null });
       continue;
     }
+    if (it.confirm_only) continue;                                       // مصدر تأكيد بس: يرفع ثقة خبر موجود وما ينشر لحاله
     it.sources = [it.source]; pool.push(it); out.push(it);
   }
   return { fresh: out, dups };

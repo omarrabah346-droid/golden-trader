@@ -17,11 +17,11 @@
 شغّالة (25): Federal Reserve، White House، أرشيف منشورات ترامب، Fiscal Data، CFTC، Investing.com، ForexLive، Forex Factory (تقويم)، ECB، Bank of England، Bank of Japan، BIS، بنك روسيا، SNB، Bank of Canada، BBC، CNBC، الجزيرة، و6 قنوات روسية (t.me/s).
 
 متعذرة (15):
-- محجوبة بالحماية (ما نتجاوزها): Truth Social، BLS، CME FedWatch، LBMA، FXStreet الإنجليزي، Trading Economics، IMF، OPEC، RBA.
+- محجوبة بالحماية (ما نتجاوزها): Truth Social، CME FedWatch، LBMA، FXStreet الإنجليزي، Trading Economics، IMF، OPEC. (BLS و RBA انصلحوا بالمرحلة 2 — شوف التصحيح تحت.)
 - خطأ أو رابط متغيّر: BEA (400)، EIA (400)، Treasury RSS (404)، Kitco (404)، World Gold Council (لا يوجد RSS + شروط تمنع إعادة النشر)، FRED CSV (خطأ HTTP/2؛ البديل API بمفتاح مجاني).
 - بنك الشعب الصيني: صفحة بدون RSS (مؤجل).
 
-ملاحظة مهمة على النظام الحالي: مصادر BLS الثلاثة اللي بنظام الأخبار الموجود (CPI، الوظائف، PPI) غالباً ما ترجع شي لأن BLS يحجب خوادم السحابة.
+**تصحيح (المرحلة 2):** استنتاج المرحلة 1 إن BLS يحجب خوادم السحابة وإن مصادر BLS بالنظام القديم معطّلة كان غلط. السبب كان ترويسة User-Agent فقط؛ النظام القديم شغّال (آخر CPI انقرا 10-12)، والرادار صار يستخدم نفس الترويسة. المعطّل فعلاً بالنظام القديم هو «FXStreet عربي» (403 لـ 1290 مرة).
 
 قواعد الاستخدام: الرسمي ننقله مترجم مع المصدر. الإعلامي عنوان وملخص بكلماتنا ورابط فقط. القنوات الروسية تلخيص بكلماتنا مع اسم القناة ورابطها، بدون نسخ نص أو صور. لا شيء من المصادر المدفوعة أو الخاصة.
 
@@ -67,3 +67,14 @@
 ## 9) الملفات
 جديدة: `radar/core/{feeds,text,classify,analysts,posts,pipeline,sources,index}.mjs`، `radar/studio/{studio,render-node,samples}.mjs`، `radar/studio/fonts/*`، `radar/samples/posts.mjs`، `radar/build-edge.mjs`، `supabase/functions/market-radar/{index.ts,radar-core.mjs,studio.mjs}`، `supabase/migrations_pending/20261217_radar_01*.sql`، `vx-radar.js`، `media/fonts/Cairo_*.ttf` + `OFL.txt`، `tests/radar/*`، `tests/db/radar.test.mjs`، `tests/e2e/test_radar.py`، `docs/MARKET-RADAR/REPORT_AR.md`.
 معدّلة: `app.js` (3 أسطر: دوال القراءة + جسر للقسم)، `app.html` (سطر السكربت وأرقام الكاش)، `_config.yml` (استثناء مجلد `radar` من الموقع).
+
+
+## المرحلة 2 (17–18 ديسمبر)
+- **ميزانية الترجمة:** حجز ذري قبل كل طلب (`radar_tr_reserve`/`radar_tr_settle`، قفل advisory)، العدّ بالمواد المترجمة فعلاً، اليوم حسب بغداد. المدفوعة مطفّأة. مزوّد مجاني جاهز: Cloudflare Workers AI m2m100 (10,000 وحدة يومياً ≈ 320 ألف توكن، يحتاج حساب). OPUS-MT/Argos تحتاج محرك ثقيل على الخادم (ما انثبت). جودة العربي ما انقاست هنا.
+- **المصادر:** 47 مصدر (36 شغّال). جديدة رسمية: DOL، قرارات البيت الأبيض، Federal Register، NY Fed EFFR، عوائد الخزانة، BLS API. Google News لترامب للتأكيد فقط. أرشيف ترامب وحده ما يطلّع «عاجل».
+- **النشر التلقائي:** `radar/core/planner.mjs` (جدول بغداد مع التوقيت الصيفي، افتتاح لندن/نيويورك، مراقبة الذهب 15 دقيقة ≥12$ مع تهدئة 90 دقيقة، أجندة، بيانات أمريكية، حصيلة يومية/أسبوعية، استعدادات الغد، اختبار، تحدي ونتيجته، المحللون). منع التكرار بـ (kind, day_key) وحد يومي وفاصل 25 دقيقة. كله مطفّأ.
+- **التفاعل والنمو:** استطلاعات/اختبارات تيليجرام، روابط دعوة لكل حملة وحساب الانضمام (Migration 03)، 7 حملات `radar-*`، `radar_growth` (زيارات/تسجيلات/انضمام/أصوات حقيقية فقط).
+- **التصميم v2:** `radar/studio/studio.mjs` حسب النماذج الثلاث المعتمدة؛ الإصدار الأول محفوظ `studio_v1.mjs`. مكتبة 80 خلفية مرخّصة بـ `media/radar/bg` (+ `credits.json`)، اختيار تلقائي بـ `radar/core/backgrounds.mjs`، نسبة الصورة مطبوعة على كل تصميم. دالة الخادم تحمّل الخلفية من الموقع وإذا فشلت ترسم الخلفية المتجهة.
+- **عينات:** `radar/samples/posts2.mjs` (20 منشور بالصيغ الجديدة).
+- **الاختبارات:** core 33، planner 9، backgrounds 6، edge e2e 22، parity 1، db 10+11، متصفح 3 — كلها ناجحة.
+- **ينتظر الموافقة:** الدمج مع main، Migrations 01/02/03، رفع `market-radar`، تفعيل الأعلام، اسم القناة.

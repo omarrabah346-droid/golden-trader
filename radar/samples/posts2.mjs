@@ -8,7 +8,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const M = JSON.parse(fs.readFileSync(path.join(here, "../../tests/radar/fixtures/market_2026-12-17.json"), "utf8"));
 const CH = "https://t.me/vexoranews123", SITE = c => `https://albashafx.com/app.html?c=${c}#radar`;
 const h1c = [...M.xau_h1_close_newest_first].reverse(), m5 = [...M.xau_m5_newest_first].reverse();
-const T0 = M.xau_h1_last_time, h1 = h1c.map((c, i) => [T0 - (h1c.length - 1 - i) * 3600, c, c, c, c]);
+const T0 = M.xau_h1_last_time, h1 = h1c.map((c, i) => { const t = T0 - (h1c.length - 1 - i) * 3600, prevC = i ? h1c[i - 1] : c, inH = m5.filter(b => b[0] >= t && b[0] < t + 3600).map(b => b[1]), xs = [prevC, c, ...inH];
+  return [t, prevC, Math.max(...xs), Math.min(...xs), c]; });   // الملف فيه إغلاقات فقط: الأعلى/الأدنى تقريبي من الإغلاقات وشموع M5 (بالإنتاج تجي OHLC كاملة)
+const hLast = m5[m5.length - 1][0]; if (hLast >= T0 + 3600) h1.push([T0 + 3600, h1c[h1c.length - 1], ...[Math.max, Math.min].map(f => f(...m5.filter(b => b[0] >= T0 + 3600).map(b => b[1]))), m5[m5.length - 1][1]]);
 const gold = h1c[h1c.length - 1], gold24 = h1c[h1c.length - 25];
 const events = M.econ_high.map(e => ({ title: e.t, title_ar: e.ar, country: e.c, at: e.at, impact: "High", forecast: e.f || "", previous: e.p || "" }));
 const it = o => { const x = { tier: "media", region: "world", ...o }; x.topics = R.topicsOf(x); x.markets = o.markets || R.marketsOf(x, x.topics); x.tab = R.tabOf ? R.tabOf(x) : "news"; return x; };

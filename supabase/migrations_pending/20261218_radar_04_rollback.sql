@@ -7,6 +7,7 @@ drop function if exists public.radar_trade_hit(text);
 drop function if exists public.radar_dest_ok(text);
 drop function if exists public.radar_norm_chat(text);
 drop table if exists public.radar_send_log;
+delete from public.radar_sources where key in ('fed_speeches','cbr_events','sec_press','gnews_pboc_gold','cointelegraph','gld_holdings','sec_13f');
 update public.radar_posts set status = 'rejected', reason = coalesce(reason, 'تراجع 04') where status = 'blocked';
 alter table public.radar_posts drop constraint if exists radar_posts_status_check;
 alter table public.radar_posts add constraint radar_posts_status_check check (status in ('draft','approved','sent','rejected','failed','skipped'));
@@ -81,3 +82,14 @@ begin
     'days', p_days);
 end $$;
 revoke all on function public.radar_growth(int) from public, anon; grant execute on function public.radar_growth(int) to authenticated;
+
+-- radar_feed كما بملف 01
+create or replace function public.radar_feed(p_tab text default null, p_limit int default 40)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(x order by x.date desc), '[]'::jsonb) from (
+    select i.id, i.tab, i.level, i.verify, coalesce(i.title_ar, i.title) title, i.summary_ar, i.link, i.date, i.markets, i.scenarios, i.trump_topics,
+           s.name source_name, cardinality(i.sources) n_sources, (i.title_ar is null) untranslated
+    from public.radar_items i join public.radar_sources s on s.key = i.source
+    where i.status = 'ready' and (p_tab is null or i.tab = p_tab) and (public.is_admin() or public.is_member())
+    order by i.date desc nulls last limit least(greatest(p_limit, 1), 100)) x $$;
+revoke all on function public.radar_feed(text, int) from public, anon; grant execute on function public.radar_feed(text, int) to authenticated;

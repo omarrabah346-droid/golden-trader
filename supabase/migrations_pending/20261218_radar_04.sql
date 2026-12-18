@@ -185,3 +185,29 @@ begin
     'unavailable', jsonb_build_array('مشاهدات كل منشور', 'عدد المشاركات/إعادة التوجيه لكل منشور', 'أسباب المغادرة', 'المغادرون اللي انضموا قبل تفعيل تتبع الانضمام'));
 end $$;
 revoke all on function public.radar_growth(int) from public, anon; grant execute on function public.radar_growth(int) to authenticated;
+
+-- 6) مصادر المرحلة 3 (مطفية). المحجوب بـ robots.txt ينضاف كـ blocked حتى ما ينفعّل بالغلط
+alter table public.radar_sources drop constraint if exists radar_sources_kind_check;
+alter table public.radar_sources add constraint radar_sources_kind_check check (kind in ('rss','tg','json','csv','web','fedreg','data'));
+insert into public.radar_sources (key, name, grp, region, kind, tier, url, use_mode, status, http, hdr, confirm_only, note, enabled) values
+ ('fed_speeches','Federal Reserve — Speeches','cb','us','rss','official','https://www.federalreserve.gov/feeds/speeches.xml','public','ok',200,'legacy',false,'خطابات أعضاء الفيدرالي',false),
+ ('cbr_events','Bank of Russia — Events','cb','ru','rss','official','https://www.cbr.ru/rss/eventrss','public','ok',200,'legacy',false,'الأخبار الاقتصادية الروسية الرسمية',false),
+ ('sec_press','SEC — Press Releases','us','us','rss','official','https://www.sec.gov/news/pressreleases.rss','public','ok',200,'legacy',false,'المؤسسات والصناديق وتنظيم العملات الرقمية',false),
+ ('gnews_pboc_gold','Google News — PBOC gold (تأكيد)','cb','cn','rss','media','https://news.google.com/rss/search?q=PBOC+gold+reserves+when:7d&hl=en-US&gl=US&ceid=US:en','headline','unknown',null,'legacy',true,'للتأكيد فقط',false),
+ ('cointelegraph','Cointelegraph (عناوين)','world','world','rss','media','https://cointelegraph.com/rss','headline','unknown',null,'legacy',false,'عناوين وروابط فقط',false),
+ ('gld_holdings','SPDR GLD holdings','gold','us','csv','official','https://www.spdrgoldshares.com/assets/dynamic/GLD/GLD_US_archive_EN.csv','blocked','blocked',null,'legacy',false,'robots.txt يمنع',false),
+ ('sec_13f','SEC EDGAR 13F','us','us','rss','official','https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=13F-HR&output=atom','blocked','blocked',null,'legacy',false,'robots.txt يمنع',false)
+on conflict (key) do nothing;
+
+-- 7) radar_feed v2 للموقع: الأصل (region) والعنوان الإنجليزي للفلترة واختيار الصورة،
+--    والأخبار غير المؤكدة (⚪) تظهر للمالك بس — عدا التحليلات المنسوبة لأصحابها
+create or replace function public.radar_feed(p_tab text default null, p_limit int default 40)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(x order by x.date desc), '[]'::jsonb) from (
+    select i.id, i.tab, i.level, i.verify, coalesce(i.title_ar, i.title) title, i.title_en, i.summary_ar, i.link, i.date, i.markets, i.scenarios, i.trump_topics,
+           s.name source_name, s.region, s.grp, cardinality(i.sources) n_sources, (i.title_ar is null) untranslated
+    from public.radar_items i join public.radar_sources s on s.key = i.source
+    where i.status = 'ready' and (p_tab is null or i.tab = p_tab) and (public.is_admin() or public.is_member())
+      and (public.is_admin() or i.verify not in ('unverified','rumor') or i.level = 'analysis')
+    order by i.date desc nulls last limit least(greatest(p_limit, 1), 100)) x $$;
+revoke all on function public.radar_feed(text, int) from public, anon; grant execute on function public.radar_feed(text, int) to authenticated;

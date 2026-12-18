@@ -10,3 +10,9 @@ await esbuild.build({ entryPoints: [path.join(here, "core/index.mjs")], bundle: 
   banner: { js: `// نسخة مبنية تلقائياً من radar/core بـ radar/build-edge.mjs — لا تعدّلها يدوياً\n// core-sha256: ${coreHash()}` }, legalComments: "none" });
 fs.copyFileSync(path.join(here, "studio/studio.mjs"), path.join(OUT, "studio.mjs"));
 console.log("built", fs.statSync(path.join(OUT, "radar-core.mjs")).size, "bytes");
+// نسخة المتصفح للوحة المالك: معاينة صورة المنشور قبل النشر (نفس الاستوديو + اختيار الخلفية). تنخدم من media/radar
+fs.writeFileSync(path.join(here, ".preview-entry.mjs"), `export { renderSVG, TEMPLATES, SIZES } from "./studio/studio.mjs";\nexport { pickBackground } from "./core/backgrounds.mjs";\n`);
+await esbuild.build({ entryPoints: [path.join(here, ".preview-entry.mjs")], bundle: true, format: "esm", platform: "browser", minify: true, outfile: path.join(ROOT, "media/radar/radar-preview.mjs"),
+  banner: { js: `// VEXORA · رادار السوق · معاينة الصور بالمتصفح (مبنية تلقائياً من radar/ — لا تعدّلها يدوياً)` }, legalComments: "none" });
+fs.unlinkSync(path.join(here, ".preview-entry.mjs"));
+console.log("preview", fs.statSync(path.join(ROOT, "media/radar/radar-preview.mjs")).size, "bytes");

@@ -28,7 +28,7 @@ const P = [];
 const add = (label, plan, extra = {}) => {
   if (!plan || plan.skip) throw new Error(label + ": " + (plan?.skip || "فارغ"));
   const campaign = plan.campaign || "radar-news", head = plan.data?.head || plan.data?.title || label;
-  const cta = R.ctaFor(plan.kind, "s" + P.length, P.slice(-3).map(p => p.cta)), html = cta ? plan.html.replace(/(\n\u200F📡 رادار السوق \| تابع القناة:[\s\S]*$)/, `\n\u200F<i>${cta}</i>\n$1`) : plan.html;
+  const cta = R.ctaFor(plan.kind, "s" + P.length, P.slice(-3).map(p => p.cta)), html = cta ? plan.html.replace(/(\n\u200F📡 تابع رادار السوق\n[\s\S]*$)/, `\n\u200F<i>${cta}</i>\n$1`) : plan.html;
   const kb = R.buttonsFor(plan.kind, { campaign, shareText: head + " · رادار السوق" });
   const g = R.radarGuard({ kind: plan.kind, template: plan.template, body_html: html, kb, poll: plan.poll, data: plan.data });
   if (!g.ok) throw new Error(label + " محجوب: " + g.why.join("، "));

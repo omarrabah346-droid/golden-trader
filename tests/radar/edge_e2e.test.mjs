@@ -126,14 +126,14 @@ await t("قرار رسمي طازج → مسودة «عاجل» بالقالب �
   reset(); tg = []; T.radar_sources.push(S("boc", "https://official.test/rss", { region: "ca" }));
   const r = await tick({ cfgOverride: { ...baseCfg, radar_tr_on: "1" } });
   assert.equal(r.drafts, 1); const p = T.radar_posts[0]; assert.equal(p.kind, "breaking"); assert.equal(p.status, "draft"); assert.equal(p.template, "breaking");
-  assert.match(p.body_html, /🔴 عاجل \| كندا/); assert.match(p.body_html, /📡 رادار السوق/); assert.ok(p.kb.inline_keyboard[0][0].url.startsWith("https://t.me/share/url"));
+  assert.match(p.body_html, /🔴 عاجل \| كندا/); assert.ok(p.body_html.endsWith("\u200F📡 تابع رادار السوق\nhttps://t.me/vexoranews123\n\n\u200F🌐 اكتشف منصة VEXORA\nhttps://albashafx.com")); assert.ok(p.kb.inline_keyboard[0][0].url.startsWith("https://t.me/share/url"));
   assert.equal(tg.length, 0);
 });
 await t("الموافقة + radar_publish=1 + قناة: صورة PNG مع النص والأزرار، ورقم الرسالة ينحفظ", async () => {
   T.radar_posts[0].status = "approved"; tg = []; renders = 0; T.radar_posts.splice(1);
   const sent = await E.sendApproved({ ...baseCfg, radar_publish: "1", radar_chat: "@radar_test" });
   assert.equal(sent, 1); assert.equal(renders, 1); assert.equal(tg[0].method, "sendPhoto"); assert.equal(tg[0].chat_id, "@radar_test");
-  assert.match(tg[0].photo, /^\[file \d+B image\/png\]$/); assert.ok(JSON.parse(tg[0].reply_markup).inline_keyboard);
+  assert.match(tg[0].photo, /^\[file \d+B image\/png\]$/); assert.ok(tg[0].caption.endsWith("https://albashafx.com") && tg[0].caption.includes("📡 تابع رادار السوق\nhttps://t.me/vexoranews123"), "النهاية المعتمدة بالرسالة المرسلة"); assert.match(tg[0].reply_markup, /t\.me\/share\/url/, "زر المشاركة"); assert.ok(JSON.parse(tg[0].reply_markup).inline_keyboard);
   assert.equal(T.radar_posts[0].status, "sent"); assert.equal(T.radar_posts[0].tg_message_id, 501); assert.equal(T.radar_send_log.filter(x => x.ok).length, 1, "سجل الإرسال");
   assert.equal(await E.sendApproved({ ...baseCfg, radar_publish: "1", radar_chat: "@radar_test" }), 0, "ما ينرسل مرتين");
 });

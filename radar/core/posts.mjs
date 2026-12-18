@@ -5,9 +5,21 @@ import { VERIFY_AR } from "./text.mjs";
 export const BRAND = "📡 رادار السوق";
 export const SITE_HOME = "https://albashafx.com/app.html", CHANNEL_HOME = "https://t.me/vexoranews123";
 /** تذييل موحد تحت كل منشور: رابط القناة ورابط الموقع ظاهرين (الموقع بكود حملة حتى تنحسب الزيارات) */
-export function footLinks(ch = CHANNEL_HOME, campaign = "radar-news") {
-  const c = String(ch || CHANNEL_HOME), shown = c.replace(/^https?:\/\//, "");
-  return [`\u200F📡 رادار السوق | تابع القناة: <a href="${c.replace(/"/g, "&quot;")}">${shown}</a>`, `\u200F🌐 الموقع: <a href="${SITE_HOME}?c=${campaign}#radar">albashafx.com</a>`].join("\n");
+export function footLinks() {
+  // نص ثابت حسب طلب المالك (نفسه تحت كل منشور بقناة الأخبار): الروابط ظاهرة كاملة وتيليجرام يحوّلها روابط تلقائياً
+  return ["\u200F📡 تابع رادار السوق", CHANNEL_HOME, "", "\u200F🌐 اكتشف منصة VEXORA", "https://albashafx.com"].join("\n");
+}
+/** يضمن النهاية المعتمدة تحت أي منشور (حتى لو المالك عدّل النص ونسى التذييل) */
+export function withFooter(html) {
+  const f = footLinks(), t = String(html || "").trimEnd();
+  return t.endsWith(f) ? t : (t.includes("\u200F📡 تابع رادار السوق") ? t.slice(0, t.lastIndexOf("\u200F📡 تابع رادار السوق")).trimEnd() : t) + "\n\n" + f;
+}
+/** تعليق الصورة حده 1024 حرف: نشيل أسطر من آخر المتن (مو من التذييل) بدون ما نقص وسم HTML بالنص */
+export function fitCaption(html, max = 1024) {
+  const full = withFooter(html); if (full.length <= max) return full;
+  const f = footLinks(), body = full.slice(0, full.length - f.length).trimEnd().split("\n");
+  while (body.length && (body.join("\n") + "\n…\n\n" + f).length > max) body.pop();
+  return body.join("\n") + "\n…\n\n" + f;
 }
 const RLM = "\u200F";
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

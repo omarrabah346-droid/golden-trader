@@ -146,7 +146,7 @@ await t("التوافق: صوت واحد لكل محلل (آخر توقع سار
 // ===== المنشورات والجدول =====
 await t("قالب الخبر العاجل حرفياً حسب التصميم: العنوان، الملخص، الأسواق، توقيت بغداد، الرابط، اسم الرادار", () => {
   const p = R.newsPost({ level: "critical", region: "us", title_ar: "الفيدرالي يرفع الفائدة", summary_ar: "رفع 25 نقطة أساس. القرار بالإجماع.", markets: ["gold", "usd", "us_indices"], verify: "official", link: "https://www.federalreserve.gov/x", date: "2026-12-17T19:00:00Z", source_name: "Federal Reserve" }, { channelLink: "https://t.me/vexoranews123" });
-  for (const s of ["🔴 عاجل | الولايات المتحدة", "🇺🇸 <b>الفيدرالي يرفع الفائدة</b>", "📰 رفع 25", "📊 <b>الأسواق التي قد تتأثر</b>", "🥇 الذهب", "💵 الدولار", "📈 المؤشرات الأمريكية", "🕐 17/12 22:00 بتوقيت بغداد", "🔗 <a href=\"https://www.federalreserve.gov/x\">", "📡 رادار السوق"]) assert.ok(p.includes(s), s + "\n" + p);
+  for (const s of ["🔴 عاجل | الولايات المتحدة", "🇺🇸 <b>الفيدرالي يرفع الفائدة</b>", "📰 رفع 25", "📊 <b>الأسواق التي قد تتأثر</b>", "🥇 الذهب", "💵 الدولار", "📈 المؤشرات الأمريكية", "🕐 17/12 22:00 بتوقيت بغداد", "🔗 <a href=\"https://www.federalreserve.gov/x\">", "📡 تابع رادار السوق"]) assert.ok(p.includes(s), s + "\n" + p);
 });
 await t("الخبر الغير مؤكد ينكتب عليه تحذير، والنص يتنظّف من HTML", () => {
   const p = R.newsPost({ level: "medium", region: "world", title_ar: "<script>x</script>", summary_ar: "s", verify: "rumor", link: "https://a.b", date: "2026-12-17T10:00:00Z" });

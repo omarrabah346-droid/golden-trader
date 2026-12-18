@@ -119,9 +119,16 @@ t("الخلفيات المتقاربة: صورة استُخدمت → أخوات
   const b = R.pickBackground({ template: "breaking", text: "Bank of England", key: "k2", avoid: ["cb_2"] }); assert.ok(!R.bgSiblings("cb_2").includes(b.id) || R.bgByCat("cb").every(x => R.bgSiblings("cb_2").includes(x.id)));
   assert.ok(sibs.includes(a.id));
 });
-t("تحت كل منشور: رابط القناة ورابط الموقع (بكود حملة)", () => {
+t("نهاية كل منشور بالنص المعتمد (تابع رادار السوق + اكتشف منصة VEXORA) ومع زر مشاركة", () => {
   const plans = [R.challenge2Plan(3675.58, "2026-12-17T16:00:00Z", { ch: CH }), R.quizPlan("2026-12-17", { ch: CH }), R.gold15Plan(mv, { ch: CH }), R.whyPlan(mv, [], { ch: CH }),
     { html: R.newsPost({ level: "high", region: "us", title_ar: "خبر", summary_ar: "ملخص", date: "2026-12-17T10:00:00Z", link: "https://x.gov/", source_name: "X" }, { channelLink: CH }) }];
-  for (const p of plans) { assert.match(p.html, /<a href="https:\/\/t\.me\/vexoranews123">t\.me\/vexoranews123<\/a>/); assert.match(p.html, /<a href="https:\/\/albashafx\.com\/app\.html\?c=radar-[a-z]+#radar">albashafx\.com<\/a>/); }
+  const END = "\u200F📡 تابع رادار السوق\nhttps://t.me/vexoranews123\n\n\u200F🌐 اكتشف منصة VEXORA\nhttps://albashafx.com";
+  for (const p of plans) assert.ok(p.html.endsWith(END), p.html.slice(-120));
+  for (const k of ["breaking", "news", "challenge", "quiz", "gold_15m", "challenge_result", "quiz_answer", "markets_perf", "daily_wrap"]) assert.match(JSON.stringify(R.buttonsFor(k, {})), /t\.me\/share\/url/, "زر مشاركة: " + k);
+});
+t("المنشور المعدّل يدوياً ياخذ النهاية، والتعليق الطويل ينقص من المتن مو من التذييل", () => {
+  const END = R.footLinks(); assert.ok(R.withFooter("نص بدون تذييل").endsWith(END)); assert.equal(R.withFooter(R.withFooter("x")), R.withFooter("x"));
+  const long = Array.from({ length: 80 }, (_, i) => `\u200Fسطر رقم ${i} <b>مهم</b>`).join("\n"), c = R.fitCaption(long);
+  assert.ok(c.length <= 1024 && c.endsWith(END)); assert.equal((c.match(/<b>/g) || []).length, (c.match(/<\/b>/g) || []).length);
 });
 console.log(`${n} passed`);

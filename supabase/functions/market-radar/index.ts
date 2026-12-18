@@ -249,13 +249,14 @@ export async function sendApproved(cfg, T = now(), out = { errors: [] }) {
     if (!claim || !claim.length) continue;
     try {
       let res;
+      p.body_html = R.withFooter(p.body_html);   // النهاية المعتمدة تحت كل منشور بقناة الأخبار
       const rp = p.data?.reply_to ? { reply_parameters: { message_id: p.data.reply_to, allow_sending_without_reply: true } } : {};
       if (cfg.radar_img !== "0" && p.template) {
         const recent = ((await db(`radar_posts?select=data&status=eq.sent&order=sent_at.desc&limit=8`)) || []).map(r => r.data?.bg_id).filter(Boolean);
         p.data = { ...p.data, bgAvoid: recent };
         const png = await renderImage(p.template, p.data, "square", (cfg.radar_channel_link || "").replace(/^https?:\/\//, ""));
-        res = await tg(cfg, "sendPhoto", { chat_id: chat, caption: p.body_html.slice(0, 1024), parse_mode: "HTML", reply_markup: p.kb, ...rp }, { field: "photo", data: png, name: "radar.png" });
-        if (p.body_html.length > 1024) await tg(cfg, "sendMessage", { chat_id: chat, text: p.body_html, parse_mode: "HTML", disable_web_page_preview: true, reply_parameters: { message_id: res.message_id } });
+        res = await tg(cfg, "sendPhoto", { chat_id: chat, caption: R.fitCaption(p.body_html), parse_mode: "HTML", reply_markup: p.kb, ...rp }, { field: "photo", data: png, name: "radar.png" });
+        if (R.withFooter(p.body_html).length > 1024) await tg(cfg, "sendMessage", { chat_id: chat, text: p.body_html, parse_mode: "HTML", disable_web_page_preview: true, reply_parameters: { message_id: res.message_id } });
       } else res = await tg(cfg, "sendMessage", { chat_id: chat, text: p.body_html, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: p.kb, ...rp });
       if (p.poll) await sendPoll(cfg, chat, p, T);
       await db(`radar_posts?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ status: "sent", sent_at: new Date(T).toISOString(), chat, tg_message_id: res.message_id, reason: null, data: { ...p.data, bgAvoid: undefined, bg_id: LAST_BG.id || p.data?.bg_id || null } }) });
@@ -294,7 +295,7 @@ async function draft(cfg, plan, dayKey, T) {
   const off = new Set(J(cfg.radar_kinds_off, [])); if (off.has(plan.kind)) return { skipped: "النوع موقوف من لوحة المالك" };
   const auto = new Set(J(cfg.radar_auto_kinds, [])), ch = cfg.radar_channel_link || "https://t.me/vexoranews123";
   const recentCta = ((await db(`radar_posts?select=data&order=created_at.desc&limit=5`)) || []).map(r => r.data?.cta).filter(Boolean);
-  const cta = R.ctaFor(plan.kind, dayKey, recentCta), html = cta ? plan.html.replace(/(\n\u200F📡 رادار السوق \| تابع القناة:[\s\S]*$)/, `\n\u200F<i>${cta}</i>\n$1`) : plan.html;
+  const cta = R.ctaFor(plan.kind, dayKey, recentCta), html = cta ? plan.html.replace(/(\n\u200F📡 تابع رادار السوق\n[\s\S]*$)/, `\n\u200F<i>${cta}</i>\n$1`) : plan.html;
   const kb = R.buttonsFor(plan.kind, { ch, campaign: plan.campaign || "radar-news", shareText: (plan.data?.head || plan.data?.title || "") + " · رادار السوق" });
   const pre = R.radarGuard({ kind: plan.kind, template: plan.template, body_html: html, kb, poll: plan.poll, data: plan.data });
   if (!pre.ok) return { skipped: "حارس الفصل: " + pre.why.join("، ") };

@@ -1,5 +1,5 @@
 // نسخة مبنية تلقائياً من radar/core بـ radar/build-edge.mjs — لا تعدّلها يدوياً
-// core-sha256: d624c3bfa9e52a05
+// core-sha256: ed8daee3c0c031c3
 
 // radar/core/feeds.mjs
 var ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "\u2026", mdash: "\u2014", ndash: "\u2013", rsquo: "\u2019", lsquo: "\u2018", rdquo: "\u201D", ldquo: "\u201C" };
@@ -526,9 +526,19 @@ function consensus(calls, asset, { now = Date.now() } = {}) {
 var BRAND = "\u{1F4E1} \u0631\u0627\u062F\u0627\u0631 \u0627\u0644\u0633\u0648\u0642";
 var SITE_HOME = "https://albashafx.com/app.html";
 var CHANNEL_HOME = "https://t.me/vexoranews123";
-function footLinks(ch = CHANNEL_HOME, campaign = "radar-news") {
-  const c = String(ch || CHANNEL_HOME), shown = c.replace(/^https?:\/\//, "");
-  return [`\u200F\u{1F4E1} \u0631\u0627\u062F\u0627\u0631 \u0627\u0644\u0633\u0648\u0642 | \u062A\u0627\u0628\u0639 \u0627\u0644\u0642\u0646\u0627\u0629: <a href="${c.replace(/"/g, "&quot;")}">${shown}</a>`, `\u200F\u{1F310} \u0627\u0644\u0645\u0648\u0642\u0639: <a href="${SITE_HOME}?c=${campaign}#radar">albashafx.com</a>`].join("\n");
+function footLinks() {
+  return ["\u200F\u{1F4E1} \u062A\u0627\u0628\u0639 \u0631\u0627\u062F\u0627\u0631 \u0627\u0644\u0633\u0648\u0642", CHANNEL_HOME, "", "\u200F\u{1F310} \u0627\u0643\u062A\u0634\u0641 \u0645\u0646\u0635\u0629 VEXORA", "https://albashafx.com"].join("\n");
+}
+function withFooter(html) {
+  const f = footLinks(), t = String(html || "").trimEnd();
+  return t.endsWith(f) ? t : (t.includes("\u200F\u{1F4E1} \u062A\u0627\u0628\u0639 \u0631\u0627\u062F\u0627\u0631 \u0627\u0644\u0633\u0648\u0642") ? t.slice(0, t.lastIndexOf("\u200F\u{1F4E1} \u062A\u0627\u0628\u0639 \u0631\u0627\u062F\u0627\u0631 \u0627\u0644\u0633\u0648\u0642")).trimEnd() : t) + "\n\n" + f;
+}
+function fitCaption(html, max = 1024) {
+  const full = withFooter(html);
+  if (full.length <= max) return full;
+  const f = footLinks(), body = full.slice(0, full.length - f.length).trimEnd().split("\n");
+  while (body.length && (body.join("\n") + "\n\u2026\n\n" + f).length > max) body.pop();
+  return body.join("\n") + "\n\u2026\n\n" + f;
 }
 var RLM = "\u200F";
 var esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -1914,6 +1924,7 @@ export {
   factCheckPlan,
   factCheckVerdict,
   fingerprint,
+  fitCaption,
   footLinks,
   gold15Plan,
   goldMove,
@@ -1980,6 +1991,7 @@ export {
   vsActualPlan,
   weekTopPlan,
   whyPlan,
+  withFooter,
   worldMapPlan,
   wrapPlan
 };

@@ -3,6 +3,12 @@ import { LEVELS, MARKET_AR, TRUMP_AR } from "./classify.mjs";
 import { VERIFY_AR } from "./text.mjs";
 
 export const BRAND = "📡 رادار السوق";
+export const SITE_HOME = "https://albashafx.com/app.html", CHANNEL_HOME = "https://t.me/vexoranews123";
+/** تذييل موحد تحت كل منشور: رابط القناة ورابط الموقع ظاهرين (الموقع بكود حملة حتى تنحسب الزيارات) */
+export function footLinks(ch = CHANNEL_HOME, campaign = "radar-news") {
+  const c = String(ch || CHANNEL_HOME), shown = c.replace(/^https?:\/\//, "");
+  return [`\u200F📡 رادار السوق | تابع القناة: <a href="${c.replace(/"/g, "&quot;")}">${shown}</a>`, `\u200F🌐 الموقع: <a href="${SITE_HOME}?c=${campaign}#radar">albashafx.com</a>`].join("\n");
+}
 const RLM = "\u200F";
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const FLAG = { us: "🇺🇸", eu: "🇪🇺", uk: "🇬🇧", jp: "🇯🇵", cn: "🇨🇳", ru: "🇷🇺", ca: "🇨🇦", ch: "🇨🇭", au: "🇦🇺", world: "🌍" };
@@ -28,7 +34,7 @@ export function newsPost(item, { channelLink } = {}) {
   if (item.verify && item.verify !== "official" && item.verify !== "confirmed") lines.push("", `${RLM}⚠️ ${VERIFY_AR[item.verify]}`);
   if (mk.length) lines.push("", `${RLM}📊 <b>الأسواق التي قد تتأثر</b>`, "", ...mk.map(x => RLM + x));
   if (item.scenarios?.length) lines.push("", `${RLM}🧭 <b>سيناريوهات محتملة</b> (مو توقّع أكيد)`, ...item.scenarios.map(s => `${RLM}• ${esc(s)}`));
-  lines.push("", `${RLM}🕐 ${baghdadTime(item.date, { withDate: true })} بتوقيت بغداد`, `${RLM}🔗 <a href="${esc(item.link)}">المصدر الأصلي: ${esc(item.source_name || "")}</a>`, "", `${RLM}${channelLink ? `<a href="${esc(channelLink)}">${BRAND}</a>` : BRAND}`);
+  lines.push("", `${RLM}🕐 ${baghdadTime(item.date, { withDate: true })} بتوقيت بغداد`, `${RLM}🔗 <a href="${esc(item.link)}">المصدر الأصلي: ${esc(item.source_name || "")}</a>`, "", footLinks(channelLink || CHANNEL_HOME));
   return lines.join("\n");
 }
 
@@ -40,7 +46,7 @@ export function trumpPost(item, { channelLink } = {}) {
     item.summary_ar ? `${RLM}📰 ${esc(item.summary_ar)}` : null,
     (item.markets || []).length ? `\n${RLM}📊 <b>قد يتأثر:</b> ${(item.markets || []).map(m => MARKET_AR[m]).filter(Boolean).join(" · ")}` : null,
     "", `${RLM}🕐 ${baghdadTime(item.date, { withDate: true })} بتوقيت بغداد`, `${RLM}🔗 <a href="${esc(item.link)}">النص الأصلي</a>`,
-    `${RLM}<i>ترجمة بتصرّف للمعنى. النص الإنجليزي الأصلي هو المرجع.</i>`, "", RLM + (channelLink ? `<a href="${esc(channelLink)}">${BRAND}</a>` : BRAND)].filter(x => x !== null).join("\n");
+    `${RLM}<i>ترجمة بتصرّف للمعنى. النص الإنجليزي الأصلي هو المرجع.</i>`, "", footLinks(channelLink || CHANNEL_HOME)].filter(x => x !== null).join("\n");
 }
 
 /** حركة الذهب خلال آخر 15 دقيقة — من أسعار حقيقية بس */
@@ -52,7 +58,7 @@ export function goldMovePost({ prev, now, from, to, event, levels = [], dec = 2 
     `${RLM}⚡ مقدار الحركة: <b>${up ? "+" : "−"}${Math.abs(d).toFixed(dec)}$</b> (${up ? "+" : "−"}${Math.abs(pct).toFixed(2)}%)`,
     `${RLM}📰 الحدث المتزامن: ${event ? esc(event) : "ما رصدنا خبر مؤكد بنفس التوقيت"}`,
     ...(levels.length ? ["", `${RLM}👁 <b>مستويات تستحق المراقبة</b>`, ...levels.map(l => `${RLM}• <code>${(+l.p).toFixed(dec)}</code> ${esc(l.why || "")}`)] : []),
-    "", RLM + (channelLink ? `<a href="${esc(channelLink)}">${BRAND}</a>` : BRAND)].join("\n");
+    "", footLinks(channelLink || CHANNEL_HOME)].join("\n");
 }
 
 /** توافق المحللين + استطلاع رأي. الأرقام من بيانات حقيقية ويُذكر حجم العينة */
@@ -61,7 +67,7 @@ export function consensusPost(c, { assetAr = "الذهب", channelLink, minN = 3
   return [`${RLM}<b>🌍 ماذا يتوقع المحللون لـ${assetAr}؟</b>`, "",
     `${RLM}🟢 يتوقعون الصعود: <b>${c.up}</b>`, `${RLM}🔴 يتوقعون الهبوط: <b>${c.down}</b>`, `${RLM}🟡 بانتظار التأكيد: <b>${c.wait}</b>`, "",
     `${RLM}📊 نسبة توافق الآراء: <b>${c.agreement}%</b> من <b>${c.n}</b> محللين`,
-    `${RLM}<i>التوافق ما يضمن نجاح الصفقة.</i>`, "", `${RLM}إنت شنو تتوقع؟ 👇`, "", RLM + (channelLink ? `<a href="${esc(channelLink)}">${BRAND}</a>` : BRAND)].join("\n");
+    `${RLM}<i>التوافق ما يضمن نجاح الصفقة.</i>`, "", `${RLM}إنت شنو تتوقع؟ 👇`, "", footLinks(channelLink || CHANNEL_HOME)].join("\n");
 }
 export const consensusPoll = assetAr => ({ question: `شنو تتوقع لـ${assetAr} لنهاية اليوم؟`, options: ["👍 صعود", "🔥 هبوط", "👀 انتظار"], is_anonymous: true });
 

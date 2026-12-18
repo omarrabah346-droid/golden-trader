@@ -1,13 +1,13 @@
 // VEXORA · رادار السوق · المرحلة 3: تصنيف النشر الخماسي، القوالب الإخبارية الجديدة، التفاعل المتقدم، الأزرار والدعوات المتنوعة.
 // القاعدة: كل منشور من بيانات متوفرة وموثوقة. ما ننسب حركة السوق لسبب غير مؤكد («تزامنت مع» مو «بسبب»). ما نخترع أصوات أو أرقام.
-import { baghdadTime, BRAND, trackUrl } from "./posts.mjs";
+import { baghdadTime, BRAND, trackUrl, footLinks, CHANNEL_HOME } from "./posts.mjs";
 import { bgdKey, eventsBetween, levels24h, parseVs } from "./planner.mjs";
 import { eventKey, sameStory } from "./text.mjs";
 
 const RLM = "\u200F", esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const f2 = (v, d = 2) => (+v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 const sign = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "") + f2(Math.abs(v), d);
-const foot = ch => RLM + (ch ? `<a href="${esc(ch)}">${BRAND}</a>` : BRAND);
+const foot = ch => footLinks(ch || CHANNEL_HOME);
 const T_BGD = iso => baghdadTime(iso, { withDate: true }) + " بتوقيت بغداد";
 
 /* ===== 1) التصنيف الخماسي للنشر ===== */

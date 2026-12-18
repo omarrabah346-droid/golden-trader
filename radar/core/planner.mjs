@@ -1,11 +1,11 @@
 // VEXORA · رادار السوق · النشر التلقائي والتفاعل: الجدول اليومي، الجلسات، حركة الذهب، الأحداث، الحصيلة، الأسئلة، الاستطلاعات، منع الإفراط
 // كل دالة بناء ترجع {kind, template, data, html, poll?} أو {skip: سبب}. ما نخترع أرقام: إذا البيانات ناقصة نتخطى ونكتب السبب.
-import { baghdadTime, DEFAULT_SCHEDULE, BRAND } from "./posts.mjs";
+import { baghdadTime, DEFAULT_SCHEDULE, BRAND, footLinks, CHANNEL_HOME } from "./posts.mjs";
 
 const RLM = "\u200F", esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const f2 = (v, d = 2) => (+v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 const sign = v => (v > 0 ? "+" : v < 0 ? "−" : "") + f2(Math.abs(v));
-const foot = ch => RLM + (ch ? `<a href="${esc(ch)}">${BRAND}</a>` : BRAND);
+const foot = ch => footLinks(ch || CHANNEL_HOME);
 export const bgdKey = (iso) => new Date(Date.parse(iso) + 3 * 3600e3).toISOString().slice(0, 10);   // يوم بغداد (UTC+3 ثابت)
 export const bgdDow = (iso) => new Date(Date.parse(iso) + 3 * 3600e3).getUTCDay();                   // 0 = الأحد … 5 = الجمعة
 

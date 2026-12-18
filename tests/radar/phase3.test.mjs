@@ -119,4 +119,9 @@ t("الخلفيات المتقاربة: صورة استُخدمت → أخوات
   const b = R.pickBackground({ template: "breaking", text: "Bank of England", key: "k2", avoid: ["cb_2"] }); assert.ok(!R.bgSiblings("cb_2").includes(b.id) || R.bgByCat("cb").every(x => R.bgSiblings("cb_2").includes(x.id)));
   assert.ok(sibs.includes(a.id));
 });
+t("تحت كل منشور: رابط القناة ورابط الموقع (بكود حملة)", () => {
+  const plans = [R.challenge2Plan(3675.58, "2026-12-17T16:00:00Z", { ch: CH }), R.quizPlan("2026-12-17", { ch: CH }), R.gold15Plan(mv, { ch: CH }), R.whyPlan(mv, [], { ch: CH }),
+    { html: R.newsPost({ level: "high", region: "us", title_ar: "خبر", summary_ar: "ملخص", date: "2026-12-17T10:00:00Z", link: "https://x.gov/", source_name: "X" }, { channelLink: CH }) }];
+  for (const p of plans) { assert.match(p.html, /<a href="https:\/\/t\.me\/vexoranews123">t\.me\/vexoranews123<\/a>/); assert.match(p.html, /<a href="https:\/\/albashafx\.com\/app\.html\?c=radar-[a-z]+#radar">albashafx\.com<\/a>/); }
+});
 console.log(`${n} passed`);

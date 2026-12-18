@@ -1,5 +1,5 @@
 // نسخة مبنية تلقائياً من radar/core بـ radar/build-edge.mjs — لا تعدّلها يدوياً
-// core-sha256: 486c39c49438f12d
+// core-sha256: d624c3bfa9e52a05
 
 // radar/core/feeds.mjs
 var ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "\u2026", mdash: "\u2014", ndash: "\u2013", rsquo: "\u2019", lsquo: "\u2018", rdquo: "\u201D", ldquo: "\u201C" };
@@ -524,6 +524,12 @@ function consensus(calls, asset, { now = Date.now() } = {}) {
 
 // radar/core/posts.mjs
 var BRAND = "\u{1F4E1} \u0631\u0627\u062F\u0627\u0631 \u0627\u0644\u0633\u0648\u0642";
+var SITE_HOME = "https://albashafx.com/app.html";
+var CHANNEL_HOME = "https://t.me/vexoranews123";
+function footLinks(ch = CHANNEL_HOME, campaign = "radar-news") {
+  const c = String(ch || CHANNEL_HOME), shown = c.replace(/^https?:\/\//, "");
+  return [`\u200F\u{1F4E1} \u0631\u0627\u062F\u0627\u0631 \u0627\u0644\u0633\u0648\u0642 | \u062A\u0627\u0628\u0639 \u0627\u0644\u0642\u0646\u0627\u0629: <a href="${c.replace(/"/g, "&quot;")}">${shown}</a>`, `\u200F\u{1F310} \u0627\u0644\u0645\u0648\u0642\u0639: <a href="${SITE_HOME}?c=${campaign}#radar">albashafx.com</a>`].join("\n");
+}
 var RLM = "\u200F";
 var esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 var FLAG = { us: "\u{1F1FA}\u{1F1F8}", eu: "\u{1F1EA}\u{1F1FA}", uk: "\u{1F1EC}\u{1F1E7}", jp: "\u{1F1EF}\u{1F1F5}", cn: "\u{1F1E8}\u{1F1F3}", ru: "\u{1F1F7}\u{1F1FA}", ca: "\u{1F1E8}\u{1F1E6}", ch: "\u{1F1E8}\u{1F1ED}", au: "\u{1F1E6}\u{1F1FA}", world: "\u{1F30D}" };
@@ -547,7 +553,7 @@ function newsPost(item, { channelLink } = {}) {
   if (item.verify && item.verify !== "official" && item.verify !== "confirmed") lines.push("", `${RLM}\u26A0\uFE0F ${VERIFY_AR[item.verify]}`);
   if (mk.length) lines.push("", `${RLM}\u{1F4CA} <b>\u0627\u0644\u0623\u0633\u0648\u0627\u0642 \u0627\u0644\u062A\u064A \u0642\u062F \u062A\u062A\u0623\u062B\u0631</b>`, "", ...mk.map((x) => RLM + x));
   if (item.scenarios?.length) lines.push("", `${RLM}\u{1F9ED} <b>\u0633\u064A\u0646\u0627\u0631\u064A\u0648\u0647\u0627\u062A \u0645\u062D\u062A\u0645\u0644\u0629</b> (\u0645\u0648 \u062A\u0648\u0642\u0651\u0639 \u0623\u0643\u064A\u062F)`, ...item.scenarios.map((s) => `${RLM}\u2022 ${esc(s)}`));
-  lines.push("", `${RLM}\u{1F550} ${baghdadTime(item.date, { withDate: true })} \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F`, `${RLM}\u{1F517} <a href="${esc(item.link)}">\u0627\u0644\u0645\u0635\u062F\u0631 \u0627\u0644\u0623\u0635\u0644\u064A: ${esc(item.source_name || "")}</a>`, "", `${RLM}${channelLink ? `<a href="${esc(channelLink)}">${BRAND}</a>` : BRAND}`);
+  lines.push("", `${RLM}\u{1F550} ${baghdadTime(item.date, { withDate: true })} \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F`, `${RLM}\u{1F517} <a href="${esc(item.link)}">\u0627\u0644\u0645\u0635\u062F\u0631 \u0627\u0644\u0623\u0635\u0644\u064A: ${esc(item.source_name || "")}</a>`, "", footLinks(channelLink || CHANNEL_HOME));
   return lines.join("\n");
 }
 function trumpPost(item, { channelLink } = {}) {
@@ -565,7 +571,7 @@ ${RLM}\u{1F4CA} <b>\u0642\u062F \u064A\u062A\u0623\u062B\u0631:</b> ${(item.mark
     `${RLM}\u{1F517} <a href="${esc(item.link)}">\u0627\u0644\u0646\u0635 \u0627\u0644\u0623\u0635\u0644\u064A</a>`,
     `${RLM}<i>\u062A\u0631\u062C\u0645\u0629 \u0628\u062A\u0635\u0631\u0651\u0641 \u0644\u0644\u0645\u0639\u0646\u0649. \u0627\u0644\u0646\u0635 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0623\u0635\u0644\u064A \u0647\u0648 \u0627\u0644\u0645\u0631\u062C\u0639.</i>`,
     "",
-    RLM + (channelLink ? `<a href="${esc(channelLink)}">${BRAND}</a>` : BRAND)
+    footLinks(channelLink || CHANNEL_HOME)
   ].filter((x) => x !== null).join("\n");
 }
 function goldMovePost({ prev, now, from, to, event, levels = [], dec = 2 }, { channelLink } = {}) {
@@ -579,7 +585,7 @@ function goldMovePost({ prev, now, from, to, event, levels = [], dec = 2 }, { ch
     `${RLM}\u{1F4F0} \u0627\u0644\u062D\u062F\u062B \u0627\u0644\u0645\u062A\u0632\u0627\u0645\u0646: ${event ? esc(event) : "\u0645\u0627 \u0631\u0635\u062F\u0646\u0627 \u062E\u0628\u0631 \u0645\u0624\u0643\u062F \u0628\u0646\u0641\u0633 \u0627\u0644\u062A\u0648\u0642\u064A\u062A"}`,
     ...levels.length ? ["", `${RLM}\u{1F441} <b>\u0645\u0633\u062A\u0648\u064A\u0627\u062A \u062A\u0633\u062A\u062D\u0642 \u0627\u0644\u0645\u0631\u0627\u0642\u0628\u0629</b>`, ...levels.map((l) => `${RLM}\u2022 <code>${(+l.p).toFixed(dec)}</code> ${esc(l.why || "")}`)] : [],
     "",
-    RLM + (channelLink ? `<a href="${esc(channelLink)}">${BRAND}</a>` : BRAND)
+    footLinks(channelLink || CHANNEL_HOME)
   ].join("\n");
 }
 function consensusPost(c, { assetAr = "\u0627\u0644\u0630\u0647\u0628", channelLink, minN = 3 } = {}) {
@@ -596,7 +602,7 @@ function consensusPost(c, { assetAr = "\u0627\u0644\u0630\u0647\u0628", channelL
     "",
     `${RLM}\u0625\u0646\u062A \u0634\u0646\u0648 \u062A\u062A\u0648\u0642\u0639\u061F \u{1F447}`,
     "",
-    RLM + (channelLink ? `<a href="${esc(channelLink)}">${BRAND}</a>` : BRAND)
+    footLinks(channelLink || CHANNEL_HOME)
   ].join("\n");
 }
 var consensusPoll = (assetAr) => ({ question: `\u0634\u0646\u0648 \u062A\u062A\u0648\u0642\u0639 \u0644\u0640${assetAr} \u0644\u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u064A\u0648\u0645\u061F`, options: ["\u{1F44D} \u0635\u0639\u0648\u062F", "\u{1F525} \u0647\u0628\u0648\u0637", "\u{1F440} \u0627\u0646\u062A\u0638\u0627\u0631"], is_anonymous: true });
@@ -773,7 +779,7 @@ var RLM2 = "\u200F";
 var esc2 = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 var f2 = (v, d = 2) => (+v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 var sign = (v) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + f2(Math.abs(v));
-var foot = (ch) => RLM2 + (ch ? `<a href="${esc2(ch)}">${BRAND}</a>` : BRAND);
+var foot = (ch) => footLinks(ch || CHANNEL_HOME);
 var bgdKey = (iso) => new Date(Date.parse(iso) + 3 * 36e5).toISOString().slice(0, 10);
 var bgdDow = (iso) => new Date(Date.parse(iso) + 3 * 36e5).getUTCDay();
 function sessionOpens(dateIso) {
@@ -1166,7 +1172,7 @@ var RLM3 = "\u200F";
 var esc3 = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 var f22 = (v, d = 2) => (+v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 var sign2 = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + f22(Math.abs(v), d);
-var foot2 = (ch) => RLM3 + (ch ? `<a href="${esc3(ch)}">${BRAND}</a>` : BRAND);
+var foot2 = (ch) => footLinks(ch || CHANNEL_HOME);
 var T_BGD = (iso) => baghdadTime(iso, { withDate: true }) + " \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F";
 var PUB = {
   breaking: { icon: "\u{1F534}", ar: "\u0639\u0627\u062C\u0644 \u0645\u0624\u0643\u062F" },
@@ -1849,6 +1855,7 @@ export {
   BG_CATS,
   BRAND,
   CHANNEL,
+  CHANNEL_HOME,
   CTA,
   DAILY_DEFAULT,
   DEFAULT_SCHEDULE,
@@ -1862,6 +1869,7 @@ export {
   QUIZ,
   RADAR_CORE_VERSION,
   SITE,
+  SITE_HOME,
   SMART_SCHEDULE,
   SOURCES,
   SOURCE_GROUPS,
@@ -1906,6 +1914,7 @@ export {
   factCheckPlan,
   factCheckVerdict,
   fingerprint,
+  footLinks,
   gold15Plan,
   goldMove,
   goldMovePlan,

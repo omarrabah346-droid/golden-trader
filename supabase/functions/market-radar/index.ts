@@ -294,7 +294,7 @@ async function draft(cfg, plan, dayKey, T) {
   const off = new Set(J(cfg.radar_kinds_off, [])); if (off.has(plan.kind)) return { skipped: "النوع موقوف من لوحة المالك" };
   const auto = new Set(J(cfg.radar_auto_kinds, [])), ch = cfg.radar_channel_link || "https://t.me/vexoranews123";
   const recentCta = ((await db(`radar_posts?select=data&order=created_at.desc&limit=5`)) || []).map(r => r.data?.cta).filter(Boolean);
-  const cta = R.ctaFor(plan.kind, dayKey, recentCta), html = cta ? plan.html.replace(/(\n\u200F?<a href=[^\n]*$)/, `\n\u200F<i>${cta}</i>\n$1`) : plan.html;
+  const cta = R.ctaFor(plan.kind, dayKey, recentCta), html = cta ? plan.html.replace(/(\n\u200F📡 رادار السوق \| تابع القناة:[\s\S]*$)/, `\n\u200F<i>${cta}</i>\n$1`) : plan.html;
   const kb = R.buttonsFor(plan.kind, { ch, campaign: plan.campaign || "radar-news", shareText: (plan.data?.head || plan.data?.title || "") + " · رادار السوق" });
   const pre = R.radarGuard({ kind: plan.kind, template: plan.template, body_html: html, kb, poll: plan.poll, data: plan.data });
   if (!pre.ok) return { skipped: "حارس الفصل: " + pre.why.join("، ") };

@@ -6,5 +6,6 @@ export * from "./analysts.mjs";
 export * from "./posts.mjs";
 export * from "./pipeline.mjs";
 export * from "./planner.mjs";
+export { pickBackground, bgCategory, bgByCat, BG_BASE, BG_CATS, creditLine } from "./backgrounds.mjs";
 export { SOURCES, SOURCE_GROUPS, headersFor, HEADERS } from "./sources.mjs";
-export const RADAR_CORE_VERSION = "radar-core-2026-12-17.1";
+export const RADAR_CORE_VERSION = "radar-core-2026-12-18.1";

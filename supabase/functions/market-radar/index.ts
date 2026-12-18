@@ -5,7 +5,8 @@
 // الملفات *.mjs بهذا المجلد نسخ مطابقة لـ radar/core و radar/studio (يتحقق منها tests/radar/edge_parity.test.mjs).
 import * as R from "./radar-core.mjs";
 import { renderSVG } from "./studio.mjs";
-export const RADAR_FN_VER = "market-radar-2026-12-17.2";
+const { pickBackground, BG_BASE } = R;
+export const RADAR_FN_VER = "market-radar-2026-12-18.1";
 
 const SB = Deno.env.get("SUPABASE_URL"), SK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const H = { apikey: SK, Authorization: "Bearer " + SK, "Content-Type": "application/json" };
@@ -94,8 +95,22 @@ async function resvg() {
     bbox: svg => { const b = new m.Resvg(svg, opts).getBBox(); return b ? { x: b.x, y: b.y, width: b.width, height: b.height } : null; } };
   return RV;
 }
+/* خلفية فوتوغرافية مرخّصة حسب موضوع الخبر (مكتبة media/radar/bg بالموقع) — تتحمّل مرة وتنحفظ بالذاكرة */
+const BG_MEM = new Map();
+async function bgData(template, data) {
+  const b = pickBackground({ template, text: [data.bgText, data.head, data.title, data.summary, data.bank, data.quote].filter(Boolean).join(" "), up: data.up ?? null, key: data.bgKey || data.title || data.head || template, avoid: data.bgAvoid || [] });
+  const base = (typeof Deno !== "undefined" && Deno.env.get("RADAR_BG_BASE")) || BG_BASE;
+  if (!BG_MEM.has(b.file)) {
+    const r = await fetch(base + b.file); if (!r.ok) throw new Error("خلفية " + b.file + ": " + r.status);
+    const u8 = new Uint8Array(await r.arrayBuffer()); let bin = ""; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+    BG_MEM.set(b.file, "data:image/jpeg;base64," + btoa(bin));
+  }
+  return { href: BG_MEM.get(b.file), credit: b.credit, id: b.id, cat: b.cat };
+}
 export let renderImage = async (template, data, size = "square", channel) => {
-  const v = await resvg(); const svg = renderSVG(template, data, size, { measure: v.measure, bbox: v.bbox, channel });
+  const v = await resvg(); let bg = null;
+  try { bg = await bgData(template, data); } catch (e) { console.error("radar bg", String(e)); }   // بدون خلفية يرسم الخلفية المتجهة، وما يوقف النشر
+  const svg = renderSVG(template, data, size, { measure: v.measure, bbox: v.bbox, channel, bg });
   return new v.m.Resvg(svg, v.opts).render().asPng();
 };
 export function setRenderer(f) { renderImage = f; }   // للاختبارات

@@ -1,5 +1,5 @@
 // نسخة مبنية تلقائياً من radar/core بـ radar/build-edge.mjs — لا تعدّلها يدوياً
-// core-sha256: aab409eee8398517
+// core-sha256: d21d3885da5ee5dd
 
 // radar/core/feeds.mjs
 var ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "\u2026", mdash: "\u2014", ndash: "\u2013", rsquo: "\u2019", lsquo: "\u2018", rdquo: "\u201D", ldquo: "\u201C" };
@@ -886,7 +886,7 @@ function eventsPlan(kind, title, evs, { ch, empty }) {
     level: "medium",
     html,
     campaign: "radar-news",
-    data: { title, time: "\u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", range: "", events: evs.slice(0, 8).map((e) => ({ name: e.title_ar || e.title, when: baghdadTime(e.at), high: e.impact === "High" })), source: "\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A" }
+    data: { kicker: { agenda: "\u0623\u062C\u0646\u062F\u0629 \u0627\u0644\u064A\u0648\u0645", next_day: "\u0627\u0633\u062A\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u063A\u062F", upcoming: "\u0627\u0644\u0633\u0627\u0639\u0627\u062A \u0627\u0644\u062C\u0627\u064A\u0629" }[kind] || "\u0627\u0644\u0623\u062C\u0646\u062F\u0629", title, time: "\u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", range: "", events: evs.slice(0, 8).map((e) => ({ name: e.title_ar || e.title, when: baghdadTime(e.at), high: e.impact === "High" })), source: "\u0627\u0644\u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A" }
   };
 }
 var agendaPlan = (events, nowIso, o = {}) => {
@@ -948,7 +948,7 @@ function marketsPlan(kind, title, prices, extra = {}, { ch, nowIso } = {}) {
     level: "medium",
     html,
     campaign: "radar-wrap",
-    data: { title: title.replace(/^\S+\s/, ""), time: nowIso ? baghdadTime(nowIso, { withDate: true }) + " \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F" : "", date: "", items: L.map((x) => ({ t: x.name, v: `${sign(x.pct)}%`, col: x.pct >= 0 ? "#22C687" : "#F0606F" })), source: "\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0645\u0646\u0635\u0629 \xB7 \u0645\u0635\u0627\u062F\u0631 \u0631\u0633\u0645\u064A\u0629" }
+    data: { kicker: { london_open: "\u0627\u0641\u062A\u062A\u0627\u062D \u0644\u0646\u062F\u0646", ny_open: "\u0627\u0641\u062A\u062A\u0627\u062D \u0646\u064A\u0648\u064A\u0648\u0631\u0643" }[kind] || "\u0627\u0644\u0623\u0633\u0648\u0627\u0642", title: title.replace(/^\S+\s/, ""), time: nowIso ? baghdadTime(nowIso, { withDate: true }) + " \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F" : "", date: "", items: L.map((x) => ({ t: x.name, v: `${sign(x.pct)}%`, col: x.pct >= 0 ? "#22C687" : "#F0606F" })), source: "\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0645\u0646\u0635\u0629 \xB7 \u0645\u0635\u0627\u062F\u0631 \u0631\u0633\u0645\u064A\u0629" }
   };
 }
 var RANK = { critical: 4, high: 3, medium: 2, analysis: 1, general: 0 };
@@ -979,7 +979,7 @@ function wrapPlan(kind, items, prices, { ch, nowIso, days = 1 } = {}) {
     level: "medium",
     html,
     campaign: "radar-wrap",
-    data: { title: title.replace(/^\S+\s/, ""), time: baghdadTime(nowIso, { withDate: true }) + " \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", items: pick.slice(0, 5).map((x) => ({ t: x.title_ar, v: "", col: x.level === "critical" ? "#F0606F" : x.level === "high" ? "#F0A040" : "#E9BF4F" })), source: "\u0645\u0635\u0627\u062F\u0631 \u0627\u0644\u0631\u0627\u062F\u0627\u0631" }
+    data: { kicker: days > 1 ? "\u062D\u0635\u064A\u0644\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639" : "\u062D\u0635\u064A\u0644\u0629 \u0627\u0644\u064A\u0648\u0645", title: title.replace(/^\S+\s/, ""), time: baghdadTime(nowIso, { withDate: true }) + " \u0628\u062A\u0648\u0642\u064A\u062A \u0628\u063A\u062F\u0627\u062F", items: pick.slice(0, 5).map((x) => ({ t: x.title_ar, v: "", col: x.level === "critical" ? "#F0606F" : x.level === "high" ? "#F0A040" : "#E9BF4F" })), source: "\u0645\u0635\u0627\u062F\u0631 \u0627\u0644\u0631\u0627\u062F\u0627\u0631" }
   };
 }
 var QUIZ = [
@@ -1009,7 +1009,7 @@ function quizPlan(dateKey, { ch } = {}) {
     html,
     campaign: "radar-quiz",
     poll: { kind: "quiz", question: q.slice(0, 300), options, correct_option: correct, explanation: ex.slice(0, 200), close_h: 24 },
-    data: { title: "\u0633\u0624\u0627\u0644 \u0627\u0644\u064A\u0648\u0645", time: "\u0627\u062E\u062A\u0628\u0631 \u0645\u0639\u0644\u0648\u0645\u0627\u062A\u0643", question: q, options, source: "\u0645\u0633\u0627\u0628\u0642\u0629 \u062A\u0639\u0644\u064A\u0645\u064A\u0629" }
+    data: { kicker: "\u0633\u0624\u0627\u0644 \u0627\u0644\u064A\u0648\u0645", title: "\u0633\u0624\u0627\u0644 \u0627\u0644\u064A\u0648\u0645", time: "\u0627\u062E\u062A\u0628\u0631 \u0645\u0639\u0644\u0648\u0645\u0627\u062A\u0643", question: q, options, source: "\u0645\u0633\u0627\u0628\u0642\u0629 \u062A\u0639\u0644\u064A\u0645\u064A\u0629" }
   };
 }
 function challengePlan(goldLast, nowIso, { ch, step = 25 } = {}) {
@@ -1054,7 +1054,7 @@ function challengeResultPlan(poll, closePrice, { ch } = {}) {
     campaign: "radar-challenge",
     correct,
     total: tot,
-    data: { title: "\u0646\u062A\u064A\u062C\u0629 \u062A\u062D\u062F\u064A \u0627\u0644\u0630\u0647\u0628", time: "", period: `\u0627\u0644\u0633\u0639\u0631 ${f2(closePrice)} \xB7 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u064A\u0646 ${tot}`, n: tot, wins: tot ? Math.round(pct(correct) * tot / 100) : 0, losses: tot - (tot ? Math.round(pct(correct) * tot / 100) : 0), net: 0, rows: poll.options.map((o, i) => ({ sym: o, side: "", label: i === correct ? "\u0627\u0644\u0635\u062D\u064A\u062D" : "", r: null })) }
+    data: { kicker: "\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u062A\u062D\u062F\u064A", title: "\u0646\u062A\u064A\u062C\u0629 \u062A\u062D\u062F\u064A \u0627\u0644\u0630\u0647\u0628", time: "", period: `\u0627\u0644\u0633\u0639\u0631 ${f2(closePrice)} \xB7 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u064A\u0646 ${tot}`, n: tot, wins: tot ? Math.round(pct(correct) * tot / 100) : 0, losses: tot - (tot ? Math.round(pct(correct) * tot / 100) : 0), net: null, labels: ["\u0627\u0644\u0645\u0634\u0627\u0631\u0643\u064A\u0646", "\u062A\u0648\u0642\u0639\u0648\u0627 \u0635\u062D", "\u062A\u0648\u0642\u0639\u0648\u0627 \u063A\u0644\u0637"], rows: poll.options.map((o, i) => ({ sym: o, side: "", label: i === correct ? "\u0627\u0644\u0635\u062D\u064A\u062D" : "", r: null })) }
   };
 }
 function analystsPlan(c, { ch } = {}) {
@@ -1083,6 +1083,73 @@ function analystsPlan(c, { ch } = {}) {
     data: { title: "\u0645\u0627\u0630\u0627 \u064A\u062A\u0648\u0642\u0639 \u0627\u0644\u0645\u062D\u0644\u0644\u0648\u0646 \u0644\u0644\u0630\u0647\u0628\u061F", time: "", n: c.n, up: c.up, down: c.down, wait: c.wait, agreement: c.agreement }
   };
 }
+
+// radar/core/bglib.mjs
+var BG_LIB = [["trump_1", "trump", "Gage Skidmore", "CC BY-SA 3.0"], ["trump_2", "trump", "Gage Skidmore", "CC BY-SA 3.0"], ["trump_3", "trump", "Gage Skidmore", "CC BY-SA 3.0"], ["trump_5", "trump", "Gage Skidmore", "CC BY-SA 3.0"], ["whitehouse_1", "whitehouse", "Matt H. Wade", "CC BY-SA 3.0"], ["whitehouse_2", "whitehouse", "HiraV", "CC BY 3.0"], ["whitehouse_3", "whitehouse", "Ad Meskens", "CC BY-SA 3.0"], ["whitehouse_4", "whitehouse", "Matt H. Wade", "CC BY-SA 3.0"], ["whitehouse_5", "whitehouse", "Ad Meskens", "CC BY-SA 3.0"], ["fed_1", "fed", "Federalreserve", "Public domain"], ["fed_2", "fed", "Federalreserve", "Public domain"], ["fed_3", "fed", "Federalreserve", "Public domain"], ["fed_4", "fed", "Federalreserve", "Public domain"], ["fed_5", "fed", "Federalreserve", "Public domain"], ["fed_6", "fed", "Federalreserve", "Public domain"], ["gold_up_1", "gold_up", "Szaaman", "Public domain"], ["gold_down_1", "gold_down", "Szaaman", "Public domain"], ["gold_up_2", "gold_up", "istara (original picture), modification: Mielon", "CC0"], ["gold_down_2", "gold_down", "istara (original picture), modification: Mielon", "CC0"], ["gold_up_3", "gold_up", "istara (original picture), modification: Mielon", "CC0"], ["gold_down_3", "gold_down", "istara (original picture), modification: Mielon", "CC0"], ["gold_up_4", "gold_up", "Szaaman", "Public domain"], ["gold_down_4", "gold_down", "Szaaman", "Public domain"], ["gold_up_5", "gold_up", "Stevebidmead", "CC0"], ["gold_down_5", "gold_down", "Stevebidmead", "CC0"], ["gold_up_6", "gold_up", "Ank Kumar", "CC BY-SA 4.0"], ["gold_down_6", "gold_down", "Ank Kumar", "CC BY-SA 4.0"], ["usd_1", "usd", "Revisorweb", "Public domain"], ["usd_2", "usd", "Bureau of Engraving and Printing", "Public domain"], ["usd_3", "usd", "Bureau of Engraving and Printing", "Public domain"], ["usd_4", "usd", "United States Treasury", "Public domain"], ["markets_1", "markets", "Billie Grace Ward from New York, USA", "CC BY 2.0"], ["markets_2", "markets", "Paul Sableman", "CC BY 2.0"], ["markets_3", "markets", "Martin Furtschegger", "CC BY 3.0"], ["markets_4", "markets", "Patrick Nouhailler", "CC BY-SA 3.0"], ["markets_5", "markets", "Billie Grace Ward from New York, USA", "CC BY 2.0"], ["markets_6", "markets", "Martin Furtschegger", "CC BY 3.0"], ["oil_1", "oil", "Arne H\xFCckelheim", "CC BY-SA 3.0"], ["oil_2", "oil", "Arne H\xFCckelheim", "CC BY-SA 3.0"], ["oil_3", "oil", "Arne H\xFCckelheim", "CC BY-SA 3.0"], ["oil_4", "oil", "Arne H\xFCckelheim", "CC BY-SA 3.0"], ["oil_5", "oil", "Grubb", "Public domain"], ["oil_6", "oil", "Xepheid", "CC BY-SA 3.0"], ["crypto_1", "crypto", "AntanaCoins", "CC BY-SA 3.0"], ["crypto_2", "crypto", "Gage Skidmore", "CC BY-SA 3.0"], ["crypto_3", "crypto", "Heuboden", "CC BY-SA 4.0"], ["crypto_4", "crypto", "Stock Catalog", "CC BY 2.0"], ["crypto_5", "crypto", "Tiberiandusk", "CC BY-SA 4.0"], ["crypto_6", "crypto", "Satheesh Sankaran", "CC BY 2.0"], ["war_1", "war", "U.S. Navy photo by Mass Communication Specialist Kenneth R. Hendrix/Released", "Public domain"], ["war_2", "war", "U.S. Navy photo", "Public domain"], ["war_3", "war", "U.S. Navy photo by Photographer's Mate 3rd Class Rob Gaston", "Public domain"], ["war_4", "war", "Michael Garlick", "CC BY-SA 2.0"], ["war_5", "war", "Michael Garlick", "CC BY-SA 2.0"], ["inflation_1", "inflation", "Wolfmann", "CC BY-SA 4.0"], ["inflation_2", "inflation", "Wolfmann", "CC BY-SA 4.0"], ["inflation_3", "inflation", "Philafrenzy", "CC BY-SA 4.0"], ["inflation_4", "inflation", "Wolfmann", "CC BY-SA 4.0"], ["jobs_1", "jobs", "Ed Brown", "Public domain"], ["jobs_2", "jobs", "AgnosticPreachersKid", "CC BY-SA 3.0"], ["jobs_3", "jobs", "G. Edward Johnson", "CC BY 4.0"], ["jobs_4", "jobs", "US Department of Labor", "CC BY 2.0"], ["jobs_5", "jobs", "US Department of Labor", "CC BY 2.0"], ["cb_1", "cb", "Images George Rex from London, England", "CC BY-SA 2.0"], ["cb_2", "cb", "Steve Daniels", "CC BY-SA 2.0"], ["cb_3", "cb", "Colin Smith", "CC BY-SA 2.0"], ["cb_4", "cb", "Steve Daniels", "CC BY-SA 2.0"], ["cb_5", "cb", "mattbuck", "CC BY-SA 4.0"], ["breaking_1", "breaking", "Loozrboy from Toronto, Canada", "CC BY-SA 2.0"], ["breaking_2", "breaking", "Nayu Kim from Toronto, Canada", "CC BY 2.0"], ["breaking_3", "breaking", "NASA Hubble", "CC BY 2.0"], ["breaking_4", "breaking", "Martin Falbisoner", "CC BY-SA 3.0"], ["breaking_5", "breaking", "Diliff", "CC BY 2.5"], ["markets_7", "markets", "Carlos Delgado", "CC BY-SA 3.0"], ["markets_8", "markets", "Carole Raddato from FRANKFURT, Germany", "CC BY-SA 2.0"], ["ecb_1", "ecb", "Dr. Thomas Liptak", "CC BY-SA 4.0"], ["ecb_2", "ecb", "Yves Mertens", "CC BY-SA 4.0"], ["ecb_3", "ecb", "Simsalabimbam", "CC BY-SA 3.0"], ["ecb_4", "ecb", "Epizentrum", "CC BY-SA 3.0"], ["ecb_5", "ecb", "Simsalabimbam", "CC BY-SA 3.0"]];
+
+// radar/core/backgrounds.mjs
+var BG_BASE = "https://albashafx.com/media/radar/bg/";
+var BG_CATS = {
+  trump: "\u062A\u0631\u0627\u0645\u0628",
+  whitehouse: "\u0627\u0644\u0628\u064A\u062A \u0627\u0644\u0623\u0628\u064A\u0636",
+  fed: "\u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A \u0627\u0644\u0641\u064A\u062F\u0631\u0627\u0644\u064A",
+  ecb: "\u0627\u0644\u0645\u0631\u0643\u0632\u064A \u0627\u0644\u0623\u0648\u0631\u0648\u0628\u064A",
+  cb: "\u0628\u0646\u0643 \u0625\u0646\u062C\u0644\u062A\u0631\u0627 \u0648\u0627\u0644\u0628\u0646\u0648\u0643 \u0627\u0644\u0645\u0631\u0643\u0632\u064A\u0629",
+  gold_up: "\u0627\u0644\u0630\u0647\u0628 (\u0635\u0639\u0648\u062F)",
+  gold_down: "\u0627\u0644\u0630\u0647\u0628 (\u0647\u0628\u0648\u0637)",
+  usd: "\u0627\u0644\u062F\u0648\u0644\u0627\u0631",
+  markets: "\u0627\u0644\u0623\u0633\u0648\u0627\u0642 \u0648\u0627\u0644\u0623\u0633\u0647\u0645",
+  oil: "\u0627\u0644\u0646\u0641\u0637",
+  crypto: "\u0627\u0644\u0639\u0645\u0644\u0627\u062A \u0627\u0644\u0631\u0642\u0645\u064A\u0629",
+  war: "\u0627\u0644\u062D\u0631\u0648\u0628 \u0648\u0627\u0644\u062A\u0648\u062A\u0631\u0627\u062A",
+  inflation: "\u0627\u0644\u062A\u0636\u062E\u0645 \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631",
+  jobs: "\u0627\u0644\u0648\u0638\u0627\u0626\u0641 \u0627\u0644\u0623\u0645\u0631\u064A\u0643\u064A\u0629",
+  breaking: "\u0639\u0627\u062C\u0644 \u0639\u0627\u0645"
+};
+var LIB = BG_LIB.map(([id, cat, artist, license]) => ({ id, cat, artist, license, file: id + ".jpg" }));
+var bgByCat = (cat) => LIB.filter((x) => x.cat === cat);
+var RULES = [
+  ["ecb", /\bECB\b|European Central Bank|Lagarde|المركزي الأوروبي|البنك المركزي الأوروبي|لاغارد/i],
+  ["fed", /\bFed\b|FOMC|Federal Reserve|Powell|الفيدرالي|الاحتياطي|باول/i],
+  ["cb", /Bank of England|\bBoE\b|Bank of Japan|\bBoJ\b|Bank of Canada|\bRBA\b|\bSNB\b|PBOC|central bank|بنك إنجلترا|بنك اليابان|بنك كندا|المركزي|البنوك المركزية/i],
+  ["oil", /\bOPEC\b|crude|\bWTI\b|Brent|oil|أوبك|النفط|الخام|برنت/i],
+  ["crypto", /bitcoin|\bBTC\b|crypto|ethereum|بيتكوين|البيتكوين|العملات الرقمية|كريبتو/i],
+  ["war", /\bwar\b|missile|strike[sd]?\b|attack|military|troops|Iran|Israel|Ukraine|Russia|Hormuz|Houthi|sanction|حرب|صاروخ|ضرب|هجوم|عسكري|إيران|إسرائيل|أوكرانيا|روسيا|هرمز|الحوثي|عقوبات|توتر/i],
+  ["inflation", /\bCPI\b|\bPCE\b|\bPPI\b|inflation|prices index|التضخم|أسعار المستهلكين|أسعار المنتجين/i],
+  ["jobs", /payroll|\bNFP\b|jobless|unemployment|jobs|labor|employment|الوظائف|البطالة|إعانة|سوق العمل|الرواتب/i],
+  ["usd", /dollar|\bDXY\b|Treasury|yields?\b|الدولار|السندات|العوائد|الخزانة/i],
+  ["markets", /stocks?|Nasdaq|S&P|Dow|equities|Wall Street|الأسهم|ناسداك|داو|وول ستريت|الأسواق/i]
+];
+var hash = (s) => {
+  let h = 2166136261;
+  for (const c of String(s)) {
+    h ^= c.codePointAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+};
+function bgCategory({ template, text = "", up = null } = {}) {
+  if (template === "trump") return "trump";
+  if (template === "gold_up") return "gold_up";
+  if (template === "gold_down") return "gold_down";
+  if (template === "challenge" || template === "results" || template === "analysts_vs") return up === false ? "gold_down" : "gold_up";
+  for (const [cat, re] of RULES) if (re.test(text)) return cat;
+  return { breaking: "breaking", fed: "fed", economy: "jobs", whales: "markets", daily_wrap: "markets", week_ahead: "usd" }[template] || "breaking";
+}
+function pickBackground({ template, text = "", up = null, key = "", avoid = [] } = {}) {
+  let cat = bgCategory({ template, text, up });
+  let pool = bgByCat(cat);
+  if (!pool.length) {
+    cat = "breaking";
+    pool = bgByCat(cat);
+  }
+  let fresh = pool.filter((x) => !avoid.includes(x.id));
+  if (!fresh.length && cat === "trump") fresh = bgByCat("whitehouse").filter((x) => !avoid.includes(x.id));
+  const list = fresh.length ? fresh : pool;
+  const b = list[hash(key || text || template) % list.length];
+  return { ...b, cat, url: BG_BASE + b.file, credit: creditLine(b) };
+}
+var creditLine = (b) => `Photo: ${b.artist} \xB7 ${b.license} \xB7 Wikimedia Commons`;
 
 // radar/core/sources.mjs
 var SOURCE_GROUPS = { us: "\u0627\u0644\u0645\u0635\u0627\u062F\u0631 \u0627\u0644\u0623\u0645\u0631\u064A\u0643\u064A\u0629", gold: "\u0627\u0644\u0630\u0647\u0628 \u0648\u0627\u0644\u0623\u0633\u0648\u0627\u0642", cb: "\u0627\u0644\u0628\u0646\u0648\u0643 \u0627\u0644\u0645\u0631\u0643\u0632\u064A\u0629 \u0648\u0627\u0644\u0645\u0624\u0633\u0633\u0627\u062A", world: "\u0623\u062E\u0628\u0627\u0631 \u0639\u0627\u0644\u0645\u064A\u0629", ru: "\u0627\u0644\u0645\u062D\u0644\u0644\u0648\u0646 \u0627\u0644\u0631\u0648\u0633", trump: "\u062A\u0635\u0631\u064A\u062D\u0627\u062A \u062A\u0631\u0627\u0645\u0628" };
@@ -1145,8 +1212,10 @@ var HEADERS = { legacy: { "User-Agent": "Mozilla/5.0 (GoldenAITrader news bot)",
 var headersFor = (s) => HEADERS[s.hdr || "legacy"] || HEADERS.legacy;
 
 // radar/core/index.mjs
-var RADAR_CORE_VERSION = "radar-core-2026-12-17.1";
+var RADAR_CORE_VERSION = "radar-core-2026-12-18.1";
 export {
+  BG_BASE,
+  BG_CATS,
   BRAND,
   DEFAULT_SCHEDULE,
   HEADERS,
@@ -1162,6 +1231,8 @@ export {
   agendaPlan,
   analystsPlan,
   baghdadTime,
+  bgByCat,
+  bgCategory,
   bgdDow,
   bgdKey,
   buildSchedule,
@@ -1173,6 +1244,7 @@ export {
   consensus,
   consensusPoll,
   consensusPost,
+  creditLine,
   decodeEntities,
   dedupe,
   detectLang,
@@ -1207,6 +1279,7 @@ export {
   parseTelegram,
   parseViews,
   parseVs,
+  pickBackground,
   processSource,
   quizPlan,
   rankAnalysts,

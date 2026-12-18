@@ -85,7 +85,7 @@ function eventsPlan(kind, title, evs, { ch, empty }) {
   const html = [`${RLM}<b>${title}</b>`, "", ...evs.slice(0, 10).map(e => `${RLM}${CUR[e.country] || "🌍"} <code>${baghdadTime(e.at)}</code> ${esc(e.title_ar || e.title)}${e.forecast ? ` · المتوقع <code>${esc(e.forecast)}</code>` : ""}${e.previous ? ` · السابق <code>${esc(e.previous)}</code>` : ""}`),
     "", `${RLM}🕐 الأوقات بتوقيت بغداد`, "", foot(ch)].join("\n");
   return { kind, template: "week_ahead", level: "medium", html, campaign: "radar-news",
-    data: { title, time: "الأوقات بتوقيت بغداد", range: "", events: evs.slice(0, 8).map(e => ({ name: e.title_ar || e.title, when: baghdadTime(e.at), high: e.impact === "High" })), source: "التقويم الاقتصادي" } };
+    data: { kicker: { agenda: "أجندة اليوم", next_day: "استعدادات الغد", upcoming: "الساعات الجاية" }[kind] || "الأجندة", title, time: "الأوقات بتوقيت بغداد", range: "", events: evs.slice(0, 8).map(e => ({ name: e.title_ar || e.title, when: baghdadTime(e.at), high: e.impact === "High" })), source: "التقويم الاقتصادي" } };
 }
 export const agendaPlan = (events, nowIso, o = {}) => { const d0 = bgdKey(nowIso); return eventsPlan("agenda", "📅 أجندة الأسواق اليوم", eventsBetween(events, nowIso, new Date(Date.parse(d0 + "T21:00:00Z")).toISOString()), { ...o, empty: "ماكو أحداث مهمة باقي اليوم" }); };
 export const nextDayPlan = (events, nowIso, o = {}) => { const d0 = bgdKey(nowIso), a = new Date(Date.parse(d0 + "T21:00:00Z")), b = new Date(+a + 864e5); return eventsPlan("next_day", "🌙 استعدادات اليوم التالي", eventsBetween(events, a.toISOString(), b.toISOString()), { ...o, empty: "ماكو أحداث مهمة باجر" }); };
@@ -117,7 +117,7 @@ export function marketsPlan(kind, title, prices, extra = {}, { ch, nowIso } = {}
     ...(extra.y10 ? [`${RLM}📜 عائد سندات 10 سنوات: <code>${f2(extra.y10)}%</code>${extra.y2 ? ` · سنتين <code>${f2(extra.y2)}%</code>` : ""}`] : []),
     "", `${RLM}<i>التغيّر مقارنة بنفس الوقت أمس.</i>`, "", foot(ch)].join("\n");
   return { kind, template: "daily_wrap", level: "medium", html, campaign: "radar-wrap",
-    data: { title: title.replace(/^\S+\s/, ""), time: nowIso ? baghdadTime(nowIso, { withDate: true }) + " بتوقيت بغداد" : "", date: "", items: L.map(x => ({ t: x.name, v: `${sign(x.pct)}%`, col: x.pct >= 0 ? "#22C687" : "#F0606F" })), source: "أسعار المنصة · مصادر رسمية" } };
+    data: { kicker: { london_open: "افتتاح لندن", ny_open: "افتتاح نيويورك" }[kind] || "الأسواق", title: title.replace(/^\S+\s/, ""), time: nowIso ? baghdadTime(nowIso, { withDate: true }) + " بتوقيت بغداد" : "", date: "", items: L.map(x => ({ t: x.name, v: `${sign(x.pct)}%`, col: x.pct >= 0 ? "#22C687" : "#F0606F" })), source: "أسعار المنصة · مصادر رسمية" } };
 }
 
 /* ===== الحصيلة اليومية والأسبوعية ===== */
@@ -132,7 +132,7 @@ export function wrapPlan(kind, items, prices, { ch, nowIso, days = 1 } = {}) {
   const html = [`${RLM}<b>${title}</b>`, "", ...pick.map(x => `${RLM}${x.level === "critical" ? "🔴" : x.level === "high" ? "🟠" : "🟡"} ${esc(x.title_ar)}`),
     ...(g ? ["", `${RLM}🥇 الذهب: <code>${f2(g.last)}</code> (${sign((g.last - g.ref) / g.ref * 100)}% ${days > 1 ? "خلال الأسبوع" : "خلال اليوم"})`] : []), "", foot(ch)].join("\n");
   return { kind, template: "daily_wrap", level: "medium", html, campaign: "radar-wrap",
-    data: { title: title.replace(/^\S+\s/, ""), time: baghdadTime(nowIso, { withDate: true }) + " بتوقيت بغداد", items: pick.slice(0, 5).map(x => ({ t: x.title_ar, v: "", col: x.level === "critical" ? "#F0606F" : x.level === "high" ? "#F0A040" : "#E9BF4F" })), source: "مصادر الرادار" } };
+    data: { kicker: days > 1 ? "حصيلة الأسبوع" : "حصيلة اليوم", title: title.replace(/^\S+\s/, ""), time: baghdadTime(nowIso, { withDate: true }) + " بتوقيت بغداد", items: pick.slice(0, 5).map(x => ({ t: x.title_ar, v: "", col: x.level === "critical" ? "#F0606F" : x.level === "high" ? "#F0A040" : "#E9BF4F" })), source: "مصادر الرادار" } };
 }
 
 /* ===== التفاعل: سؤال اليوم (اختبار بالإجابة)، تحدي الذهب، نتائجه ===== */
@@ -158,7 +158,7 @@ export function quizPlan(dateKey, { ch } = {}) {
   const html = [`${RLM}<b>❓ سؤال اليوم</b>`, "", `${RLM}${esc(q)}`, "", `${RLM}جاوب بالاختبار تحت 👇 والإجابة تطلع أول ما تختار.`, "", foot(ch)].join("\n");
   return { kind: "quiz", template: "challenge", level: "general", html, campaign: "radar-quiz",
     poll: { kind: "quiz", question: q.slice(0, 300), options, correct_option: correct, explanation: ex.slice(0, 200), close_h: 24 },
-    data: { title: "سؤال اليوم", time: "اختبر معلوماتك", question: q, options, source: "مسابقة تعليمية" } };
+    data: { kicker: "سؤال اليوم", title: "سؤال اليوم", time: "اختبر معلوماتك", question: q, options, source: "مسابقة تعليمية" } };
 }
 /** تحدي اتجاه الذهب: 3 خيارات حول السعر الحالي (مقرّبة لـ 25$)، يسكّر الساعة 23:00 بغداد */
 export function challengePlan(goldLast, nowIso, { ch, step = 25 } = {}) {
@@ -179,7 +179,7 @@ export function challengeResultPlan(poll, closePrice, { ch } = {}) {
   const html = [`${RLM}<b>🏁 نتيجة تحدي الذهب</b>`, "", `${RLM}السعر الساعة 23:00: <code>${f2(closePrice)}</code>`, `${RLM}الجواب الصحيح: <b>${esc(poll.options[correct])}</b>`, "",
     ...poll.options.map((o, i) => `${RLM}${i === correct ? "✅" : "▫️"} ${esc(o)}: <b>${pct(i)}%</b>`), "", `${RLM}👥 عدد المشاركين: <b>${tot}</b>`, "", `${RLM}تحدي جديد باجر الساعة 19:00 🔁`, "", foot(ch)].join("\n");
   return { kind: "challenge_result", template: "results", level: "general", html, campaign: "radar-challenge", correct, total: tot,
-    data: { title: "نتيجة تحدي الذهب", time: "", period: `السعر ${f2(closePrice)} · المشاركين ${tot}`, n: tot, wins: tot ? Math.round(pct(correct) * tot / 100) : 0, losses: tot - (tot ? Math.round(pct(correct) * tot / 100) : 0), net: 0, rows: poll.options.map((o, i) => ({ sym: o, side: "", label: i === correct ? "الصحيح" : "", r: null })) } };
+    data: { kicker: "نتيجة التحدي", title: "نتيجة تحدي الذهب", time: "", period: `السعر ${f2(closePrice)} · المشاركين ${tot}`, n: tot, wins: tot ? Math.round(pct(correct) * tot / 100) : 0, losses: tot - (tot ? Math.round(pct(correct) * tot / 100) : 0), net: null, labels: ["المشاركين", "توقعوا صح", "توقعوا غلط"], rows: poll.options.map((o, i) => ({ sym: o, side: "", label: i === correct ? "الصحيح" : "", r: null })) } };
 }
 /** توافق المحللين: ما ننشر تحت 3 محللين */
 export function analystsPlan(c, { ch } = {}) {

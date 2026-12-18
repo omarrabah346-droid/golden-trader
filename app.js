@@ -938,7 +938,7 @@ function demoBackend(){return(__VXD?__VXD.demoBackend:__vxNoDemo).apply(this,arg
 
 /* V9 backend adapters: رادار السوق + دفتر التداول + إضافات المخاطر */
 function mkV9Supa(sb,chk,meId){const R=(f,a)=>sb.rpc(f,a).then(chk);return{demo:false,
-  radar:tf=>R("radar_get",{tf}),rules:j=>R("admin_regime_rules",{j}),rstats:d=>R("radar_signal_stats",{days:d}),
+  radar:tf=>R("radar_get",{tf}),rfeed:(t,l)=>R("radar_feed",{p_tab:t,p_limit:l}),ranalysts:(d,m)=>R("radar_analysts",{p_days:d,p_min:m}),radmin:p=>R("admin_radar",{p}),rgrowth:d=>R("radar_growth",{p_days:d}),rules:j=>R("admin_regime_rules",{j}),rstats:d=>R("radar_signal_stats",{days:d}),
   jList:async()=>chk(await sb.from("journal_trades").select("*").order("opened_at",{ascending:false}).limit(5000)),
   jAdd:async r=>chk(await sb.from("journal_trades").insert(r)),jAddMany:async rows=>chk(await sb.from("journal_trades").insert(rows)),
   jUpd:async(id,r)=>chk(await sb.from("journal_trades").update(r).eq("id",id)),jDel:async id=>chk(await sb.from("journal_trades").delete().eq("id",id)),
@@ -4209,6 +4209,8 @@ const PP={
     catch(e){$("v5PartBody").innerHTML=`<div class="q-c">⚠️ ${esc(V5.err(e))}</div>`}}
 };
 // ربط البوابة بالراوتر
+/* رادار السوق (vx-radar.js): جسر محدود لنفس الكائنات اللي يستخدمها القسم */
+window.VXR_BRIDGE={V9,econ:(a,b)=>DB.econ(a,b),cot:()=>DB.v10.cot(),esc,isAdminUser};
 (function(){const base=V5.view.bind(V5);V5.view=function(v,a){const pp=v==="partners"||v==="partadm";document.body.classList.toggle("pp-mode",pp);const bh=$("v6BrokerView");if(bh)bh.hidden=v!=="brokerhelp";if(v==="brokerhelp")VBH.open();
   if(pp){["v5NewsView","v5NewsAdmView"].forEach(id=>{const el=$(id);if(el)el.hidden=true});$("v5PartView").hidden=false;clearInterval(V5._t);PP.admTab=v==="partadm"?a:"";PP.open(v==="partadm"?"admin":(a==="dashboard"?"dashboard":a||""));return}
   if($("v5PartView"))$("v5PartView").hidden=true;base(v,a)}})();

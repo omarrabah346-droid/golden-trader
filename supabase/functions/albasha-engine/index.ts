@@ -4,7 +4,7 @@
 // إصلاح 2026-12-15: شموع مكتملة فقط · التوصية تنكتب مرة وحدة وما تتعدّل · متابعة مستمرة بدون حد يومي · منع التكرار والبيانات القديمة · المفتوحة ما تنحسب ربح.
 import * as C from "./vx-signal-core.mjs";
 import * as TGM from "./tg-messages.mjs";
-const ENGINE_VER = "engine-2026-12-17.2+" + C.CORE_VERSION;   // منطق توليد التوصيات (analyze/planFor) نفسه بدون تغيير منذ نسخة الإنتاج الحالية
+const ENGINE_VER = "engine-2026-12-17.3+" + C.CORE_VERSION;   // منطق توليد التوصيات (analyze/planFor) نفسه بدون تغيير منذ نسخة الإنتاج الحالية
 const TZ_DEFAULT = "Asia/Baghdad";
 let TZ = TZ_DEFAULT;
 let S = { sym: null, tf: "H1", key: "" };
@@ -401,7 +401,7 @@ function sigText(r){
   p.tps.forEach((t,k)=>L.push(`${RLM}🎯 الهدف ${k+1}:  <b>${f(t.p)}</b>   (+${pp(t.p-p.entry)} نقطة · 1:${t.r.toFixed(1)})`));
   const rs=reasonsOf(r.A,r.d,4);
   if(rs.length)L.push("",`<blockquote expandable>${RLM}💡 <b>أسباب الدخول</b>\n${rs.map(t=>RLM+"◆ "+esc(t)).join("\n")}</blockquote>`);
-  L.push("",`${RLM}⚠️ <i>التزم بإدارة رأس المال · تحليل آلي وليس نصيحة استثمارية</i>`,FOOT);
+  L.push("",`${RLM}⚠️ <i>التزم بإدارة رأس المال</i>`,FOOT);   // طلب المالك 2026-12-17: بدون «تحليل آلي»
   return L.join("\n");
 }
 function updText(g,info){
@@ -427,7 +427,7 @@ function sumText(){
   list.slice().reverse().forEach(g=>{const i=stInfo(g);if(i.k==="expired")return;
     rows.push(`${RLM}${i.k==="win"?"✅":i.k==="loss"?"❌":"⏳"} ${hm(g.time)} · <b>${g.sym.s}</b> ${g.d>0?"شراء":"بيع"} · ${esc(i.l)}${i.pips!=null?` (<b>${i.pips>0?"+":""}${i.pips}</b>)`:""}`)});
   if(rows.length)L.push("",`<blockquote expandable>${RLM}📋 <b>تفاصيل الصفقات</b>\n${rows.join("\n")}</blockquote>`);
-  L.push("",`${RLM}⚠️ <i>تحليل آلي، وليس نصيحة استثمارية</i>`,FOOT);
+  L.push("",FOOT);
   return L.join("\n");
 }
  
@@ -600,7 +600,7 @@ function sumText2(list) {
       cl.length ? `${RLM}💰 الصافي: <b>${m.total > 0 ? "+" : ""}${m.total}R</b> (${pips > 0 ? "+" : ""}${pips} نقطة بعد السبريد)` : `${RLM}💰 لا توجد صفقات مسكّرة اليوم`);
   }
   if (!list.length) L.push("", `${RLM}ما انرسلت توصيات اليوم.`);
-  L.push("", `${RLM}ℹ️ <i>النتيجة بقاعدة ثابتة: ثلث عند كل هدف والوقف للدخول بعد الهدف 1. المفتوحة ما تنحسب.</i>`, `${RLM}⚠️ <i>تحليل آلي، وليس نصيحة استثمارية</i>`, FOOT);
+  L.push("", `${RLM}ℹ️ <i>النتيجة بقاعدة ثابتة: ثلث عند كل هدف والوقف للدخول بعد الهدف 1. المفتوحة ما تنحسب.</i>`, FOOT);
   return L.join("\n");
 }
 

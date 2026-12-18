@@ -34,8 +34,8 @@ const ins = (db, kind, body, status = "approved", tpl = null) => q(db, `insert i
 
 await t("الملفات الأربعة بالترتيب (01→02→03→04) تنطبق، و04 تنطبق مرتين بدون خطأ", async () => { const db = await fresh(); await db.exec(M4); });
 await t("حارس الوجهة بالقاعدة: قناة الرادار ما تنحفظ إذا هي قناة توصيات (بأي صيغة)، والعادية تنحفظ", async () => {
-  const db = await fresh(); await db.exec(`insert into public.config values ('tg_chat','@Vexora_Signals',false) on conflict (key) do update set value = excluded.value`);
-  for (const c of ["-100vip", "@vexora_signals", "https://t.me/Vexora_Signals"]) await assert.rejects(db.query(`select public.admin_radar(jsonb_build_object('a','cfg','cfg',jsonb_build_object('radar_chat',$1::text)))`, [c]), /RADAR_DEST/, c);
+  const db = await fresh(); await db.exec(`insert into public.config values ('tg_chat','-1004360763118,@Vexora_Signals',false) on conflict (key) do update set value = excluded.value`);
+  for (const c of ["-100vip", "@vexora_signals", "https://t.me/Vexora_Signals", "-1004360763118"]) await assert.rejects(db.query(`select public.admin_radar(jsonb_build_object('a','cfg','cfg',jsonb_build_object('radar_chat',$1::text)))`, [c]), /RADAR_DEST/, c);
   await assert.rejects(db.query(`update public.config set value = '-100vip' where key = 'radar_chat'`), /RADAR_DEST/, "حتى التعديل المباشر");
   await db.query(`select public.admin_radar('{"a":"cfg","cfg":{"radar_chat":"@vexoranews123"}}')`);
   assert.equal((await q(db, `select public.radar_dest_ok('@vexoranews123') ok`))[0].ok, true);

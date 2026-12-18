@@ -244,8 +244,8 @@ await t("حارس الفصل: منشور موافق عليه فيه رسالة �
 });
 await t("حارس الوجهة: إذا قناة الرادار انضبطت بالغلط على قناة توصيات → ولا رسالة تطلع", async () => {
   reset(); tg = []; T.radar_posts.push({ id: 9201, kind: "news", template: null, data: { level: "medium" }, body_html: "خبر اقتصادي عادي عن الدولار", status: "approved", attempts: 0, created_at: new Date(NOW).toISOString() });
-  for (const chat of ["@vexora_vip", "https://t.me/Vexora_VIP", "-1001111", "@signals_x"]) {
-    const out = { errors: [] }; const n = await E.sendApproved({ ...baseCfg, radar_publish: "1", radar_chat: chat, tg_chat: "@signals_x", radar_min_gap_min: "0" }, Date.now(), out);
+  for (const chat of ["@vexora_vip", "https://t.me/Vexora_VIP", "-1001111", "@signals_x", "-1004360763118"]) {
+    const out = { errors: [] }; const n = await E.sendApproved({ ...baseCfg, radar_publish: "1", radar_chat: chat, tg_chat: "-1004360763118,@signals_x", radar_min_gap_min: "0" }, Date.now(), out);
     assert.equal(n, 0, chat); assert.match(out.errors.join(" "), /حارس الوجهة/);
   }
   assert.equal(tg.length, 0); assert.equal(T.radar_posts.find(p => p.id === 9201).status, "approved", "يبقى بالطابور");

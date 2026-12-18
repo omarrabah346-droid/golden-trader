@@ -136,7 +136,7 @@ const inQuiet = (q, nowIso) => { const m = /^(\d\d):(\d\d)-(\d\d):(\d\d)$/.exec(
 async function signalChats(cfg) {
   const xs = await db("rpc/tg_signal_chats", { method: "POST", body: "{}" });
   if (!Array.isArray(xs)) throw new Error("تعذر قراءة قنوات التوصيات للتحقق");
-  return [...xs, cfg.tg_chat, cfg.vip_chat, cfg.tg_vip_chat, cfg.copier_chat].filter(Boolean).map(String);
+  return [...xs, ...[cfg.tg_chat, cfg.vip_chat, cfg.tg_vip_chat, cfg.copier_chat].filter(Boolean).flatMap(v => String(v).split(","))].map(x => String(x).trim()).filter(Boolean);
 }
 export async function destinationOk(cfg) {
   try { return R.destinationGuard(cfg.radar_chat, await signalChats(cfg)); } catch (e) { return { ok: false, why: String(e.message || e) }; }

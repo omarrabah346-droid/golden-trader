@@ -21,8 +21,8 @@ declare sig text[];
 begin
   if public.radar_norm_chat(c) = '' then return true; end if;   -- فارغ = ما ينشر أصلاً
   begin sig := public.tg_signal_chats(); exception when others then return false; end;   -- ما قدرنا نتحقق = نرفض
-  sig := coalesce(sig, '{}') || array[public.cfg('tg_chat'), public.cfg('vip_chat'), public.cfg('tg_vip_chat'), public.cfg('copier_chat')];
-  return not exists (select 1 from unnest(sig) s where public.radar_norm_chat(s) <> '' and public.radar_norm_chat(s) = public.radar_norm_chat(c));
+  sig := coalesce(sig, '{}') || string_to_array(public.cfg('tg_chat') || ',' || public.cfg('vip_chat') || ',' || public.cfg('tg_vip_chat') || ',' || public.cfg('copier_chat'), ',');
+  return not exists (select 1 from unnest(sig) s where public.radar_norm_chat(trim(s)) <> '' and public.radar_norm_chat(trim(s)) = public.radar_norm_chat(c));
 end $$;
 revoke all on function public.radar_dest_ok(text) from public, anon, authenticated;
 

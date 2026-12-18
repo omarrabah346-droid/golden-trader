@@ -98,7 +98,7 @@ async function resvg() {
 /* خلفية فوتوغرافية مرخّصة حسب موضوع الخبر (مكتبة media/radar/bg بالموقع) — تتحمّل مرة وتنحفظ بالذاكرة */
 const BG_MEM = new Map(), LAST_BG = { id: null };
 async function bgData(template, data) {
-  const b = pickBackground({ template, text: [data.bgText, data.head, data.title, data.summary, data.bank, data.quote].filter(Boolean).join(" "), up: data.up ?? null, key: data.bgKey || data.title || data.head || template, avoid: data.bgAvoid || [] });
+  const b = pickBackground({ template, text: data.bgText || [data.head, data.title, data.summary, data.bank, data.quote].filter(Boolean).join(" "), up: data.up ?? null, key: data.bgKey || data.title || data.head || template, avoid: data.bgAvoid || [] });
   const base = (typeof Deno !== "undefined" && Deno.env.get("RADAR_BG_BASE")) || BG_BASE;
   if (!BG_MEM.has(b.file)) {
     const r = await fetch(base + b.file); if (!r.ok) throw new Error("خلفية " + b.file + ": " + r.status);

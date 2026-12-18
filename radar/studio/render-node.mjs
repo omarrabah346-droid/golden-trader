@@ -16,7 +16,7 @@ export function bbox(svg) { const b = new Resvg(svg, opts).getBBox(); return b ?
 const BG_DIR = path.join(here, "../../media/radar/bg"), bgCache = new Map();
 /** يختار خلفية حسب الموضوع ويحمّلها من مكتبة media/radar/bg كـ data URI */
 export function bgFor(id, data, key) {
-  const b = pickBackground({ template: id, text: [data.bgText, data.title, data.head, data.summary, data.bank, data.quote].filter(Boolean).join(" "), up: data.up ?? null, key: key || id });
+  const b = pickBackground({ template: id, text: data.bgText || [data.title, data.head, data.summary, data.bank, data.quote].filter(Boolean).join(" "), up: data.up ?? null, key: key || id, avoid: data.bgAvoid || [] });
   if (!bgCache.has(b.file)) bgCache.set(b.file, "data:image/jpeg;base64," + fs.readFileSync(path.join(BG_DIR, b.file)).toString("base64"));
   return { href: bgCache.get(b.file), credit: b.credit, id: b.id, cat: b.cat };
 }

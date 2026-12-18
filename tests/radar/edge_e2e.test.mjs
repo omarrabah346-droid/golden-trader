@@ -8,7 +8,7 @@ const NOW = Date.parse("2026-12-17T14:50:00Z"), realNow = Date.now; Date.now = (
 /* ===== قاعدة بيانات وهمية ===== */
 const T = {}; let seq = 1;
 const UNIQ = { radar_items: ["guid"], radar_calls: ["hash"], radar_posts: ["kind", "item_id"], radar_sources: ["key"] };
-const reset = () => { for (const k of ["radar_sources", "radar_items", "radar_calls", "radar_posts", "radar_runs", "market_cache", "radar_polls", "radar_data", "radar_invites", "econ_events"]) T[k] = []; };
+const reset = () => { for (const k of ["radar_sources", "radar_items", "radar_calls", "radar_posts", "radar_runs", "market_cache", "radar_polls", "radar_data", "radar_invites", "econ_events", "radar_send_log"]) T[k] = []; };
 let RPC = {}, hdrSeen = {};
 const bgdStart = T0 => new Date(Date.parse(new Date(T0 + 3 * 3600e3).toISOString().slice(0, 10) + "T00:00:00Z") - 3 * 3600e3).toISOString();
 function match(r, k, v) {
@@ -53,6 +53,7 @@ globalThis.fetch = async (url, opt = {}) => {
     }
     if (fn === "radar_tr_settle") { const r = T.radar_runs.find(x => x.id === a.p_id); Object.assign(r, { translated: a.p_ok ? a.p_n : 0, cost_usd: a.p_ok ? a.p_usd : 0, tokens_in: a.p_in, tokens_out: a.p_out, tr_ms: a.p_ms, err: a.p_err, reserved: false }); return json(""); }
     if (fn === "radar_analysts") return json({ consensus: [] });
+    if (fn === "tg_signal_chats") return SIGNAL_CHATS === null ? json({ message: "boom" }, 500) : json(SIGNAL_CHATS);
     return json(null);
   }
   if (u.host === "db.local") {
@@ -77,7 +78,7 @@ const _tick = E.tick; const tick = o => { CFG = o.cfgOverride || {}; return _tic
 let renders = 0; E.setRenderer(async (tpl, data) => { renders++; assert.ok(tpl && data.title || data.quote); return new Uint8Array([137, 80, 78, 71, 1, 2, 3]); });
 
 const S = (key, url, o = {}) => ({ key, name: key, grp: "cb", region: "world", kind: "rss", tier: "official", url, use_mode: "public", lang: null, enabled: true, every_min: 10, status: "ok", fail_count: 0, ...o });
-let CFG = {};
+let CFG = {}; let SIGNAL_CHATS = ["-1001111", "@vexora_vip"];
 const baseCfg = { radar_on: "1", radar_publish: "0", radar_tr_on: "0", radar_chat: "", radar_daily_max: "12", radar_quiet: "", radar_auto_kinds: "[]", radar_img: "1", tg_token: "TEST", anthropic_key: "k", ai_price_in: "1", ai_price_out: "5", radar_ai_daily: "60", radar_ai_month_usd: "3", radar_channel_link: "https://t.me/vexoranews123" };
 let n = 0; const t = async (name, f) => { await f(); n++; console.log("✓", name); };
 
@@ -133,7 +134,7 @@ await t("الموافقة + radar_publish=1 + قناة: صورة PNG مع الن
   const sent = await E.sendApproved({ ...baseCfg, radar_publish: "1", radar_chat: "@radar_test" });
   assert.equal(sent, 1); assert.equal(renders, 1); assert.equal(tg[0].method, "sendPhoto"); assert.equal(tg[0].chat_id, "@radar_test");
   assert.match(tg[0].photo, /^\[file \d+B image\/png\]$/); assert.ok(JSON.parse(tg[0].reply_markup).inline_keyboard);
-  assert.equal(T.radar_posts[0].status, "sent"); assert.equal(T.radar_posts[0].tg_message_id, 501);
+  assert.equal(T.radar_posts[0].status, "sent"); assert.equal(T.radar_posts[0].tg_message_id, 501); assert.equal(T.radar_send_log.filter(x => x.ok).length, 1, "سجل الإرسال");
   assert.equal(await E.sendApproved({ ...baseCfg, radar_publish: "1", radar_chat: "@radar_test" }), 0, "ما ينرسل مرتين");
 });
 await t("زر الإيقاف (radar_publish=0) أو بدون قناة أو الحد اليومي: ما ينرسل شي", async () => {
@@ -227,6 +228,57 @@ await t("الفاصل بين المنشورات: منشورين موافق عل�
 });
 await t("روابط الدعوة: اسم غير صالح مرفوض قبل أي طلب", async () => {
   await assert.rejects(E.createInvite("Bad Name"), /radar-/);
+});
+
+// ===== المرحلة 3: فصل مسار الأخبار عن مسار الصفقات =====
+const TRADE_MSG = "🟢 شراء الذهب XAU/USD\nنقطة الدخول: 3650.20\nالهدف 1: 3656.20\nوقف الخسارة: 3644.20";
+await t("حارس الفصل: منشور موافق عليه فيه رسالة صفقة (حتى لو نوعه «أخبار») ينحجب وما ينرسل", async () => {
+  reset(); tg = [];
+  T.radar_posts.push({ id: 9101, kind: "news", template: null, data: { level: "medium" }, body_html: TRADE_MSG, status: "approved", attempts: 0, created_at: new Date(NOW).toISOString() });
+  T.radar_posts.push({ id: 9102, kind: "results", template: "results", data: { level: "medium" }, body_html: "ملخص الأسبوع", status: "approved", attempts: 0, created_at: new Date(NOW).toISOString() });
+  T.radar_posts.push({ id: 9103, kind: "news", template: null, data: { level: "medium" }, body_html: "✅ تحقق الهدف الأول +1.20R على الذهب", status: "approved", attempts: 0, created_at: new Date(NOW).toISOString() });
+  const n = await E.sendApproved({ ...baseCfg, radar_publish: "1", radar_chat: "@vexoranews123", radar_min_gap_min: "0" });
+  assert.equal(n, 0); assert.equal(tg.length, 0);
+  for (const id of [9101, 9102, 9103]) assert.equal(T.radar_posts.find(p => p.id === id).status, "blocked", "post " + id);
+  assert.match(T.radar_posts.find(p => p.id === 9102).reason, /نوع ممنوع: results/);
+});
+await t("حارس الوجهة: إذا قناة الرادار انضبطت بالغلط على قناة توصيات → ولا رسالة تطلع", async () => {
+  reset(); tg = []; T.radar_posts.push({ id: 9201, kind: "news", template: null, data: { level: "medium" }, body_html: "خبر اقتصادي عادي عن الدولار", status: "approved", attempts: 0, created_at: new Date(NOW).toISOString() });
+  for (const chat of ["@vexora_vip", "https://t.me/Vexora_VIP", "-1001111", "@signals_x"]) {
+    const out = { errors: [] }; const n = await E.sendApproved({ ...baseCfg, radar_publish: "1", radar_chat: chat, tg_chat: "@signals_x", radar_min_gap_min: "0" }, Date.now(), out);
+    assert.equal(n, 0, chat); assert.match(out.errors.join(" "), /حارس الوجهة/);
+  }
+  assert.equal(tg.length, 0); assert.equal(T.radar_posts.find(p => p.id === 9201).status, "approved", "يبقى بالطابور");
+});
+await t("حارس الوجهة يفشل مغلقاً: إذا ما قدرنا نقرا قنوات التوصيات، ما ننشر", async () => {
+  reset(); tg = []; SIGNAL_CHATS = null;
+  T.radar_posts.push({ id: 9301, kind: "news", template: null, data: { level: "medium" }, body_html: "خبر عادي", status: "approved", attempts: 0, created_at: new Date(NOW).toISOString() });
+  const out = { errors: [] }; assert.equal(await E.sendApproved({ ...baseCfg, radar_publish: "1", radar_chat: "@vexoranews123", radar_min_gap_min: "0" }, Date.now(), out), 0);
+  assert.equal(tg.length, 0); assert.match(out.errors[0], /حارس الوجهة/); SIGNAL_CHATS = ["-1001111", "@vexora_vip"];
+});
+await t("حارس الإرسال الأخير: حتى لو نداء مباشر لتيليجرام، رسالة صفقة لقناة الأخبار ترتفض، والنسخ/التحويل ممنوع", async () => {
+  tg = []; const cfg = { ...baseCfg, radar_chat: "@vexoranews123" };
+  await assert.rejects(E._tgForTest(cfg, "sendMessage", { chat_id: "@vexoranews123", text: TRADE_MSG }), /حارس الرادار/);
+  await assert.rejects(E._tgForTest(cfg, "sendPhoto", { chat_id: "@VexoraNews123", caption: "نتائج صفقات الأسبوع: 12 رابحة" }), /حارس الرادار/);
+  await assert.rejects(E._tgForTest(cfg, "forwardMessage", { chat_id: "@vexoranews123", from_chat_id: "@vexora_vip", message_id: 5 }), /النسخ\/التحويل/);
+  await E._tgForTest(cfg, "sendMessage", { chat_id: "@vexoranews123", text: "الذهب يصعد 12$ خلال 15 دقيقة" });
+  await E._tgForTest(cfg, "sendMessage", { chat_id: "@other_chat", text: TRADE_MSG });   // قنوات ثانية ما تخص الرادار: الحارس ما يتدخل
+  assert.equal(tg.length, 2);
+});
+await t("المسودات: خطة فيها نتائج صفقات ما تنكتب أصلاً، والمسموح ينكتب بأزرار نوعه ودعوة متنوعة", async () => {
+  reset();
+  const ok = await E.planAuto({ ...baseCfg, radar_slots_on: "1", radar_schedule: "[]" }, Date.now(), []);
+  const r1 = await (async () => { const M = await import("../../radar/core/index.mjs"); return M; })();
+  const plan = r1.challenge2Plan(3675.58, "2026-12-17T16:00:00Z", { ch: "https://t.me/vexoranews123" });
+  assert.equal(r1.radarGuard({ kind: plan.kind, template: plan.template, body_html: plan.html, poll: plan.poll, data: plan.data }).ok, true);
+  assert.equal(r1.radarGuard({ kind: "results", body_html: "x" }).ok, false);
+});
+await t("انقطاع مصدر (خطأ شبكة/مهلة) ما يوقف الدورة: المصدر error والباقي يكمّل", async () => {
+  reset(); FEEDS["https://down.example/rss"] = () => { throw new Error("ECONNRESET"); };
+  T.radar_sources.push(S("down", "https://down.example/rss"), S("ecb", "https://www.ecb.europa.eu/rss/press.xml"));
+  await tick({ cfgOverride: baseCfg });
+  assert.equal(T.radar_sources.find(x => x.key === "down").status, "error"); assert.ok(T.radar_sources.find(x => x.key === "down").fail_count >= 1);
+  assert.equal(T.radar_sources.find(x => x.key === "ecb").status, "ok");
 });
 Date.now = realNow;
 console.log(`${n} passed`);

@@ -57,7 +57,7 @@ export function fingerprint(text) {
   let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
   return (h >>> 0).toString(16).padStart(8, "0");
 }
-const INST = new Set(["FED", "ECB", "boe", "boj", "boc", "PBOC", "OPEC"]), ACT = new Set(["HIKE", "CUT", "HOLD"]);   // قرارات البنوك بس (منشورات ترامب عن الرسوم تتكرر يومياً بمواضيع مختلفة)
+const INST = new Set(["FED", "ECB", "BOE", "BOJ", "BOC", "boe", "boj", "boc", "PBOC", "OPEC"]), ACT = new Set(["HIKE", "CUT", "HOLD"]);   // قرارات البنوك بس (منشورات ترامب عن الرسوم تتكرر يومياً بمواضيع مختلفة)
 /** مفتاح الحدث: مؤسسة + فعل (+ الأرقام). نفس المفتاح خلال 12 ساعة = نفس الحدث حتى لو الصياغة مختلفة كلياً */
 export function eventKey(text) {
   const tk = new Set(tokens(text)); const inst = [...tk].filter(x => INST.has(x)).sort(), act = [...tk].filter(x => ACT.has(x)).sort();

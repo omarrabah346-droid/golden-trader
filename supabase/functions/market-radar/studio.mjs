@@ -73,19 +73,22 @@ function radarLogo(cx, cy, r) {
 const plane = (x, y, s, fill) => `<g transform="translate(${x},${y}) scale(${s / 24})"><path d="M22 2.5 1.8 10.3c-1 .4-1 1.8.1 2.1l5 1.6 1.9 6c.3.9 1.4 1.2 2.1.5l2.8-2.6 5 3.7c.8.6 2 .1 2.2-.9L24 3.9c.3-1.1-.9-1.9-2-1.4ZM8.6 13.6l9.6-6.1-7.6 7.4-.3 3.5-1.7-4.8Z" fill="${fill}"/></g>`;
 
 const CAT = {
+  now: ["الآن", C.red, "#fff", null], why_up: ["الذهب", C.green, "#fff", "#1FBF6A"], why_down: ["الذهب", C.red, "#fff", "#E0303B"], trump_said: ["تصريحات", "gold", "#111", "#B98B22"],
+  gold_today: ["الذهب اليوم", "gold", "#111", null], pre_event: ["قبل الخبر", "gold", "#111", null], reaction: ["رد الفعل", C.red, "#fff", null], world_map: ["الأسواق العالمية", "gold", "#111", null],
+  week_top: ["الأسبوع", "gold", "#111", null], fact_check: ["حقيقة أم شائعة؟", "gold", "#111", null], vs_actual: ["البيانات", "gold", "#111", null], gold_15m: ["آخر 15 دقيقة", C.green, "#fff", null],
   breaking: ["عاجل", C.red, "#fff", "#D9232E"], trump: ["تصريحات", "gold", "#111", "#B98B22"], gold_up: ["الذهب", C.green, "#fff", "#1FBF6A"], gold_down: ["الذهب", C.red, "#fff", "#E0303B"],
   fed: ["البنوك المركزية", "gold", "#111", null], economy: ["بيانات اقتصادية", "gold", "#111", null], whales: ["الأموال الكبيرة", "gold", "#111", null], analysts_vs: ["مواجهة المحللين", "gold", "#111", null],
-  results: ["نتائج الصفقات", "gold", "#111", null], challenge: ["تحدي اليوم", "gold", "#111", null], daily_wrap: ["حصيلة اليوم", "gold", "#111", null], week_ahead: ["الأسبوع القادم", "gold", "#111", null],
+  markets_perf: ["أداء الأسواق", "gold", "#111", null], challenge: ["تحدي اليوم", "gold", "#111", null], daily_wrap: ["حصيلة اليوم", "gold", "#111", null], week_ahead: ["الأسبوع القادم", "gold", "#111", null],
 };
 
 /* ===== لوحات البيانات (تنرسم فوق التدرج الأسود) ===== */
-function chips(L, items, { x, y, w, h = 128, gap = 18 }) {
+function chips(L, items, { x, y, w, h = 138, gap = 18 }) {
   const n = items.length, cw = (w - gap * (n - 1)) / n; let s = "";
   items.forEach((it, i) => {
     const cx = x + w - cw - i * (cw + gap), col = it.c || C.gold;
     s += `<rect x="${cx}" y="${y}" width="${cw}" height="${h}" rx="18" fill="url(#glass)" stroke="${col}" stroke-opacity=".55" stroke-width="1.6"/>`;
-    s += L.para(it.l, { x: cx + cw / 2, y: y + 40, maxW: cw - 20, size: 24, weight: 700, fill: C.mute, align: "center", maxLines: 1 }).svg;
-    const vs = Math.min(it.vs || 50, (cw - 24) / Math.max(1, String(it.v).length) * 1.75);
+    s += L.para(it.l, { x: cx + cw / 2, y: y + 42, maxW: cw - 20, size: 26, weight: 700, fill: C.mute, align: "center", maxLines: 1 }).svg;
+    const vs = Math.min(it.vs || 60, (cw - 24) / Math.max(1, String(it.v).length) * 1.75);
     s += `<text x="${cx + cw / 2}" y="${y + h - 26}" font-family="Cairo" font-weight="900" font-size="${vs.toFixed(0)}" fill="${col === "gold" ? "url(#gold)" : col}" text-anchor="middle">${esc(rtlWord(String(it.v)))}</text>`;
   });
   return { svg: s, h };
@@ -113,6 +116,58 @@ function versus(L, d, { x, y, w, h = 150 }) {
   s += L.para(`التوافق ${d.agreement}% من ${d.n} محللين · التوافق ما يضمن النتيجة`, { x: x + w / 2, y: y + 132, maxW: w, size: 24, weight: 700, fill: C.mute, align: "center", maxLines: 1 }).svg;
   return { svg: s, h };
 }
+function tiles(L, items, { x, y, w, cols = 3, th = 124, gap = 12 }) {
+  const n = items.length, rowsN = Math.ceil(n / cols), tw = (w - gap * (cols - 1)) / cols; let s = "";
+  items.forEach((it, i) => {
+    const r = Math.floor(i / cols), c = i % cols, tx = x + w - tw - c * (tw + gap), ty = y + r * (th + gap), p = +it.pct || 0, a = Math.min(.85, .25 + Math.abs(p) / 2);
+    const col = p > 0 ? C.up : p < 0 ? C.down : C.mute;
+    s += `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="16" fill="${p > 0 ? "#0F5E3A" : p < 0 ? "#6E1820" : "#2A2A30"}" fill-opacity="${a.toFixed(2)}" stroke="${col}" stroke-opacity=".7" stroke-width="1.6"/>`;
+    s += L.para(it.name, { x: tx + tw / 2, y: ty + 38, maxW: tw - 16, size: 26, weight: 800, fill: C.txt, align: "center", maxLines: 1 }).svg;
+    s += `<text x="${tx + tw / 2}" y="${ty + th - 22}" font-family="Cairo" font-weight="900" font-size="${th > 130 ? 52 : 44}" fill="#fff" text-anchor="middle">${esc(rtlWord(`${p > 0 ? "+" : p < 0 ? "−" : ""}${fmt(Math.abs(p))}%`))}</text>`;
+  });
+  return { svg: s, h: rowsN * (th + gap) - gap };
+}
+function table3(L, rws, { x, y, w, rh = 72, size = 26 }) {
+  const cw = 150, hdr = 40; let s = "";
+  const cols = [["الفعلي", "actual"], ["المتوقع", "forecast"], ["السابق", "previous"]];
+  cols.forEach(([t], i) => { s += L.para(t, { x: x + 20 + cw * (2 - i) + cw / 2, y: y + 28, maxW: cw, size: 22, weight: 700, fill: C.mute, align: "center" }).svg; });
+  rws.forEach((r, i) => {
+    const yy = y + hdr + i * (rh + 8), col = r.beat > 0 ? C.up : r.beat < 0 ? C.down : C.gold;
+    s += `<rect x="${x}" y="${yy}" width="${w}" height="${rh}" rx="14" fill="url(#glass)"/><rect x="${x + w - 7}" y="${yy + 12}" width="5" height="${rh - 24}" rx="2.5" fill="${col}"/>`;
+    s += L.para(r.name, { x: x + w - 24, y: yy + rh / 2 + size * .36, maxW: w - 24 - cw * 3 - 40, size, weight: 800, fill: C.txt, maxLines: 1 }).svg;
+    cols.forEach(([, k], j) => { s += `<text x="${x + 20 + cw * (2 - j) + cw / 2}" y="${yy + rh / 2 + 12}" font-family="Cairo" font-weight="900" font-size="${j ? 28 : 34}" fill="${j ? C.mute : col}" text-anchor="middle">${esc(rtlWord(String(r[k] ?? "—")))}</text>`; });
+  });
+  return { svg: s, h: hdr + rws.length * (rh + 8) - 8 };
+}
+function sessions(L, ss, { x, y, w, th = 150, gap = 12 }) {
+  const n = ss.length, tw = (w - gap * (n - 1)) / n; let s = "";
+  ss.forEach((it, i) => {
+    const tx = x + w - tw - i * (tw + gap), col = it.open ? C.up : C.dim;
+    s += `<rect x="${tx}" y="${y}" width="${tw}" height="${th}" rx="16" fill="url(#glass)" stroke="${col}" stroke-opacity=".8" stroke-width="2"/>`;
+    s += `<circle cx="${tx + tw - 24}" cy="${y + 28}" r="9" fill="${col}"${it.open ? ' filter="url(#glow)"' : ""}/>`;
+    s += L.para(it.ar, { x: tx + tw / 2, y: y + 62, maxW: tw - 16, size: 30, weight: 900, fill: C.txt, align: "center", maxLines: 1 }).svg;
+    s += L.para(it.open ? "مفتوحة" : "مسكّرة", { x: tx + tw / 2, y: y + 102, maxW: tw, size: 26, weight: 800, fill: it.open ? C.up : C.mute, align: "center" }).svg;
+    s += `<text x="${tx + tw / 2}" y="${y + th - 16}" font-family="Cairo" font-weight="700" font-size="20" fill="${C.dim}" text-anchor="middle">${esc(`${it.opens}–${it.closes}`)}</text>`;
+  });
+  return { svg: s, h: th };
+}
+function stamp(L, verdict, { x, y, w }) {
+  const ok = verdict === "true", col = ok ? C.up : C.down, t = ok ? "صحيح" : "غير صحيح", tw = L.W(t, 64, 900) + 90;
+  const cx = x + w / 2;
+  return { svg: `<g transform="rotate(-4 ${cx} ${y + 60})"><rect x="${cx - tw / 2}" y="${y}" width="${tw}" height="116" rx="18" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="5"/>`
+    + L.para(t, { x: cx, y: y + 82, maxW: tw, size: 64, weight: 900, fill: col, align: "center" }).svg + `</g>`, h: 124 };
+}
+function quoteBox(L, en, { x, y, w, size = 24, maxLines = 3 }) {
+  // النص الإنجليزي ينلف كلمة كلمة (lines() تعتبر الكلمات اللاتينية المتتالية كتلة وحدة)
+  const words = String(en).split(/\s+/).filter(Boolean), sp = L.W("a a", size, 400) - L.W("aa", size, 400), maxW = w - 60, out = []; let cur = "";
+  for (const wd of words) { const t = cur ? cur + " " + wd : wd; if (cur && L.W(t, size, 400) > maxW) { out.push(cur); cur = wd; if (out.length === maxLines) break; } else cur = t; }
+  if (out.length < maxLines && cur) out.push(cur); else if (cur && out.length === maxLines) out[maxLines - 1] = out[maxLines - 1].replace(/\s*\S+$/, "") + " …";
+  const h = out.length * size * 1.4 + 36;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="url(#glass)" stroke="#E9BF4F" stroke-opacity=".35"/>`, yy = y + 18 + size;
+  for (const l of out) { s += `<text x="${x + 30}" y="${yy}" font-family="Cairo" font-weight="400" font-size="${size}" fill="${C.mute}">${esc(l)}</text>`; yy += size * 1.4; }
+  return { svg: s, h };
+}
+const stack = (...ps) => (L, x, y, w, tall) => { let s = "", yy = y; for (const p of ps) { const r = p && p(L, x, yy, w, tall); if (!r) continue; s += r.svg; yy += r.h + 14; } return { svg: s, h: Math.max(0, yy - y - 14) }; };
 /** خط سعر حقيقي متوهج بالخلفية (مثل نموذج الذهب) */
 function glowChart(vals, { x, y, w, h, col }) {
   if (!vals || vals.length < 2) return "";
@@ -133,27 +188,55 @@ const T = {
     return {
       head: d.head || `الذهب ${up ? "يصعد" : "ينزل"} ${fmt(Math.abs(diff))}$ ${d.window || "خلال 15 دقيقة"}`, sub: d.sub || `XAU/USD  •  ${fmt(d.now)}`,
       chart: { vals: d.series, col: up ? "#2EE68A" : "#FF4B57" },
-      panel: (L, x, y, w) => chips(L, [{ l: "السعر الآن", v: fmt(d.now), c: "gold" }, { l: "التغير", v: `${sgn(diff)}${fmt(Math.abs(diff))}$`, c: up ? C.up : C.down }, { l: "النسبة", v: `${sgn(diff)}${fmt(Math.abs(pct))}%`, c: up ? C.up : C.down }], { x, y, w, h: 118 }),
+      panel: (L, x, y, w) => chips(L, [{ l: "السعر الآن", v: fmt(d.now), c: "gold" }, { l: "التغير", v: `${sgn(diff)}${fmt(Math.abs(diff))}$`, c: up ? C.up : C.down }, { l: "النسبة", v: `${sgn(diff)}${fmt(Math.abs(pct))}%`, c: up ? C.up : C.down }], { x, y, w, h: 136 }),
     };
   },
-  fed: d => ({ head: d.head || d.title, sub: d.sub || d.bank, panel: (L, x, y, w) => chips(L, [{ l: "القرار", v: d.decision ?? "—", c: "gold" }, { l: "السابق", v: d.previous ?? "—", c: C.mute }].concat(d.expected ? [{ l: "المتوقع", v: d.expected, c: C.mute }] : []), { x, y, w, h: 118 }) }),
+  fed: d => ({ head: d.head || d.title, sub: d.sub || d.bank, panel: (L, x, y, w) => chips(L, [{ l: "القرار", v: d.decision ?? "—", c: "gold" }, { l: "السابق", v: d.previous ?? "—", c: C.mute }].concat(d.expected ? [{ l: "المتوقع", v: d.expected, c: C.mute }] : []), { x, y, w, h: 136 }) }),
   economy: d => ({ head: d.head || d.title, headMax: 2, sub: d.sub || "الفعلي مقابل المتوقع", panel: (L, x, y, w, tall) => rows(L, (d.rows || []).slice(0, tall ? 5 : 3).map(r => ({ t: r.name, v: r.actual, sub: `المتوقع ${r.forecast}`, c: r.beat === 1 ? C.up : r.beat === -1 ? C.down : C.gold })), { x, y, w, rh: 78 }) }),
   whales: d => { const up = d.change >= 0; return { head: d.head || `المضاربون الكبار ${up ? "يزيدون" : "يقلّصون"} رهاناتهم على الذهب`, sub: d.sub, chart: { vals: d.series, col: "#F2C94C" },
-    panel: (L, x, y, w) => chips(L, [{ l: "صافي المراكز (عقد)", v: fmt(d.net, 0), c: "gold" }, { l: "التغير الأسبوعي", v: `${sgn(d.change)}${fmt(Math.abs(d.change), 0)}`, c: up ? C.up : C.down }], { x, y, w, h: 118 }) }; },
+    panel: (L, x, y, w) => chips(L, [{ l: "صافي المراكز (عقد)", v: fmt(d.net, 0), c: "gold" }, { l: "التغير الأسبوعي", v: `${sgn(d.change)}${fmt(Math.abs(d.change), 0)}`, c: up ? C.up : C.down }], { x, y, w, h: 136 }) }; },
   analysts_vs: d => ({ head: d.head || d.title || "ماذا يتوقع المحللون للذهب؟", sub: d.sub || "إنت شنو تتوقع؟ صوّت بالقناة", panel: (L, x, y, w) => versus(L, d, { x, y, w }) }),
-  results: d => ({ head: d.head || d.title || "نتائج صفقات القناة", sub: d.sub || d.period, headMax: 2,
-    panel: (L, x, y, w) => { const lb = d.labels || ["الصفقات", "رابحة", "خاسرة", "الصافي"]; return chips(L, [{ l: lb[0], v: d.n, c: "gold" }, { l: lb[1], v: d.wins, c: C.up }, { l: lb[2], v: d.losses, c: C.down }].concat(d.net == null ? [] : [{ l: lb[3], v: `${d.net >= 0 ? "+" : "−"}${fmt(Math.abs(d.net))}R`, c: d.net >= 0 ? C.up : C.down }]), { x, y, w, h: 118 }); } }),
+  markets_perf: d => ({ head: d.head || "خريطة أداء الأسواق", headMax: 1, sub: d.sub || "التغير خلال 24 ساعة", panel: (L, x, y, w, tall) => tiles(L, d.markets || [], { x, y, w, cols: 3, th: tall ? 150 : 124 }) }),
   challenge: d => ({ head: d.head || d.question, headMax: 3, headScale: .86, sub: d.sub || (d.deadline ? `النتيجة ${d.deadline}` : d.title),
     panel: (L, x, y, w) => chips(L, (d.options || []).map((o, i) => ({ l: ["الخيار 1", "الخيار 2", "الخيار 3", "الخيار 4"][i], v: o, c: "gold", vs: 34 })), { x, y, w, h: 112 }) }),
   daily_wrap: d => ({ head: d.head || d.title || "حصيلة اليوم", headMax: 2, sub: d.sub || d.date, panel: (L, x, y, w, tall) => rows(L, (d.items || []).slice(0, tall ? 6 : 4).map(it => ({ t: it.t, v: it.v, c: it.col })), { x, y, w, rh: tall ? 78 : 66, size: tall ? 28 : 26 }) }),
   week_ahead: d => ({ head: d.head || d.title || "أهم أحداث الأسبوع", headMax: 1, sub: d.sub || d.range, panel: (L, x, y, w, tall) => rows(L, (d.events || []).slice(0, tall ? 6 : 4).map(e => ({ t: e.name, v: e.when, c: e.high ? C.down : C.gold })), { x, y, w, rh: tall ? 76 : 64, size: tall ? 27 : 25 }) }),
 };
 T.gold_up = T.gold_move; T.gold_down = T.gold_move;
+const pctS = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v))}%`, usd = v => `${sgn(v)}${fmt(Math.abs(v))}$`;
+Object.assign(T, {
+  now: d => ({ head: d.head || "ماذا يحدث الآن؟", headMax: 1, sub: d.sub || (d.gold ? `الذهب ${fmt(d.gold)} · ${pctS(d.gold_pct || 0)} خلال 24 ساعة` : null),
+    panel: (L, x, y, w, tall) => rows(L, (d.items || []).slice(0, tall ? 4 : 3), { x, y, w, rh: tall ? 84 : 72, size: tall ? 28 : 26 }) }),
+  why_up: d => T.why(d), why_down: d => T.why(d),
+  why: d => { const up = d.delta >= 0; return { head: d.head || (up ? "لماذا ارتفع الذهب؟" : "لماذا هبط الذهب؟"), headMax: 1, sub: `${usd(d.delta)} (${pctS(d.pct)}) · ${d.window || ""}`,
+    chart: { vals: d.series, col: up ? "#2EE68A" : "#FF4B57" },
+    panel: stack((L, x, y, w) => chips(L, [{ l: "قبل", v: fmt(d.prev), c: C.mute }, { l: "الحين", v: fmt(d.now), c: "gold" }, { l: "التغير", v: usd(d.delta), c: up ? C.up : C.down }], { x, y, w, h: 132 }),
+      (L, x, y, w, tall) => rows(L, (d.reasons || []).length ? d.reasons.slice(0, tall ? 3 : 2).map(r => ({ t: r.t, v: r.v, c: C.gold })) : [{ t: "ما أكو خبر مؤكد بنفس التوقيت", v: "فنية؟", c: C.dim }], { x, y, w, rh: 68, size: 25 })) }; },
+  trump_said: d => ({ head: d.head || "ماذا قال ترامب؟", headMax: 2, sub: d.quote ? `«${shortSent(d.quote).replace(/[.،]$/, "")}»` : null,
+    panel: (L, x, y, w, tall) => d.quote_en ? quoteBox(L, `"${d.quote_en}"`, { x, y, w, maxLines: tall ? 4 : 2 }) : null }),
+  gold_today: d => ({ head: d.head || "ماذا ينتظر الذهب اليوم؟", headMax: 1, sub: `XAU/USD  •  ${fmt(d.now)}`,
+    panel: stack((L, x, y, w) => chips(L, [{ l: "السعر الآن", v: fmt(d.now), c: "gold" }].concat(d.hi ? [{ l: "أعلى 24 ساعة", v: fmt(d.hi), c: C.up }] : []).concat(d.lo ? [{ l: "أدنى 24 ساعة", v: fmt(d.lo), c: C.down }] : []), { x, y, w, h: 132 }),
+      (L, x, y, w, tall) => (d.events || []).length ? rows(L, d.events.slice(0, tall ? 4 : 2).map(e => ({ t: e.name, v: e.when, c: C.down })), { x, y, w, rh: 64, size: 25 }) : null) }),
+  pre_event: d => ({ head: d.head, headMax: 2, headScale: .9, sub: `الموعد ${d.when} بتوقيت بغداد · صوّت بالقناة`,
+    panel: (L, x, y, w) => chips(L, [{ l: "المتبقي", v: `${d.mins} د`, c: "gold" }, { l: "المتوقع", v: d.forecast, c: C.txt }, { l: "السابق", v: d.previous, c: C.mute }], { x, y, w, h: 140 }) }),
+  reaction: d => { const up = d.delta >= 0; return { head: d.head, headMax: 2, headScale: .9, sub: d.actual ? `الفعلي ${d.actual} مقابل المتوقع ${d.forecast || "—"}` : "رد الفعل الأولي للذهب", chart: { vals: d.series, col: up ? "#2EE68A" : "#FF4B57" },
+    panel: (L, x, y, w) => chips(L, [{ l: "قبل الخبر", v: fmt(d.before), c: C.mute }, { l: "الحين", v: fmt(d.now), c: "gold" }, { l: "التغير", v: usd(d.delta), c: up ? C.up : C.down }], { x, y, w, h: 140 }) }; },
+  world_map: d => ({ head: d.head || "خريطة الأسواق العالمية", headMax: 1, sub: d.sub || "الجلسات بتوقيت بغداد",
+    panel: stack((L, x, y, w, tall) => sessions(L, d.sessions || [], { x, y, w, th: tall ? 170 : 150 }), (L, x, y, w, tall) => tall && (d.markets || []).length ? tiles(L, d.markets.slice(0, 3), { x, y, w, cols: 3, th: 120 }) : null) }),
+  week_top: d => ({ head: d.head || "أقوى أحداث الأسبوع", headMax: 1, sub: d.sub || d.range, panel: (L, x, y, w, tall) => rows(L, (d.items || []).slice(0, tall ? 5 : 4).map((it, i) => ({ t: `${i + 1}. ${it.t}`, v: it.v, c: it.col })), { x, y, w, rh: tall ? 76 : 64, size: tall ? 27 : 25 }) }),
+  fact_check: d => ({ head: `«${d.head}»`, headMax: 2, headScale: .82, sub: `الرسمي: ${d.truth}`, panel: (L, x, y, w) => stamp(L, d.verdict, { x, y, w }) }),
+  vs_actual: d => ({ head: d.head || "التوقعات مقابل النتائج", headMax: 1, sub: d.sub || "الفعلي · المتوقع · السابق", panel: (L, x, y, w, tall) => table3(L, (d.rows || []).slice(0, tall ? 5 : 3), { x, y, w, rh: tall ? 80 : 70 }) }),
+  gold_15m: d => { const up = d.delta >= 0; return { head: d.head || "الذهب خلال آخر 15 دقيقة", headMax: 2, sub: `${usd(d.delta)} (${pctS(d.pct)}) · ${d.window || ""}`, chart: { vals: d.series, col: up ? "#2EE68A" : "#FF4B57" },
+    panel: (L, x, y, w) => chips(L, [{ l: "قبل 15 دقيقة", v: fmt(d.prev), c: C.mute }, { l: "الحين", v: fmt(d.now), c: "gold" }, { l: "التغير", v: usd(d.delta), c: up ? C.up : C.down, vs: 66 }], { x, y, w, h: 146 }) }; },
+});
 
 export const TEMPLATES = [
   { id: "breaking", ar: "الأخبار العاجلة" }, { id: "trump", ar: "تصريحات ترامب" }, { id: "gold_up", ar: "ارتفاع الذهب" }, { id: "gold_down", ar: "انخفاض الذهب" },
   { id: "fed", ar: "أخبار الفيدرالي والبنوك" }, { id: "economy", ar: "الأخبار الاقتصادية" }, { id: "whales", ar: "تحركات الأموال الكبيرة" }, { id: "analysts_vs", ar: "مواجهة المحللين" },
-  { id: "results", ar: "نتائج التداول" }, { id: "challenge", ar: "تحديات المتابعين" }, { id: "daily_wrap", ar: "حصيلة اليوم" }, { id: "week_ahead", ar: "توقعات الأسبوع" },
+  { id: "markets_perf", ar: "خريطة أداء الأسواق" }, { id: "challenge", ar: "تحديات المتابعين" }, { id: "daily_wrap", ar: "حصيلة اليوم" }, { id: "week_ahead", ar: "توقعات الأسبوع" },
+  { id: "now", ar: "ماذا يحدث الآن؟", p3: 1 }, { id: "why_up", ar: "لماذا ارتفع الذهب؟", p3: 1 }, { id: "why_down", ar: "لماذا هبط الذهب؟", p3: 1 }, { id: "trump_said", ar: "ماذا قال ترامب؟", p3: 1 },
+  { id: "gold_today", ar: "ماذا ينتظر الذهب اليوم؟", p3: 1 }, { id: "pre_event", ar: "قبل الخبر الاقتصادي بـ30 دقيقة", p3: 1 }, { id: "reaction", ar: "رد فعل الأسواق بعد الخبر", p3: 1 }, { id: "world_map", ar: "خريطة الأسواق العالمية", p3: 1 },
+  { id: "week_top", ar: "أقوى أحداث الأسبوع", p3: 1 }, { id: "fact_check", ar: "حقيقة أم شائعة؟", p3: 1 }, { id: "vs_actual", ar: "مقارنة التوقعات بالنتائج الفعلية", p3: 1 }, { id: "gold_15m", ar: "الذهب خلال آخر 15 دقيقة", p3: 1 },
 ];
 
 /**
@@ -164,9 +247,11 @@ export function renderSVG(id, d, size = "square", { measure, channel = "t.me/vex
   const [w, h] = SIZES[size]; const L = makeLayout(measure); const spec = T[id]; if (!spec) throw new Error("قالب غير معروف: " + id);
   const c = spec(d), [catLabel, catFill, catTxt, tintCol] = CAT[id];
   const tall = h > 1100, story = h > 1500, pad = 60;
-  let tint = tintCol; if (id === "whales" || id === "challenge") tint = null;
+  let tint = tintCol; if (["whales", "challenge", "markets_perf"].includes(id)) tint = null;
+  if (["gold_15m", "why_up", "why_down", "reaction"].includes(id) && d.delta != null) tint = d.delta >= 0 ? "#1FBF6A" : "#E0303B";
   let pFill = catFill, pTxt = catTxt;
-  if (id === "breaking" && d.level && d.level !== "critical") { tint = null; pFill = "gold"; pTxt = "#111"; }   // خبر مهم مو عاجل: تصنيف ذهبي بدون إضاءة حمراء
+  if (id === "breaking" && d.level && d.level !== "critical") { tint = null; pFill = "gold"; pTxt = "#111"; }
+  if (["gold_15m", "reaction"].includes(id) && d.delta != null) { pFill = d.delta >= 0 ? C.green : C.red; pTxt = "#fff"; }   // خبر مهم مو عاجل: تصنيف ذهبي بدون إضاءة حمراء
   // ---- الخلفية ----
   const photoH = story ? 1360 : h;
   let s = `<rect width="${w}" height="${h}" fill="${C.bg}"/>`;
@@ -180,7 +265,7 @@ export function renderSVG(id, d, size = "square", { measure, channel = "t.me/vex
   const lineY = h - 112, footY = h - 52;
   // ---- المحتوى من الأسفل للأعلى ----
   const maxTextW = w - pad * 2 - 34, headSize = Math.round((story ? 82 : tall ? 76 : 70) * (c.headScale || 1)), subSize = story ? 40 : 36;
-  let bottom = lineY - (bg?.credit ? 64 : 44);
+  let bottom = lineY - (bg?.credit ? 92 : 60);
   let panelSvg = "";
   if (c.panel) { const probe = c.panel(L, pad, 0, w - pad * 2, tall); if (probe) { const ph = probe.h; const py = bottom - ph; panelSvg = c.panel(L, pad, py, w - pad * 2, tall).svg; bottom = py - (story ? 46 : 34); } }
   const sub = c.sub ? L.lines(c.sub, { size: subSize, weight: 800, maxW: maxTextW, maxLines: 2 }) : null;
@@ -207,10 +292,10 @@ export function renderSVG(id, d, size = "square", { measure, channel = "t.me/vex
   s += `<rect x="${pad}" y="${lcy - ph / 2}" width="${lw}" height="${ph}" rx="16" fill="${pillFill}" filter="url(#ts)"/>`;
   s += L.para(label, { x: pad + lw / 2, y: lcy + 13, maxW: lw, size: 36, weight: 900, fill: pTxt, align: "center" }).svg;
   // ---- الحاشية ----
-  if (bg?.credit) s += `<text x="${pad}" y="${lineY - 18}" font-family="Cairo" font-weight="400" font-size="17" fill="#FFFFFF" fill-opacity=".5">${esc(bg.credit)}</text>`;
-  const srcNote = note ?? d.source; if (srcNote) s += L.para(srcNote, { x: w - pad, y: lineY - 18, maxW: w / 2 - pad, size: 18, weight: 600, fill: C.dim, maxLines: 1 }).svg;
+  if (bg?.credit) s += `<text x="${w - pad}" y="${lineY - 14}" font-family="Cairo" font-weight="400" font-size="16" fill="#FFFFFF" fill-opacity=".5" text-anchor="end">${esc(bg.credit)}</text>`;
+  const srcNote = note ?? d.source; if (srcNote) s += L.para(srcNote, { x: w - pad, y: lineY - (bg?.credit ? 44 : 20), maxW: w - pad * 2, size: 24, weight: 700, fill: C.mute, maxLines: 1 }).svg;
   s += `<rect x="${pad}" y="${lineY}" width="${w - pad * 2}" height="2.4" fill="url(#goldLine)"/>`;
   s += plane(pad, footY - 34, 44, C.gold) + `<text x="${pad + 60}" y="${footY}" font-family="Cairo" font-weight="700" font-size="38" fill="${C.goldHi}">${esc(channel)}</text>`;
-  if (d.time) s += L.para(d.time, { x: w - pad, y: footY - 2, maxW: w / 2 - 40, size: 26, weight: 700, fill: C.txt, maxLines: 1 }).svg;
+  if (d.time) s += L.para(d.time, { x: w - pad, y: footY - 2, maxW: w / 2 - 20, size: 30, weight: 800, fill: C.txt, maxLines: 1 }).svg;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defs(w, h, tint)}${s}</svg>`;
 }

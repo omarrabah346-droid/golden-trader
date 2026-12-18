@@ -6,7 +6,7 @@
 import * as R from "./radar-core.mjs";
 import { renderSVG } from "./studio.mjs";
 const { pickBackground, BG_BASE } = R;
-export const RADAR_FN_VER = "market-radar-2026-12-18.1";
+export const RADAR_FN_VER = "market-radar-2026-12-18.3";
 
 const SB = Deno.env.get("SUPABASE_URL"), SK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const H = { apikey: SK, Authorization: "Bearer " + SK, "Content-Type": "application/json" };
@@ -96,7 +96,7 @@ async function resvg() {
   return RV;
 }
 /* خلفية فوتوغرافية مرخّصة حسب موضوع الخبر (مكتبة media/radar/bg بالموقع) — تتحمّل مرة وتنحفظ بالذاكرة */
-const BG_MEM = new Map();
+const BG_MEM = new Map(), LAST_BG = { id: null };
 async function bgData(template, data) {
   const b = pickBackground({ template, text: [data.bgText, data.head, data.title, data.summary, data.bank, data.quote].filter(Boolean).join(" "), up: data.up ?? null, key: data.bgKey || data.title || data.head || template, avoid: data.bgAvoid || [] });
   const base = (typeof Deno !== "undefined" && Deno.env.get("RADAR_BG_BASE")) || BG_BASE;
@@ -105,6 +105,7 @@ async function bgData(template, data) {
     const u8 = new Uint8Array(await r.arrayBuffer()); let bin = ""; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
     BG_MEM.set(b.file, "data:image/jpeg;base64," + btoa(bin));
   }
+  LAST_BG.id = b.id;
   return { href: BG_MEM.get(b.file), credit: b.credit, id: b.id, cat: b.cat };
 }
 export let renderImage = async (template, data, size = "square", channel) => {
@@ -116,13 +117,30 @@ export let renderImage = async (template, data, size = "square", channel) => {
 export function setRenderer(f) { renderImage = f; }   // للاختبارات
 
 /* ===== تيليجرام ===== */
+/* حارس أخير على مستوى الإرسال: أي رسالة لقناة الرادار تنفحص قبل ما تطلع، حتى لو جت من مسار ثاني بالغلط */
+const SEND_METHODS = new Set(["sendMessage", "sendPhoto", "sendPoll", "editMessageText", "editMessageCaption", "copyMessage", "forwardMessage"]);
 async function tg(cfg, method, body, file) {
+  if (SEND_METHODS.has(method) && cfg.radar_chat && String(body.chat_id).trim().toLowerCase() === String(cfg.radar_chat).trim().toLowerCase()) {
+    if (method === "copyMessage" || method === "forwardMessage") throw new Error("حارس الرادار: النسخ/التحويل لقناة الأخبار ممنوع");
+    const g = R.contentGuard([body.text, body.caption, body.question, ...(body.options || []).map(o => o.text || o), body.explanation, JSON.stringify(body.reply_markup || "")].filter(Boolean).join("\n"));
+    if (!g.ok) throw new Error("حارس الرادار: محتوى صفقات ممنوع (" + g.why.join("، ") + ")");
+  }
   let r;
   if (file) { const fd = new FormData(); for (const [k, v] of Object.entries(body)) fd.append(k, typeof v === "string" ? v : JSON.stringify(v)); fd.append(file.field, new Blob([file.data], { type: "image/png" }), file.name); r = await fetch(`https://api.telegram.org/bot${cfg.tg_token}/${method}`, { method: "POST", body: fd }); }
   else r = await fetch(`https://api.telegram.org/bot${cfg.tg_token}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({})); if (!j.ok) throw new Error("Telegram: " + (j.description || r.status)); return j.result;
 }
 const inQuiet = (q, nowIso) => { const m = /^(\d\d):(\d\d)-(\d\d):(\d\d)$/.exec(q || ""); if (!m) return false; const [h, mi] = R.baghdadTime(nowIso).split(":").map(Number), c = h * 60 + mi, a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4]; return a <= b ? c >= a && c < b : c >= a || c < b; };
+
+/* ===== فصل المسارات: قناة الرادار ما تكون قناة توصيات (يفشل مغلقاً إذا ما قدرنا نتحقق) ===== */
+async function signalChats(cfg) {
+  const xs = await db("rpc/tg_signal_chats", { method: "POST", body: "{}" });
+  if (!Array.isArray(xs)) throw new Error("تعذر قراءة قنوات التوصيات للتحقق");
+  return [...xs, cfg.tg_chat, cfg.vip_chat, cfg.tg_vip_chat, cfg.copier_chat].filter(Boolean).map(String);
+}
+export async function destinationOk(cfg) {
+  try { return R.destinationGuard(cfg.radar_chat, await signalChats(cfg)); } catch (e) { return { ok: false, why: String(e.message || e) }; }
+}
 
 /* ===== منشور من خبر ===== */
 const TPL = { breaking: "breaking", trump: "trump" };
@@ -210,6 +228,7 @@ export async function tick({ only = null, cfgOverride = null } = {}) {
 export async function sendApproved(cfg, T = now(), out = { errors: [] }) {
   if (cfg.radar_publish !== "1") return 0;                                     // زر الإيقاف الفوري
   const chat = (cfg.radar_chat || "").trim(); if (!chat || !cfg.tg_token) return 0;
+  const dest = await destinationOk(cfg); if (!dest.ok) { out.errors.push("حارس الوجهة: " + dest.why); return 0; }
   const todayKey = new Date(T + 3 * 3600e3).toISOString().slice(0, 10), startUtc = new Date(Date.parse(todayKey + "T00:00:00Z") - 3 * 3600e3).toISOString();
   const sentToday = ((await db(`radar_posts?select=id&status=eq.sent&sent_at=gte.${startUtc}`)) || []).length;
   let left = num(cfg.radar_daily_max, 12) - sentToday, n = 0;
@@ -221,6 +240,8 @@ export async function sendApproved(cfg, T = now(), out = { errors: [] }) {
   for (const p of queue) {
     if (left <= 0) break;
     const crit = p.data?.level === "critical";
+    const gd = R.radarGuard(p);
+    if (!gd.ok) { await db(`radar_posts?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ status: "blocked", reason: ("حارس الفصل: " + gd.why.join("، ")).slice(0, 200) }) }); out.errors.push(`post ${p.id} blocked: ${gd.why.join("، ")}`); continue; }
     if (quiet && !crit) continue;
     if (!crit && lastAt && T - Date.parse(lastAt) < num(cfg.radar_min_gap_min, 25) * 6e4) continue;   // منع الإفراط: فاصل بين المنشورات
     // حجز قبل الإرسال حتى دورتين متزامنتين ما يرسلون نفس المنشور
@@ -228,16 +249,21 @@ export async function sendApproved(cfg, T = now(), out = { errors: [] }) {
     if (!claim || !claim.length) continue;
     try {
       let res;
+      const rp = p.data?.reply_to ? { reply_parameters: { message_id: p.data.reply_to, allow_sending_without_reply: true } } : {};
       if (cfg.radar_img !== "0" && p.template) {
+        const recent = ((await db(`radar_posts?select=data&status=eq.sent&order=sent_at.desc&limit=8`)) || []).map(r => r.data?.bg_id).filter(Boolean);
+        p.data = { ...p.data, bgAvoid: recent };
         const png = await renderImage(p.template, p.data, "square", (cfg.radar_channel_link || "").replace(/^https?:\/\//, ""));
-        res = await tg(cfg, "sendPhoto", { chat_id: chat, caption: p.body_html.slice(0, 1024), parse_mode: "HTML", reply_markup: p.kb }, { field: "photo", data: png, name: "radar.png" });
+        res = await tg(cfg, "sendPhoto", { chat_id: chat, caption: p.body_html.slice(0, 1024), parse_mode: "HTML", reply_markup: p.kb, ...rp }, { field: "photo", data: png, name: "radar.png" });
         if (p.body_html.length > 1024) await tg(cfg, "sendMessage", { chat_id: chat, text: p.body_html, parse_mode: "HTML", disable_web_page_preview: true, reply_parameters: { message_id: res.message_id } });
-      } else res = await tg(cfg, "sendMessage", { chat_id: chat, text: p.body_html, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: p.kb });
+      } else res = await tg(cfg, "sendMessage", { chat_id: chat, text: p.body_html, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: p.kb, ...rp });
       if (p.poll) await sendPoll(cfg, chat, p, T);
-      await db(`radar_posts?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ status: "sent", sent_at: new Date(T).toISOString(), chat, tg_message_id: res.message_id, reason: null }) });
+      await db(`radar_posts?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ status: "sent", sent_at: new Date(T).toISOString(), chat, tg_message_id: res.message_id, reason: null, data: { ...p.data, bgAvoid: undefined, bg_id: LAST_BG.id || p.data?.bg_id || null } }) });
+      await db("radar_send_log", { method: "POST", body: JSON.stringify([{ post_id: p.id, kind: p.kind, ok: true }]) }).catch(() => null);
       n++; left--; lastAt = new Date(T).toISOString();
     } catch (e) {
       out.errors.push(`post ${p.id}: ${e.message}`);
+      await db("radar_send_log", { method: "POST", body: JSON.stringify([{ post_id: p.id, kind: p.kind, ok: false, err: String(e.message).slice(0, 300) }]) }).catch(() => null);
       await db(`radar_posts?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ status: (p.attempts || 0) + 1 >= 3 ? "failed" : "approved", reason: String(e.message).slice(0, 200) }) });
     }
   }
@@ -264,9 +290,15 @@ async function calendar(T) {
 }
 async function draft(cfg, plan, dayKey, T) {
   if (!plan || plan.skip) return { skipped: plan?.skip || "ماكو محتوى" };
+  if (!R.notEmpty(plan)) return { skipped: "محتوى فارغ" };
+  const off = new Set(J(cfg.radar_kinds_off, [])); if (off.has(plan.kind)) return { skipped: "النوع موقوف من لوحة المالك" };
   const auto = new Set(J(cfg.radar_auto_kinds, [])), ch = cfg.radar_channel_link || "https://t.me/vexoranews123";
-  const kb = R.buttons({ shareText: (plan.data?.title || "") + " · رادار السوق", channelLink: ch, siteUrl: siteFor(plan.campaign || "radar-news"), campaign: plan.kind });
-  const row = { created_at: new Date(T).toISOString(), kind: plan.kind, day_key: dayKey, template: plan.template, data: { ...plan.data, level: plan.level }, body_html: plan.html, kb, poll: plan.poll || null, campaign: plan.campaign || null,
+  const recentCta = ((await db(`radar_posts?select=data&order=created_at.desc&limit=5`)) || []).map(r => r.data?.cta).filter(Boolean);
+  const cta = R.ctaFor(plan.kind, dayKey, recentCta), html = cta ? plan.html.replace(/(\n\u200F?<a href=[^\n]*$)/, `\n\u200F<i>${cta}</i>\n$1`) : plan.html;
+  const kb = R.buttonsFor(plan.kind, { ch, campaign: plan.campaign || "radar-news", shareText: (plan.data?.head || plan.data?.title || "") + " · رادار السوق" });
+  const pre = R.radarGuard({ kind: plan.kind, template: plan.template, body_html: html, kb, poll: plan.poll, data: plan.data });
+  if (!pre.ok) return { skipped: "حارس الفصل: " + pre.why.join("، ") };
+  const row = { created_at: new Date(T).toISOString(), kind: plan.kind, day_key: dayKey, template: plan.template, data: { ...plan.data, level: plan.level, cta, ...(plan.reply_to ? { reply_to: plan.reply_to } : {}) }, body_html: html, kb, poll: plan.poll || null, campaign: plan.campaign || null,
     status: auto.has(plan.kind) || auto.has("slot:" + plan.kind) ? "approved" : "draft", auto: auto.has(plan.kind) };
   const r = await db("radar_posts?on_conflict=kind,day_key", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify([row]) });
   return r && r.length ? { drafted: plan.kind } : { skipped: "انكتب قبل" };
@@ -280,19 +312,31 @@ export async function planAuto(cfg, T = now(), items = []) {
     const lastMv = ((await db(`radar_posts?select=created_at&kind=eq.gold_move&order=created_at.desc&limit=1`)) || [])[0];
     if (!lastMv || T - Date.parse(lastMv.created_at) >= num(cfg.radar_gold_cooldown_min, 90) * 6e4) res.push(await draft(cfg, R.goldMovePlan(mv, { items, h1: P.xauH1, ch }), `${day}-${Math.floor(T / 9e5)}`, T));
   }
-  // فتحة الجدول المستحقة الحين (بتوقيت بغداد)
-  const base = J(cfg.radar_schedule, null) || undefined, sl = R.slotNow(iso, R.buildSchedule(iso, base));
+  // أحداث التقويم: قبل الخبر بـ30 دقيقة (مع استطلاع التأثير) وبعده برد فعل الذهب — كل حدث مرة وحدة
+  const ev = await calendar(T);
+  if (cfg.radar_events_on !== "0") {
+    const pe = R.preEventPlan(ev, iso, { ch }); if (!pe.skip) res.push({ ev: "pre", ...(await draft(cfg, pe, `${day}-${pe.event_at}`, T)) });
+    for (const e of ev.filter(x => x.impact === "High")) { const ago = (T - Date.parse(e.at)) / 6e4; if (ago >= 15 && ago <= 25) res.push({ ev: "post", ...(await draft(cfg, R.reactionPlan(e, P.xauM5, iso, { ch, actual: e.actual || null }), `${day}-${e.at}`, T)) }); }
+    const ny = R.sessionOpens(iso).ny; if (ny && cfg.radar_polls_on === "1") { const [h, m] = ny.split(":").map(Number), [ch2, cm] = R.baghdadTime(iso).split(":").map(Number); if (Math.abs((h * 60 + m - 30) - (ch2 * 60 + cm)) <= 4) res.push({ ev: "pre_ny", ...(await draft(cfg, R.preNyPlan(iso, P.out["XAU/USD"]?.last, { ch, nyBgd: ny }), day, T)) }); }
+  }
+  // فتحة الجدول المستحقة الحين (بتوقيت بغداد) — الجدول الذكي افتراضياً، وقابل للتعديل من الإدارة
+  const base = J(cfg.radar_schedule, null) || R.SMART_SCHEDULE, sl = R.slotNow(iso, R.buildSchedule(iso, base));
   if (!sl) return res;
-  const ev = await calendar(T), data = Object.fromEntries((((await db(`radar_data?select=key,data`)) || [])).map(r => [r.key, r.data]));
+  const _ev = ev, data = Object.fromEntries((((await db(`radar_data?select=key,data`)) || [])).map(r => [r.key, r.data]));
   const extra = { effr: data.nyfed_effr?.effr, y2: data.ust_yield?.y2, y10: data.ust_yield?.y10 };
   const g = P.out["XAU/USD"];
-  const B = {
+  const B3 = {
+    morning: () => R.nowPlan(items, P.out, iso, { ch }), gold_today: () => R.goldTodayPlan(ev, P.xauH1, g?.last, iso, { ch }),
+    markets_perf: () => R.marketsPerfPlan(P.out, iso, { ch }), world_map: () => R.worldMapPlan(iso, P.out, { ch }),
+    week_top: () => R.weekTopPlan(items, iso, { ch }), vs_actual: () => R.vsActualPlan(items, ev, iso, { ch }),
+  };
+  const B = { ...B3,
     agenda: () => R.agendaPlan(ev, iso, { ch }), next_day: () => R.nextDayPlan(ev, iso, { ch }),
     london_open: () => R.marketsPlan("london_open", "🇬🇧 افتتاح لندن: وين واقفة الأسواق؟", P.out, extra, { ch, nowIso: iso }),
     ny_open: () => R.marketsPlan("ny_open", "🇺🇸 افتتاح نيويورك: لقطة الأسواق", P.out, extra, { ch, nowIso: iso }),
     gold_radar: () => g ? R.marketsPlan("gold_radar", "🥇 ماذا ينتظر الذهب اليوم؟", { "XAU/USD": g }, extra, { ch, nowIso: iso }) : { skip: "ما أكو سعر ذهب محدّث" },
     us_data: () => R.usDataPlan(items, ev, iso, { ch }), markets_move: () => R.marketsPlan("markets_move", "📊 تحركات الأسواق", P.out, extra, { ch, nowIso: iso }),
-    challenge: () => cfg.radar_polls_on === "1" ? R.challengePlan(g?.last, iso, { ch }) : R.quizPlan(day, { ch }),
+    challenge: () => cfg.radar_polls_on === "1" ? R.challenge2Plan(g?.last, iso, { ch, band: num(cfg.radar_challenge_band, 10) }) : R.quizPlan(day, { ch }),
     quiz: () => R.quizPlan(day, { ch }),
     daily_wrap: () => R.wrapPlan("daily_wrap", items, P.out, { ch, nowIso: iso }), weekly_wrap: () => R.wrapPlan("weekly_wrap", items, P.out, { ch, nowIso: iso, days: 7 }),
     analysts: async () => { const c = ((await db(`rpc/radar_analysts`, { method: "POST", body: JSON.stringify({ p_days: 7, p_min: 3 }) }).catch(() => null))?.consensus || []).find(x => x.asset === "XAU/USD"); return R.analystsPlan(c && { ...c, agreement: c.n ? Math.round(Math.max(c.up, c.down, c.wait) / c.n * 100) : 0 }, { ch }); },
@@ -308,7 +352,7 @@ async function sendPoll(cfg, chat, p, T) {
   if (q.kind === "quiz") Object.assign(body, { type: "quiz", correct_option_id: q.correct_option, explanation: q.explanation });
   const m = await tg(cfg, "sendPoll", body);
   await db("radar_polls", { method: "POST", body: JSON.stringify([{ post_id: p.id, kind: q.kind, question: q.question, options: q.options, correct_option: q.correct_option ?? null, explanation: q.explanation || null,
-    ref_price: q.ref_price ?? null, ref_at: new Date(T).toISOString(), closes_at: closes, chat, tg_message_id: m.message_id, tg_poll_id: m.poll?.id || null, outcome: q.bounds ? { bounds: q.bounds } : null }]) });
+    ref_price: q.ref_price ?? null, ref_at: new Date(T).toISOString(), closes_at: closes, chat, tg_message_id: m.message_id, tg_poll_id: m.poll?.id || null, outcome: q.bounds || q.event ? { bounds: q.bounds || null, order: q.order || null, event: q.event || null } : null }]) });
 }
 export async function resolvePolls(cfg, T = now()) {
   const due = (await db(`radar_polls?select=*&resolved_at=is.null&closes_at=lte.${new Date(T).toISOString()}&limit=5`)) || [];
@@ -317,12 +361,12 @@ export async function resolvePolls(cfg, T = now()) {
     let poll = null; try { poll = await tg(cfg, "stopPoll", { chat_id: pl.chat, message_id: pl.tg_message_id }); } catch (e) { if (!/already closed|not found/i.test(e.message)) throw e; }
     const results = (poll?.options || []).map(o => ({ text: o.text, voter_count: o.voter_count })), total = poll?.total_voter_count ?? results.reduce((s, r) => s + r.voter_count, 0);
     let outcome = pl.outcome || {};
-    if (pl.kind === "gold_challenge") {
-      const P = await prices(T), close = P.xauM5[P.xauM5.length - 1]?.[4];
-      const plan = R.challengeResultPlan({ ...pl, bounds: outcome.bounds, results }, close, { ch: cfg.radar_channel_link });
-      outcome = { ...outcome, close, correct: plan.correct };
-      await draft(cfg, plan, R.bgdKey(new Date(T).toISOString()), T);
-    }
+    const P = await prices(T), close = P.xauM5[P.xauM5.length - 1]?.[4];
+    let before = null; if (pl.kind === "impact" && outcome.event?.at) before = P.xauM5.filter(b => b[0] < Date.parse(outcome.event.at) / 1000).pop()?.[4] ?? null;
+    const correct = R.resolveCorrect({ ...pl, outcome }, { close, before });
+    const plan = R.pollResultPlan({ ...pl }, results, { ch: cfg.radar_channel_link, correct, close: ["gold_challenge", "pre_ny", "impact"].includes(pl.kind) ? close : null, explanation: pl.kind === "quiz" ? pl.explanation : null });
+    outcome = { ...outcome, close: close ?? null, correct };
+    await draft(cfg, plan, `${R.bgdKey(new Date(T).toISOString())}-poll${pl.id}`, T);
     await db(`radar_polls?id=eq.${pl.id}`, { method: "PATCH", body: JSON.stringify({ results, total_voters: total, resolved_at: new Date(T).toISOString(), outcome }) });
     n++;
   }
@@ -367,3 +411,4 @@ if (typeof Deno !== "undefined" && Deno.serve && !Deno.env.get("RADAR_TEST")) {
     } catch (e) { return new Response(JSON.stringify({ error: String(e.message || e) }), { status: 500 }); }
   });
 }
+export { tg as _tgForTest };   // للاختبارات فقط: يتأكد إن حارس الإرسال يشتغل حتى لو الرسالة ما مرّت بالطابور

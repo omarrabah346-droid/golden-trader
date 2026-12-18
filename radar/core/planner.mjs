@@ -178,7 +178,7 @@ export function challengeResultPlan(poll, closePrice, { ch } = {}) {
   const res = poll.results || [], tot = res.reduce((s, r) => s + (r.voter_count || 0), 0), pct = i => tot ? Math.round((res[i]?.voter_count || 0) / tot * 100) : 0;
   const html = [`${RLM}<b>🏁 نتيجة تحدي الذهب</b>`, "", `${RLM}السعر الساعة 23:00: <code>${f2(closePrice)}</code>`, `${RLM}الجواب الصحيح: <b>${esc(poll.options[correct])}</b>`, "",
     ...poll.options.map((o, i) => `${RLM}${i === correct ? "✅" : "▫️"} ${esc(o)}: <b>${pct(i)}%</b>`), "", `${RLM}👥 عدد المشاركين: <b>${tot}</b>`, "", `${RLM}تحدي جديد باجر الساعة 19:00 🔁`, "", foot(ch)].join("\n");
-  return { kind: "challenge_result", template: "results", level: "general", html, campaign: "radar-challenge", correct, total: tot,
+  return { kind: "challenge_result", template: null, level: "general", html, campaign: "radar-challenge", correct, total: tot,
     data: { kicker: "نتيجة التحدي", title: "نتيجة تحدي الذهب", time: "", period: `السعر ${f2(closePrice)} · المشاركين ${tot}`, n: tot, wins: tot ? Math.round(pct(correct) * tot / 100) : 0, losses: tot - (tot ? Math.round(pct(correct) * tot / 100) : 0), net: null, labels: ["المشاركين", "توقعوا صح", "توقعوا غلط"], rows: poll.options.map((o, i) => ({ sym: o, side: "", label: i === correct ? "الصحيح" : "", r: null })) } };
 }
 /** توافق المحللين: ما ننشر تحت 3 محللين */

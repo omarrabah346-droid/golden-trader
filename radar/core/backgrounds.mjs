@@ -11,6 +11,8 @@ export const BG_CATS = {
 };
 const LIB = BG_LIB.map(([id, cat, artist, license]) => ({ id, cat, artist, license, file: id + ".jpg" }));
 export const bgByCat = cat => LIB.filter(x => x.cat === cat);
+/** الخلفيات القريبة من خلفية معينة (نفس الفئة ونفس المصوّر) */
+export const bgSiblings = id => { const b = LIB.find(x => x.id === id); return b ? LIB.filter(x => x.cat === b.cat && x.artist === b.artist).map(x => x.id) : []; };
 
 // القواعد مرتبة: أول تطابق يفوز. النص = العنوان العربي + الإنجليزي الأصلي + المواضيع.
 const RULES = [
@@ -32,9 +34,13 @@ export function bgCategory({ template, text = "", up = null } = {}) {
   if (template === "trump") return "trump";
   if (template === "gold_up") return "gold_up";
   if (template === "gold_down") return "gold_down";
-  if (template === "challenge" || template === "results" || template === "analysts_vs") return up === false ? "gold_down" : "gold_up";
+  if (template === "trump_said") return "trump";
+  if (template === "why_up") return "gold_up";
+  if (template === "why_down") return "gold_down";
+  if (template === "gold_15m" || template === "gold_today") return up === false ? "gold_down" : "gold_up";
+  if (template === "challenge" || template === "analysts_vs") return up === false ? "gold_down" : "gold_up";
   for (const [cat, re] of RULES) if (re.test(text)) return cat;
-  return { breaking: "breaking", fed: "fed", economy: "jobs", whales: "markets", daily_wrap: "markets", week_ahead: "usd" }[template] || "breaking";
+  return { breaking: "breaking", fed: "fed", economy: "jobs", whales: "markets", daily_wrap: "markets", week_ahead: "usd", markets_perf: "markets", world_map: "markets", now: "breaking", week_top: "markets", pre_event: "usd", reaction: "markets", vs_actual: "jobs", fact_check: "breaking" }[template] || "breaking";
 }
 /**
  * يرجع خلفية: {id, cat, file, url, credit}. key يحدد التدوير (مثلاً معرف الخبر) حتى نفس الخبر ياخذ نفس الصورة دائماً،
@@ -44,8 +50,11 @@ export function pickBackground({ template, text = "", up = null, key = "", avoid
   let cat = bgCategory({ template, text, up });
   let pool = bgByCat(cat);
   if (!pool.length) { cat = "breaking"; pool = bgByCat(cat); }
-  let fresh = pool.filter(x => !avoid.includes(x.id));
-  if (!fresh.length && cat === "trump") fresh = bgByCat("whitehouse").filter(x => !avoid.includes(x.id));   // كل صور ترامب استُخدمت مؤخراً → البيت الأبيض
+  // منع الخلفيات المتقاربة: صور نفس المصوّر بنفس الفئة غالباً لقطات متشابهة، فنتجنب «أخواتها» همين
+  const av = new Set(avoid), sib = new Set(LIB.filter(x => av.has(x.id)).map(x => x.cat + "|" + x.artist));
+  let fresh = pool.filter(x => !av.has(x.id) && !sib.has(x.cat + "|" + x.artist));
+  if (!fresh.length) fresh = pool.filter(x => !av.has(x.id));
+  if (!fresh.length && cat === "trump") fresh = bgByCat("whitehouse").filter(x => !av.has(x.id));   // كل صور ترامب استُخدمت مؤخراً → البيت الأبيض
   const list = fresh.length ? fresh : pool;
   const b = list[hash(key || text || template) % list.length];
   return { ...b, cat, url: BG_BASE + b.file, credit: creditLine(b) };

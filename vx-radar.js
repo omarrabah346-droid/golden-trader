@@ -112,6 +112,7 @@
 
   /* ===== محتوى التبويبات ===== */
   function card(x, img) {
+    if (!img || typeof img !== "object") img = null;   // map(card) يمرر رقم العنصر
     const L = LV[x.level] || LV.general, warn = ["unverified", "rumor"].includes(x.verify);
     return `<article class="panel vxr-it${img ? " img" : ""}" data-rg="${e(regionOf(x))}" data-lv="${e(x.level || "general")}">${img ? `<img class="vxr-img" src="${e(img.src)}" alt="" loading="lazy" decoding="async" width="480" height="300" title="صورة توضيحية للموضوع: ${e(img.credit)}">` : ""}<div class="vxr-h"><span class="v9-st ${L[2]}">${L[0]} ${e(L[1])}</span><span class="label">${e(VF[x.verify] || "")}${x.n_sources > 1 ? ` · <bdi>${x.n_sources}</bdi> مصادر` : ""}</span></div>
       <h3 class="vxr-t">${e(x.title)}</h3>${x.summary_ar ? `<p class="vxr-s">${e(x.summary_ar)}</p>` : ""}${x.untranslated ? `<p class="label">بانتظار الترجمة (النص الأصلي)</p>` : ""}
